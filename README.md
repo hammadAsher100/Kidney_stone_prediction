@@ -349,3 +349,34 @@ The from-scratch comparison uses `configs/config_scratch.yaml` with the same
 split, seed, 128-pixel input, ImageNet normalization, and class-weighted loss:
 
     python -m src.kidney_ct classification --config configs/config_scratch.yaml --final
+
+## Default classifier for the app
+
+Use the checkpoint specified under `app` in `configs/config.yaml`. Its SHA-256 is
+`7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1`.
+Read the embedded preprocessing before inference. It corrects EXIF orientation,
+converts to RGB, resizes the shorter side to 224 with bilinear interpolation,
+takes a 192 × 192 center crop, and normalizes with mean [0.485, 0.456, 0.406]
+and standard deviation [0.229, 0.224, 0.225]. Use `load_app_checkpoint` and
+`app_tensor` in `kidney_ct.preprocessing` to verify the checkpoint hash and
+apply the same deterministic preprocessing as the training pipeline.
+
+The proposed full-frame classifier settings are in
+`configs/config_letterbox_192.yaml`. Letterboxing uses a square side that must
+be a multiple of 32, configurable intensity padding, and bilinear image
+resizing. Class masks use nearest-neighbor resizing and background padding.
+Invert a predicted mask with `Letterbox.inverse_mask` using the original
+orientation-corrected image dimensions. This restores the original pixel grid.
+Downsampling can lose small features, so the inverse cannot recover discarded detail.
+
+## Phase 3 follow-up audits
+
+Run from the repository root. The second command reads existing test
+predictions and split metadata. Contact sheet predictions for retained train
+and validation neighbors come from the 128 px checkpoint. Test labels on that
+sheet come from the saved prediction table.
+
+```powershell
+python -m src.kidney_ct.validation_audit --config configs/config.yaml --checkpoint outputs/models/20261206T153325541151+0500/best_checkpoint.pt outputs/models/20261206T175642488545+0500/best_checkpoint.pt
+python -m src.kidney_ct.saved_prediction_audit --config configs/config.yaml --checkpoint outputs/models/20261206T153325541151+0500/best_checkpoint.pt --other-checkpoint outputs/models/20261206T175642488545+0500/best_checkpoint.pt
+```

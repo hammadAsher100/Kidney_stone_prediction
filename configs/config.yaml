@@ -69,3 +69,7 @@ classification:
     high_accuracy_threshold: 0.90
 segmentation:
   pretrained_encoder: false
+
+app:
+  checkpoint: outputs/models/20261206T175642488545+0500/best_checkpoint.pt
+  checkpoint_sha256: 7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1

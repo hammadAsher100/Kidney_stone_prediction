@@ -25,6 +25,7 @@ from .annotation_data import read_rows
 from .config import CLASSES, SPLITS
 from .files import atomic_bytes, digest, staging_file, write_csv
 from .phase1 import _snapshot
+from .preprocessing import Letterbox, evaluation_transform, letterbox_geometry
 
 LOG = logging.getLogger(__name__)
 CLASS_TO_INDEX = {name: index for index, name in enumerate(CLASSES)}
@@ -124,6 +125,7 @@ def _split_rows(data: Path, metadata: Path) -> tuple[dict[str, list[dict[str, st
 
 def _transforms(
     image_size: int, pretrained: bool, normalization: str | None = None,
+    *, spatial_transform: str = "resize_crop", padding_value: int = 0,
 ) -> tuple[transforms.Compose, transforms.Compose, dict[str, object]]:
     """Keep validation deterministic and confine geometric augmentation to training."""
     selected_normalization = normalization or ("imagenet" if pretrained else "symmetric")
@@ -132,17 +134,24 @@ def _transforms(
     mean, std = (IMAGENET_MEAN, IMAGENET_STD) if selected_normalization == "imagenet" else (
         (0.5, 0.5, 0.5), (0.5, 0.5, 0.5),
     )
-    train = transforms.Compose([
-        transforms.Resize(image_size + 32, interpolation=transforms.InterpolationMode.BILINEAR),
-        transforms.RandomCrop(image_size),
-        transforms.RandomHorizontalFlip(p=0.5),
-        transforms.RandomRotation(degrees=7, interpolation=transforms.InterpolationMode.BILINEAR),
-        transforms.ToTensor(), transforms.Normalize(mean, std),
-    ])
-    evaluation = transforms.Compose([
-        transforms.Resize(image_size + 32, interpolation=transforms.InterpolationMode.BILINEAR),
-        transforms.CenterCrop(image_size), transforms.ToTensor(), transforms.Normalize(mean, std),
-    ])
+    flip = transforms.RandomHorizontalFlip(p=0.5)
+    if spatial_transform == "letterbox":
+        spatial = [
+            flip,
+            transforms.RandomRotation(degrees=7, interpolation=transforms.InterpolationMode.BILINEAR,
+                                      expand=True, fill=padding_value),
+            Letterbox(image_size, padding_value),
+        ]
+    elif spatial_transform == "resize_crop":
+        spatial = [
+            transforms.Resize(image_size + 32, interpolation=transforms.InterpolationMode.BILINEAR),
+            transforms.RandomCrop(image_size),
+            flip,
+            transforms.RandomRotation(degrees=7, interpolation=transforms.InterpolationMode.BILINEAR),
+        ]
+    else:
+        raise ValueError(f"Unsupported spatial transform: {spatial_transform}.")
+    train = transforms.Compose([*spatial, transforms.ToTensor(), transforms.Normalize(mean, std)])
     settings = {
         "image_size": image_size, "resize_size": image_size + 32, "channels": 3,
         "color_conversion": "PIL RGB; grayscale is replicated across three channels",
@@ -151,7 +160,14 @@ def _transforms(
         "train_augmentation": ["random crop", "horizontal flip", "rotation +/- 7 degrees"],
         "validation_test_augmentation": [],
     }
-    return train, evaluation, settings
+    settings["spatial_transform"] = spatial_transform
+    if spatial_transform == "letterbox":
+        del settings["resize_size"]
+        settings["padding_value"] = padding_value
+        settings["mask_padding_value"] = 0
+        settings["mask_interpolation"] = "nearest"
+        settings["train_augmentation"] = ["horizontal flip", "expanded rotation +/- 7 degrees before letterbox"]
+    return train, evaluation_transform(settings), settings
 
 
 def class_weight_values(counts: dict[str, int], class_order: tuple[str, ...] = CLASSES) -> list[float]:
@@ -160,17 +176,6 @@ def class_weight_values(counts: dict[str, int], class_order: tuple[str, ...] = C
         raise ValueError("Every class needs a positive integer training count.")
     total = sum(counts.values())
     return [total / (len(class_order) * counts[name]) for name in class_order]
-
-
-def letterbox_geometry(width: int, height: int, target_size: int) -> tuple[float, int, int, int, int]:
-    """Return a reversible square-letterbox map for future spatial overlays; classification uses resize-crop."""
-    if min(width, height, target_size) < 1:
-        raise ValueError("Image and target dimensions must be positive.")
-    scale = min(target_size / width, target_size / height)
-    resized_width = min(target_size, max(1, round(width * scale)))
-    resized_height = min(target_size, max(1, round(height * scale)))
-    left, top = (target_size - resized_width) // 2, (target_size - resized_height) // 2
-    return scale, resized_width, resized_height, left, top
 
 
 def map_points_to_letterbox(points: list[tuple[float, float]], width: int, height: int,
@@ -302,6 +307,8 @@ def _save_plots(history: list[dict[str, object]], metrics: dict[str, object], ru
     figure.savefig(figures / f"{run_id}_loss_accuracy.png", dpi=160)
     plt.close(figure)
 
+    if not metrics:
+        return
     matrix = np.asarray(metrics["confusion_matrix"])
     figure, axis = plt.subplots(figsize=(6, 5))
     image = axis.imshow(matrix, cmap="Blues")
@@ -342,10 +349,11 @@ def train_classification(config_path: Path, *, final: bool = True, force: bool =
 
     train_transform, eval_transform, preprocessing = _transforms(
         settings["image_size"], settings["pretrained"], settings.get("normalization"),
+        spatial_transform=settings.get("spatial_transform", "resize_crop"),
+        padding_value=settings.get("padding_value", 0),
     )
     train_set = KidneyImageDataset(data, split_rows["train"], train_transform)
     val_set = KidneyImageDataset(data, split_rows["val"], eval_transform)
-    test_set = KidneyImageDataset(data, split_rows["test"], eval_transform)
     generator = torch.Generator().manual_seed(seed)
     loader_kwargs = {
         "batch_size": settings["batch_size"], "num_workers": settings["num_workers"],
@@ -354,7 +362,6 @@ def train_classification(config_path: Path, *, final: bool = True, force: bool =
     }
     train_loader = DataLoader(train_set, shuffle=True, generator=generator, **loader_kwargs)
     val_loader = DataLoader(val_set, shuffle=False, **loader_kwargs)
-    test_loader = DataLoader(test_set, shuffle=False, **loader_kwargs)
 
     train_counts = Counter(row["class"] for row in split_rows["train"])
     if set(train_counts) != set(CLASSES):
@@ -490,24 +497,29 @@ def train_classification(config_path: Path, *, final: bool = True, force: bool =
     model.load_state_dict(best["state_dict"])
     model.eval()
     checkpoint_sha256 = digest(checkpoint)
-    lock_path = claim_final_lock(outputs, checkpoint_sha256, force=force)
-    LOG.info("Final evaluation lock=%s forced=%s", lock_path, force)
+    minimum = settings.get("minimum_validation_macro_f1_for_test")
+    selected = minimum is None or best_score >= float(minimum)
+    lock_path = None
+    test_metrics = {}
     training_config["checkpoint_sha256"] = checkpoint_sha256
     atomic_bytes(model_dir / "training_config.json",
                  (json.dumps(training_config, indent=2) + "\n").encode("utf-8"))
-    test_loss, test_accuracy, test_truth, test_predictions = _evaluate(model, test_loader, device, None)
-    if digest(metadata / "image_mask_manifest.csv") != mask_manifest_sha:
-        raise ValueError("image_mask_manifest.csv changed during classification; refusing to finalize this run.")
-    test_metrics = _metrics(test_truth, test_predictions)
-    test_metrics["class_order"] = list(CLASSES)
-    test_metrics["checkpoint_sha256"] = checkpoint_sha256
-    test_metrics["accuracy"] = test_accuracy
-    if test_loss is not None:
-        test_metrics["test_loss"] = test_loss
-    test_metrics["split_sha256"] = split_sha
-    test_metrics["evaluated_images"] = len(test_set)
-    atomic_bytes(run_dir / "test_metrics.json", (json.dumps(test_metrics, indent=2) + "\n").encode("utf-8"))
-    atomic_bytes(model_dir / "test_metrics.json", (json.dumps(test_metrics, indent=2) + "\n").encode("utf-8"))
+    LOG.info("Validation selection: best=%.8f minimum=%s selected=%s", best_score, minimum, selected)
+    if selected:
+        test_set = KidneyImageDataset(data, split_rows["test"], eval_transform)
+        test_loader = DataLoader(test_set, shuffle=False, **loader_kwargs)
+        lock_path = claim_final_lock(outputs, checkpoint_sha256, force=force)
+        LOG.info("Final evaluation lock=%s forced=%s", lock_path, force)
+        predictions = _test_prediction_rows(model, test_loader, device, checkpoint_sha256)
+        if digest(metadata / "image_mask_manifest.csv") != mask_manifest_sha or digest(checkpoint) != checkpoint_sha256:
+            raise ValueError("The mask manifest or checkpoint changed during classification.")
+        write_csv(model_dir / "test_predictions.csv", predictions[0].keys(), predictions)
+        test_metrics = _metrics([CLASS_TO_INDEX[r["true_label"]] for r in predictions],
+                                [CLASS_TO_INDEX[r["predicted_label"]] for r in predictions])
+        test_metrics.update(class_order=list(CLASSES), checkpoint_sha256=checkpoint_sha256,
+                            split_sha256=split_sha, evaluated_images=len(predictions))
+        for directory in (run_dir, model_dir):
+            atomic_bytes(directory / "test_metrics.json", (json.dumps(test_metrics, indent=2) + "\n").encode("utf-8"))
     write_csv(model_dir / "history.csv", tuple(history[0]), history)
     _save_plots(history, test_metrics, run_id, outputs)
     preprocessing["checkpoint"] = str(checkpoint.relative_to(workspace).as_posix())
@@ -531,18 +543,40 @@ def train_classification(config_path: Path, *, final: bool = True, force: bool =
             name: float(class_weights[index].detach().cpu()) for index, name in enumerate(CLASSES)
         },
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
-        "checkpoint_sha256": checkpoint_sha256, "final_evaluation_lock": str(lock_path.relative_to(workspace)),
+         "checkpoint_sha256": checkpoint_sha256,
+        "final_evaluation_lock": str(lock_path.relative_to(workspace)) if lock_path else None,
+        "minimum_validation_macro_f1_for_test": minimum, "selected_for_test": selected,
         "image_mask_manifest_sha256": mask_manifest_sha,
         "annotation_rounds_used": [],
-        "provenance": provenance, "test_metrics_path": str((run_dir / "test_metrics.json").relative_to(workspace)),
+        "provenance": provenance, "test_metrics_path": str((run_dir / "test_metrics.json").relative_to(workspace)) if selected else None,
         "checkpoint_path": str(checkpoint.relative_to(workspace)),
     }
     atomic_bytes(run_dir / "summary.json", (json.dumps(run_summary, indent=2) + "\n").encode("utf-8"))
     atomic_bytes(model_dir / "training_summary.json",
                  (json.dumps(run_summary, indent=2) + "\n").encode("utf-8"))
-    LOG.info("Final test results (evaluated once): %s", test_metrics)
+    if selected:
+        LOG.info("Final test results (evaluated once): %s", test_metrics)
     LOG.info("Classification run complete: %s", run_dir)
     return run_dir
+
+
+def _test_prediction_rows(model: nn.Module, loader: DataLoader, device: torch.device,
+                          checkpoint_sha256: str) -> list[dict[str, object]]:
+    """Record both predictions and scores in one pass through a locked test split."""
+    predictions: list[dict[str, object]] = []
+    with torch.inference_mode():
+        for images, labels, paths in loader:
+            probabilities = torch.softmax(model(images.to(device)), dim=1).cpu().numpy()
+            for true_index, row_probabilities, image_path in zip(labels.tolist(), probabilities, paths):
+                predicted_index = int(np.argmax(row_probabilities))
+                predictions.append({
+                    "relative_path": image_path, "true_label": CLASSES[true_index],
+                    "predicted_label": CLASSES[predicted_index],
+                    **{f"prob_{name}": float(row_probabilities[index])
+                       for index, name in enumerate(CLASSES)},
+                    "checkpoint_sha256": checkpoint_sha256,
+                })
+    return predictions
 
 
 def save_checkpoint_predictions(config_path: Path, checkpoint_path: Path, *, force: bool) -> Path:
@@ -575,15 +609,7 @@ def save_checkpoint_predictions(config_path: Path, checkpoint_path: Path, *, for
         raise ValueError("Saved preprocessing.json differs from the transform parameters in the checkpoint.")
     if payload.get("classes") != list(CLASSES):
         raise ValueError("Checkpoint class order is not the configured four-class order.")
-    image_size, resize_size = preprocessing.get("image_size"), preprocessing.get("resize_size")
-    mean, std = preprocessing.get("mean"), preprocessing.get("std")
-    if (type(image_size) is not int or type(resize_size) is not int or
-            len(mean or []) != 3 or len(std or []) != 3 or preprocessing.get("interpolation") != "bilinear"):
-        raise ValueError("Checkpoint preprocessing metadata is incomplete or unsupported.")
-    eval_transform = transforms.Compose([
-        transforms.Resize(resize_size, interpolation=transforms.InterpolationMode.BILINEAR),
-        transforms.CenterCrop(image_size), transforms.ToTensor(), transforms.Normalize(mean, std),
-    ])
+    eval_transform = evaluation_transform(preprocessing)
     rows_by_split, _ = _split_rows(data, data / "metadata")
     test_rows = rows_by_split["test"]
     dataset = KidneyImageDataset(data, test_rows, eval_transform)
@@ -600,26 +626,14 @@ def save_checkpoint_predictions(config_path: Path, checkpoint_path: Path, *, for
         raise ValueError(f"Unsupported checkpoint architecture: {payload['architecture']}.")
     model.load_state_dict(payload["state_dict"])
     model.to(device).eval()
+    if device.type == "cpu":
+        torch.set_num_threads(min(12, torch.get_num_threads()))
     lock_path = claim_final_lock(outputs, checkpoint_hash, force=force)
     LOG.info("Prediction inference on final test data; forced=%s checkpoint_sha256=%s", force, checkpoint_hash)
-    fields = ("relative_path", "true_label", "predicted_label", *(f"prob_{name}" for name in CLASSES),
-              "checkpoint_sha256")
-    predictions: list[dict[str, object]] = []
-    with torch.inference_mode():
-        for images, labels, paths in loader:
-            probabilities = torch.softmax(model(images.to(device)), dim=1).cpu().numpy()
-            for true_index, row_probabilities, image_path in zip(labels.tolist(), probabilities, paths):
-                predicted_index = int(np.argmax(row_probabilities))
-                predictions.append({
-                    "relative_path": image_path, "true_label": CLASSES[true_index],
-                    "predicted_label": CLASSES[predicted_index],
-                    **{f"prob_{name}": float(row_probabilities[index])
-                       for index, name in enumerate(CLASSES)},
-                    "checkpoint_sha256": checkpoint_hash,
-                })
+    predictions = _test_prediction_rows(model, loader, device, checkpoint_hash)
     if digest(checkpoint_path) != checkpoint_hash:
         raise ValueError("Checkpoint changed during prediction inference; refusing to save predictions.")
-    write_csv(prediction_path, fields, predictions)
+    write_csv(prediction_path, predictions[0].keys(), predictions)
     inference_record = {
         "split": "test", "images": len(predictions), "checkpoint_sha256": checkpoint_hash,
         "forced": force, "final_lock": str(lock_path.relative_to(workspace)),
