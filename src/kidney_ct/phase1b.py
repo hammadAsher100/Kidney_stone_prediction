@@ -13,7 +13,7 @@ import numpy as np
 
 from .config import CLASSES
 from .files import digest, long_path, write_csv
-from .pair_similarity import HIGH_BINS, PairAudit, exhaustive_pairs, export_pairs, pair_details
+from .pair_similarity import HIGH_BINS, PairAudit, exhaustive_pairs, export_pairs, ncc_cutoff, pair_details
 from .phase1 import SPLIT_COLUMNS, _json, _run_lock, _snapshot
 from .pixel_audit import audit_train_neighbors
 from .pixel_data import DescriptorData, PixelSettings, WorkingImage, load_descriptors, read_working_manifest
@@ -120,7 +120,7 @@ def _save_evidence(
     ncc_histograms(audit, destination / "ncc_by_hamming.png")
     write_csv(metadata / "ncc_by_hamming.csv", audit.evidence[0], audit.evidence)
     exported_mixed = audit.pairs[~audit.pairs["same_label"]]
-    mixed = exported_mixed[exported_mixed["ncc"] >= 0.98]
+    mixed = exported_mixed[exported_mixed["ncc"] >= ncc_cutoff(0.98)]
     ordered = np.argsort(-mixed["ncc"], kind="stable")[:60]
     label_samples = [pair_details(pair, records) for pair in mixed[ordered]]
     pair_contact_sheet(

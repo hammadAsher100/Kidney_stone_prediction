@@ -1,5 +1,6 @@
 import io
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -108,3 +109,14 @@ def test_exhaustive_similarity_includes_pairs_beyond_hamming_bands(settings: Pix
     assert audit.all_pairs == len(audit.pairs) == 3
     assert audit.pairs["hamming"].tolist() == [0, 64, 64]
     assert sum(row["pairs"] for row in audit.evidence) == 1
+
+
+def test_export_floor_does_not_round_down_to_a_lower_float32_score(settings: PixelSettings) -> None:
+    records = [_record("Normal", 0), _record("Normal", 1)]
+    score = np.float32(0.90)
+    assert float(score) < 0.90
+    matrix = np.array([[1, 0], [score, math.sqrt(1 - float(score)**2)]], dtype=np.float32)
+    descriptors = DescriptorData(matrix, np.zeros(2, dtype=np.uint64), False, 0, 0, "")
+    audit = exhaustive_pairs(descriptors, records, replace(settings, pair_floor=0.90))
+    assert audit.all_pairs == 1 and not audit.pairs.size
+    assert audit.samples.counts[3, True] == 0

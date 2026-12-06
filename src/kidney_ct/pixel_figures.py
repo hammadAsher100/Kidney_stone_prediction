@@ -66,8 +66,12 @@ def ncc_contact_sheet(
     counts: dict[tuple[int, bool], int], destination: Path,
 ) -> None:
     """Display the independently sampled same-label and mixed-label bins."""
-    figure, axes = plt.subplots(8, 13, figsize=(24, 15.8), squeeze=False,
-                                gridspec_kw={"width_ratios": [1.2] + [1.0] * 12})
+    heights = [1.0 if bands.get((band, same)) else 0.38
+               for band in range(len(NCC_BINS)) for same in (True, False)]
+    figure, axes = plt.subplots(
+        8, 13, figsize=(24, 2.15 * sum(heights) + 0.8), squeeze=False,
+        gridspec_kw={"width_ratios": [1.2] + [1.0] * 12, "height_ratios": heights},
+    )
     for band, title in enumerate(NCC_BINS):
         for offset, same in enumerate((True, False)):
             row = axes[band * 2 + offset]
@@ -89,7 +93,7 @@ def pair_contact_sheet(
     """Display a finite evidence list and identify query splits when present."""
     columns = min(5, max(1, len(pairs)))
     rows = max(1, math.ceil(len(pairs) / columns))
-    figure, axes = plt.subplots(rows, 2 * columns, figsize=(4 * columns, 2.1 * rows + 0.6),
+    figure, axes = plt.subplots(rows, 2 * columns, figsize=(max(7, 4 * columns), 2.7 * rows + 0.85),
                                 squeeze=False)
     for axis in axes.flat:
         axis.axis("off")
@@ -102,5 +106,5 @@ def pair_contact_sheet(
     if not pairs:
         figure.text(0.5, 0.45, "No qualifying pairs", ha="center")
     figure.suptitle(title)
-    figure.tight_layout(rect=(0, 0, 1, 1 - 0.35 / figure.get_figheight()))
+    figure.subplots_adjust(left=0.02, right=0.98, bottom=0.04, top=0.86, hspace=0.52, wspace=0.14)
     _publish_figure(figure, destination)

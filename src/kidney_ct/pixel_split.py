@@ -14,6 +14,7 @@ from threadpoolctl import threadpool_limits
 
 from .config import CLASSES, SPLITS
 from .dedup import UnionFind
+from .pair_similarity import ncc_cutoff
 from .pixel_data import WorkingImage
 from .split import _targets
 
@@ -37,7 +38,7 @@ def identity_representatives(records: Sequence[WorkingImage]) -> list[int]:
 
 def label_conflicts(pairs: np.ndarray, threshold: float) -> tuple[np.ndarray, set[int]]:
     """Flag only the two endpoints of each independently qualifying mixed pair."""
-    conflicts = pairs[~pairs["same_label"] & (pairs["ncc"] >= threshold)]
+    conflicts = pairs[~pairs["same_label"] & (pairs["ncc"] >= ncc_cutoff(threshold))]
     return conflicts, set(conflicts["first"].tolist()) | set(conflicts["second"].tolist())
 
 
@@ -89,7 +90,7 @@ def similarity_groups(
 ) -> PixelGroups:
     """Keep refined clusters together whenever a direct threshold edge connects them."""
     edge_mask = (
-        pairs["same_label"] & (pairs["ncc"] >= threshold)
+        pairs["same_label"] & (pairs["ncc"] >= ncc_cutoff(threshold))
         & active[pairs["first"]] & active[pairs["second"]]
     )
     edges = pairs[edge_mask]

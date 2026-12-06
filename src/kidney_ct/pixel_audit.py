@@ -6,7 +6,7 @@ from time import perf_counter
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from .pair_similarity import quantiles
+from .pair_similarity import ncc_cutoff, quantiles
 from .pixel_data import PixelSettings, WorkingImage
 
 
@@ -22,6 +22,8 @@ def audit_train_neighbors(
     train_matrix = matrix[train]
     labels = np.array([record.category for record in records])
     train_labels = labels[train]
+    group_cutoff = ncc_cutoff(settings.ncc_group)
+    conflict_cutoff = ncc_cutoff(settings.ncc_conflict)
     details = []
     top = []
     report: dict[str, object] = {}
@@ -38,8 +40,8 @@ def audit_train_neighbors(
                 top_column = np.argmax(scores, axis=1)
                 row = np.arange(len(indices))
                 nearest_scores = scores[row, top_column]
-                group_pairs += int(np.count_nonzero(same & (scores >= settings.ncc_group)))
-                conflict_pairs += int(np.count_nonzero(scores >= settings.ncc_conflict))
+                group_pairs += int(np.count_nonzero(same & (scores >= group_cutoff)))
+                conflict_pairs += int(np.count_nonzero(scores >= conflict_cutoff))
                 scores[~same] = -np.inf
                 same_label_scores = scores.max(axis=1)
                 maxima.extend(nearest_scores.tolist())
@@ -65,8 +67,8 @@ def audit_train_neighbors(
                 "train_comparisons": len(query) * len(train),
                 "max_ncc_quantiles": quantiles(all_max),
                 "max_same_label_ncc_quantiles": quantiles(same_max),
-                "images_at_group_threshold_same_label": int(np.count_nonzero(same_max >= settings.ncc_group)),
-                "images_at_conflict_threshold_any_label": int(np.count_nonzero(all_max >= settings.ncc_conflict)),
+                "images_at_group_threshold_same_label": int(np.count_nonzero(same_max >= group_cutoff)),
+                "images_at_conflict_threshold_any_label": int(np.count_nonzero(all_max >= conflict_cutoff)),
                 "pairs_at_group_threshold_same_label": group_pairs,
                 "pairs_at_conflict_threshold_any_label": conflict_pairs,
             }

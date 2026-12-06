@@ -31,6 +31,14 @@ FALLBACK_FLOOR = 0.95
 HIGH_BINS = np.linspace(0.80, 1.0, 41)
 
 
+def ncc_cutoff(value: float) -> np.float32:
+    """Round a decimal lower bound up to the first legal float32 NCC."""
+    limit = np.float32(value)
+    if float(limit) < value:
+        limit = np.nextafter(limit, np.float32(np.inf))
+    return limit
+
+
 def quantiles(values: np.ndarray) -> dict[str, float | None]:
     """Represent an empty sample explicitly so it cannot be mistaken for zero NCC."""
     if not values.size:
@@ -67,7 +75,7 @@ class ContactSamples:
         lower = (0.995, 0.98, 0.95, 0.90)
         higher = (np.inf, 0.995, 0.98, 0.95)
         for bin_index, (low, high) in enumerate(zip(lower, higher)):
-            bright = (scores >= low) & (scores < high)
+            bright = (scores >= ncc_cutoff(low)) & (scores < ncc_cutoff(high))
             for same in (True, False):
                 selected = pairs[bright & (pairs["same_label"] == same)]
                 if not selected.size:
@@ -119,6 +127,9 @@ def exhaustive_pairs(
                   "mixed_label": np.zeros(len(HIGH_BINS) - 1, dtype=np.int64)}
     requested_count = all_pairs = 0
     effective_floor = settings.pair_floor
+    requested_cutoff = ncc_cutoff(settings.pair_floor)
+    candidate_cutoff = ncc_cutoff(min(settings.pair_floor, 0.90))
+    effective_cutoff = requested_cutoff
     with threadpool_limits(limits=settings.threads, user_api="blas"):
         for start in range(0, size - 1, settings.chunk):
             end = min(start + settings.chunk, size - 1)
@@ -146,17 +157,18 @@ def exhaustive_pairs(
             for name, relation in (("same_label", same), ("mixed_label", ~same)):
                 histograms[name] += np.histogram(similarities[high & relation], bins=HIGH_BINS)[0]
 
-            candidate = valid & (similarities >= min(settings.pair_floor, 0.90))
+            candidate = valid & (similarities >= candidate_cutoff)
             row, col = np.nonzero(candidate)
             pairs = _pair_records(row, col, similarities, hamming, same, start, widths, heights)
             samples.add(pairs)
-            requested_count += int(np.count_nonzero(pairs["ncc"] >= settings.pair_floor))
+            requested_count += int(np.count_nonzero(pairs["ncc"] >= requested_cutoff))
             if requested_count > PAIR_LIMIT and effective_floor < FALLBACK_FLOOR:
                 effective_floor = FALLBACK_FLOOR
-                retained = [part[part["ncc"] >= effective_floor] for part in retained]
+                effective_cutoff = ncc_cutoff(effective_floor)
+                retained = [part[part["ncc"] >= effective_cutoff] for part in retained]
                 LOG.warning("More than %s pairs at the requested floor; using NCC %.2f for export.",
                             f"{PAIR_LIMIT:,}", effective_floor)
-            retained.append(pairs[pairs["ncc"] >= effective_floor])
+            retained.append(pairs[pairs["ncc"] >= effective_cutoff])
             if (start // settings.chunk + 1) % 20 == 0:
                 LOG.info("Computed NCC for %s unordered pairs", f"{all_pairs:,}")
     if all_pairs != size * (size - 1) // 2:
@@ -205,7 +217,7 @@ def export_pairs(path: Path, pairs: np.ndarray, records: Sequence[WorkingImage])
                     writer.writerow(("first", "second", "ncc", "hamming", "same_label", "same_dimensions"))
                     for start in range(0, len(pairs), 8192):
                         writer.writerows(
-                            (paths[first], paths[second], f"{score:.8f}", hamming,
+                            (paths[first], paths[second], score, hamming,
                              booleans[same], booleans[dimensions])
                             for first, second, score, hamming, same, dimensions
                             in pairs[start:start + 8192].tolist()
