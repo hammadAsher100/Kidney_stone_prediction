@@ -161,8 +161,8 @@ def test_final_gate_requires_approved_and_complete_blinded_references(cohort, mo
             approve_reference(settings, item.image, "reference-annotator", False)
         approve_reference(settings, item.image, "reference-annotator", True)
     freeze_cohort(settings)
-    assert len(annotation_gate(settings, "test")) == 4
     freeze_masks(settings)
+    assert len(annotation_gate(settings, "test")) == 4
     verify_test_freeze(settings)
     frozen_item = next(item for item in items if item.split == "test" and item.category == "Cyst")
     frozen_mask = frozen_item.artifact(settings.data, "masks", ".png")

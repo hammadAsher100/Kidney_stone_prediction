@@ -51,6 +51,7 @@ annotation:
 classification:
   pretrained: true
   architecture: resnet18
+  normalization: imagenet
   image_size: 128
   batch_size: 32
   num_workers: 4
@@ -60,5 +61,11 @@ classification:
   patience: 3
   scheduler_patience: 1
   scheduler_factor: 0.5
+  shortcut_audit:
+    bootstrap_samples: 2000
+    bootstrap_seed: 42
+    central_fraction: 0.50
+    border_fraction: 0.05
+    high_accuracy_threshold: 0.90
 segmentation:
   pretrained_encoder: false

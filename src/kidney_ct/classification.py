@@ -4,6 +4,7 @@ import csv
 import json
 import logging
 import random
+import re
 import time
 from collections import Counter
 from datetime import datetime
@@ -18,7 +19,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precisio
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models import ResNet18_Weights, efficientnet_b0, resnet18
 
 from .annotation_data import read_rows
 from .config import CLASSES, SPLITS
@@ -89,6 +90,7 @@ def _load_config(config_path: Path) -> tuple[dict[str, Any], Path, Path, Path]:
         or not 0 < float(cfg["learning_rate"]) < float("inf")
         or not 0 <= float(cfg["weight_decay"]) < float("inf")
         or not 0 < float(cfg["scheduler_factor"]) < 1
+        or cfg.get("normalization", "imagenet" if cfg["pretrained"] else "symmetric") not in ("imagenet", "symmetric")
     ):
         raise ValueError("Invalid classification architecture, preprocessing, or training settings.")
     return options, workspace, data, outputs
@@ -120,10 +122,16 @@ def _split_rows(data: Path, metadata: Path) -> tuple[dict[str, list[dict[str, st
     return rows, digest(metadata / "splits.csv")
 
 
-def _transforms(image_size: int, pretrained: bool) -> tuple[transforms.Compose, transforms.Compose, dict[str, object]]:
+def _transforms(
+    image_size: int, pretrained: bool, normalization: str | None = None,
+) -> tuple[transforms.Compose, transforms.Compose, dict[str, object]]:
     """Keep validation deterministic and confine geometric augmentation to training."""
-    mean = IMAGENET_MEAN if pretrained else (0.5, 0.5, 0.5)
-    std = IMAGENET_STD if pretrained else (0.5, 0.5, 0.5)
+    selected_normalization = normalization or ("imagenet" if pretrained else "symmetric")
+    if selected_normalization not in ("imagenet", "symmetric"):
+        raise ValueError(f"Unsupported normalization scheme: {selected_normalization}.")
+    mean, std = (IMAGENET_MEAN, IMAGENET_STD) if selected_normalization == "imagenet" else (
+        (0.5, 0.5, 0.5), (0.5, 0.5, 0.5),
+    )
     train = transforms.Compose([
         transforms.Resize(image_size + 32, interpolation=transforms.InterpolationMode.BILINEAR),
         transforms.RandomCrop(image_size),
@@ -139,10 +147,73 @@ def _transforms(image_size: int, pretrained: bool) -> tuple[transforms.Compose, 
         "image_size": image_size, "resize_size": image_size + 32, "channels": 3,
         "color_conversion": "PIL RGB; grayscale is replicated across three channels",
         "interpolation": "bilinear", "mean": list(mean), "std": list(std),
+        "normalization": selected_normalization,
         "train_augmentation": ["random crop", "horizontal flip", "rotation +/- 7 degrees"],
         "validation_test_augmentation": [],
     }
     return train, evaluation, settings
+
+
+def class_weight_values(counts: dict[str, int], class_order: tuple[str, ...] = CLASSES) -> list[float]:
+    """Compute inverse-frequency weights from training counts only."""
+    if set(counts) != set(class_order) or any(type(counts[name]) is not int or counts[name] < 1 for name in class_order):
+        raise ValueError("Every class needs a positive integer training count.")
+    total = sum(counts.values())
+    return [total / (len(class_order) * counts[name]) for name in class_order]
+
+
+def letterbox_geometry(width: int, height: int, target_size: int) -> tuple[float, int, int, int, int]:
+    """Return a reversible square-letterbox map for future spatial overlays; classification uses resize-crop."""
+    if min(width, height, target_size) < 1:
+        raise ValueError("Image and target dimensions must be positive.")
+    scale = min(target_size / width, target_size / height)
+    resized_width = min(target_size, max(1, round(width * scale)))
+    resized_height = min(target_size, max(1, round(height * scale)))
+    left, top = (target_size - resized_width) // 2, (target_size - resized_height) // 2
+    return scale, resized_width, resized_height, left, top
+
+
+def map_points_to_letterbox(points: list[tuple[float, float]], width: int, height: int,
+                            target_size: int) -> list[tuple[float, float]]:
+    """Map source pixel coordinates into a square letterbox canvas."""
+    scale, resized_width, resized_height, left, top = letterbox_geometry(width, height, target_size)
+    sx, sy = resized_width / width, resized_height / height
+    return [(x * sx + left, y * sy + top) for x, y in points]
+
+
+def map_points_from_letterbox(points: list[tuple[float, float]], width: int, height: int,
+                              target_size: int) -> list[tuple[float, float]]:
+    """Map square-letterbox coordinates back to the source image."""
+    _, resized_width, resized_height, left, top = letterbox_geometry(width, height, target_size)
+    sx, sy = resized_width / width, resized_height / height
+    return [((x - left) / sx, (y - top) / sy) for x, y in points]
+
+
+def claim_final_lock(outputs: Path, checkpoint_sha256: str, *, force: bool = False) -> Path:
+    """Prevent accidental repeat test evaluation for the same immutable checkpoint."""
+    lock_dir = outputs / "final_locks"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    lock_path = lock_dir / f"{checkpoint_sha256}.json"
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    if re.fullmatch(r"[0-9a-f]{64}", checkpoint_sha256) is None:
+        raise ValueError("A final-evaluation lock requires a full lowercase SHA-256 checkpoint hash.")
+    record = {"checkpoint_sha256": checkpoint_sha256, "events": [{"at": now, "forced": bool(force)}]}
+    try:
+        with lock_path.open("x", encoding="utf-8") as stream:
+            json.dump(record, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+        if force:
+            LOG.warning("Final evaluation forced for checkpoint %s", checkpoint_sha256)
+    except FileExistsError:
+        if not force:
+            raise ValueError(
+                f"Final evaluation is locked for checkpoint {checkpoint_sha256}; pass --force to repeat it."
+            )
+        record = json.loads(lock_path.read_text(encoding="utf-8"))
+        record.setdefault("events", []).append({"at": now, "forced": True})
+        atomic_bytes(lock_path, (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+        LOG.warning("Final evaluation forced for checkpoint %s", checkpoint_sha256)
+    return lock_path
 
 
 def _seed_everything(seed: int) -> None:
@@ -247,8 +318,10 @@ def _save_plots(history: list[dict[str, object]], metrics: dict[str, object], ru
     plt.close(figure)
 
 
-def train_classification(config_path: Path) -> Path:
+def train_classification(config_path: Path, *, final: bool = True, force: bool = False) -> Path:
     """Train on the frozen train split, select by validation macro-F1, then test once."""
+    if not final:
+        raise ValueError("Classification training requires the explicit --final evaluation lock.")
     config_path = config_path.resolve()
     options, workspace, data, outputs = _load_config(config_path)
     settings = options["classification"]
@@ -268,7 +341,7 @@ def train_classification(config_path: Path) -> Path:
         LOG.info("%s split counts: %s", split, dict(counts))
 
     train_transform, eval_transform, preprocessing = _transforms(
-        settings["image_size"], settings["pretrained"],
+        settings["image_size"], settings["pretrained"], settings.get("normalization"),
     )
     train_set = KidneyImageDataset(data, split_rows["train"], train_transform)
     val_set = KidneyImageDataset(data, split_rows["val"], eval_transform)
@@ -286,25 +359,35 @@ def train_classification(config_path: Path) -> Path:
     train_counts = Counter(row["class"] for row in split_rows["train"])
     if set(train_counts) != set(CLASSES):
         raise ValueError("The train split must contain all four classes for weighted cross-entropy.")
-    class_weights = torch.tensor(
-        [len(train_set) / (len(CLASSES) * train_counts[name]) for name in CLASSES],
-        dtype=torch.float32, device=device,
-    )
+    class_weights = torch.tensor(class_weight_values(dict(train_counts)), dtype=torch.float32, device=device)
     criterion = nn.CrossEntropyLoss(weight=class_weights)
     if settings["architecture"] == "resnet18":
-        weights = ResNet18_Weights.DEFAULT if settings["pretrained"] else None
+        weights = ResNet18_Weights.IMAGENET1K_V1 if settings["pretrained"] else None
         model = resnet18(weights=weights)
         model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
         weights_url = weights.url if weights is not None else None
+        weights_sha256 = None
+        weights_provenance = None
         if weights is not None:
             preprocessing["weight_transform_reference"] = {
                 "resize": weights.transforms().resize_size,
                 "crop": weights.transforms().crop_size,
                 "url": weights.url,
             }
+            weight_file = Path(torch.hub.get_dir()) / "checkpoints" / weights.url.rsplit("/", 1)[-1]
+            weights_sha256 = digest(weight_file) if weight_file.is_file() else None
+            weights_provenance = {
+                "torchvision_weights_enum": f"torchvision.models.ResNet18_Weights.{weights.name}",
+                "source_url": weights.url,
+                "weights_file": weight_file.name,
+                "weights_file_size_bytes": weight_file.stat().st_size if weight_file.is_file() else None,
+                "weights_file_sha256": weights_sha256,
+            }
     else:
         model = SmallCNN(len(CLASSES))
         weights_url = None
+        weights_sha256 = None
+        weights_provenance = None
     model = model.to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"],
@@ -323,20 +406,32 @@ def train_classification(config_path: Path) -> Path:
     atomic_bytes(model_dir / "preprocessing.json", (json.dumps(preprocessing, indent=2) + "\n").encode("utf-8"))
     training_config = {
         "architecture": settings["architecture"], "pretrained": settings["pretrained"],
-        "pretrained_weights_url": weights_url, "loss": "class-weighted cross entropy",
+        "pretrained_weights_enum": "torchvision.models.ResNet18_Weights.IMAGENET1K_V1" if weights_url else None,
+        "pretrained_weights_url": weights_url, "pretrained_weights_sha256": weights_sha256,
+        "loss": "class-weighted cross entropy",
         "optimizer": "AdamW", "learning_rate_initial": settings["learning_rate"],
         "weight_decay": settings["weight_decay"],
         "scheduler": "ReduceLROnPlateau(mode=max, monitor=validation macro-F1)",
         "scheduler_patience": settings["scheduler_patience"], "scheduler_factor": settings["scheduler_factor"],
         "batch_size": settings["batch_size"], "image_size": settings["image_size"],
         "epochs_configured": settings["epochs"], "early_stopping_metric": "validation macro-F1",
-        "early_stopping_patience": settings["patience"], "class_weights_train_only": class_weights.cpu().tolist(),
+        "early_stopping_patience": settings["patience"],
+        "train_class_counts_post_dedup": {name: train_counts[name] for name in CLASSES},
+        "class_weights_formula": "n_train / (n_classes * class_count)",
+        "class_weights_train_only": class_weights.cpu().tolist(),
+        "class_weights_used_by_class": {
+            name: float(class_weights[index].detach().cpu()) for index, name in enumerate(CLASSES)
+        },
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "mixed_precision": mixed_precision, "device": str(device), "seed": seed,
         "split_sha256": split_sha, "image_mask_manifest_sha256": mask_manifest_sha,
         "annotation_rounds_used": [],
     }
     atomic_bytes(model_dir / "training_config.json",
                  (json.dumps(training_config, indent=2) + "\n").encode("utf-8"))
+    if weights_provenance is not None:
+        atomic_bytes(model_dir / "weights_provenance.json",
+                     (json.dumps(weights_provenance, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     history: list[dict[str, object]] = []
     best_score, best_epoch, wait = -1.0, 0, 0
     checkpoint = model_dir / "best_checkpoint.pt"
@@ -394,11 +489,18 @@ def train_classification(config_path: Path) -> Path:
     best = torch.load(checkpoint, map_location=device, weights_only=True)
     model.load_state_dict(best["state_dict"])
     model.eval()
+    checkpoint_sha256 = digest(checkpoint)
+    lock_path = claim_final_lock(outputs, checkpoint_sha256, force=force)
+    LOG.info("Final evaluation lock=%s forced=%s", lock_path, force)
+    training_config["checkpoint_sha256"] = checkpoint_sha256
+    atomic_bytes(model_dir / "training_config.json",
+                 (json.dumps(training_config, indent=2) + "\n").encode("utf-8"))
     test_loss, test_accuracy, test_truth, test_predictions = _evaluate(model, test_loader, device, None)
     if digest(metadata / "image_mask_manifest.csv") != mask_manifest_sha:
         raise ValueError("image_mask_manifest.csv changed during classification; refusing to finalize this run.")
     test_metrics = _metrics(test_truth, test_predictions)
     test_metrics["class_order"] = list(CLASSES)
+    test_metrics["checkpoint_sha256"] = checkpoint_sha256
     test_metrics["accuracy"] = test_accuracy
     if test_loss is not None:
         test_metrics["test_loss"] = test_loss
@@ -413,7 +515,9 @@ def train_classification(config_path: Path) -> Path:
     run_summary = {
         "status": "complete", "task": "classification", "run_id": run_id,
         "architecture": settings["architecture"], "pretrained": settings["pretrained"],
-        "pretrained_weights_url": weights_url, "loss": "class-weighted cross entropy",
+        "pretrained_weights_enum": "torchvision.models.ResNet18_Weights.IMAGENET1K_V1" if weights_url else None,
+        "pretrained_weights_url": weights_url, "pretrained_weights_sha256": weights_sha256,
+        "loss": "class-weighted cross entropy",
         "optimizer": "AdamW", "learning_rate_initial": settings["learning_rate"],
         "scheduler": "ReduceLROnPlateau(mode=max, monitor=validation macro-F1)",
         "batch_size": settings["batch_size"], "image_size": settings["image_size"],
@@ -422,6 +526,12 @@ def train_classification(config_path: Path) -> Path:
         "best_validation_macro_f1": best_score, "class_weights_train_only": class_weights.cpu().tolist(),
         "mixed_precision": mixed_precision, "device": str(device), "seed": seed,
         "split_sha256": split_sha, "elapsed_seconds": time.perf_counter() - started,
+        "train_class_counts_post_dedup": {name: train_counts[name] for name in CLASSES},
+        "class_weights_used_by_class": {
+            name: float(class_weights[index].detach().cpu()) for index, name in enumerate(CLASSES)
+        },
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "checkpoint_sha256": checkpoint_sha256, "final_evaluation_lock": str(lock_path.relative_to(workspace)),
         "image_mask_manifest_sha256": mask_manifest_sha,
         "annotation_rounds_used": [],
         "provenance": provenance, "test_metrics_path": str((run_dir / "test_metrics.json").relative_to(workspace)),
@@ -433,3 +543,90 @@ def train_classification(config_path: Path) -> Path:
     LOG.info("Final test results (evaluated once): %s", test_metrics)
     LOG.info("Classification run complete: %s", run_dir)
     return run_dir
+
+
+def save_checkpoint_predictions(config_path: Path, checkpoint_path: Path, *, force: bool) -> Path:
+    """Save test probabilities from an existing checkpoint without calculating evaluation metrics."""
+    config_path = config_path.resolve()
+    checkpoint_path = checkpoint_path.resolve()
+    options, workspace, data, outputs = _load_config(config_path)
+    model_dir = checkpoint_path.parent
+    metrics_path = model_dir / "test_metrics.json"
+    prediction_path = model_dir / "test_predictions.csv"
+    if metrics_path.is_file() and prediction_path.exists() and not force:
+        raise ValueError("Test predictions already exist; pass --force to regenerate them.")
+    if metrics_path.is_file() and not force:
+        raise ValueError("This checkpoint already has final test metrics; prediction inference requires --force.")
+    training_config_path = model_dir / "training_config.json"
+    preprocessing_path = model_dir / "preprocessing.json"
+    if not checkpoint_path.is_file() or not training_config_path.is_file() or not preprocessing_path.is_file():
+        raise ValueError("Checkpoint, training_config.json, and preprocessing.json must share a model folder.")
+    checkpoint_hash = digest(checkpoint_path)
+    training_config = json.loads(training_config_path.read_text(encoding="utf-8"))
+    preprocessing = json.loads(preprocessing_path.read_text(encoding="utf-8"))
+    existing_metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.is_file() else None
+    _, split_hash = _split_rows(data, data / "metadata")
+    if existing_metrics and existing_metrics.get("split_sha256") != split_hash:
+        raise ValueError("The current split does not match the saved checkpoint's test metrics.")
+    payload = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    embedded_preprocessing = payload.get("preprocessing")
+    compare_preprocessing = {key: value for key, value in preprocessing.items() if key != "checkpoint"}
+    if embedded_preprocessing != compare_preprocessing:
+        raise ValueError("Saved preprocessing.json differs from the transform parameters in the checkpoint.")
+    if payload.get("classes") != list(CLASSES):
+        raise ValueError("Checkpoint class order is not the configured four-class order.")
+    image_size, resize_size = preprocessing.get("image_size"), preprocessing.get("resize_size")
+    mean, std = preprocessing.get("mean"), preprocessing.get("std")
+    if (type(image_size) is not int or type(resize_size) is not int or
+            len(mean or []) != 3 or len(std or []) != 3 or preprocessing.get("interpolation") != "bilinear"):
+        raise ValueError("Checkpoint preprocessing metadata is incomplete or unsupported.")
+    eval_transform = transforms.Compose([
+        transforms.Resize(resize_size, interpolation=transforms.InterpolationMode.BILINEAR),
+        transforms.CenterCrop(image_size), transforms.ToTensor(), transforms.Normalize(mean, std),
+    ])
+    rows_by_split, _ = _split_rows(data, data / "metadata")
+    test_rows = rows_by_split["test"]
+    dataset = KidneyImageDataset(data, test_rows, eval_transform)
+    loader = DataLoader(dataset, batch_size=int(training_config["batch_size"]), shuffle=False,
+                        num_workers=0, pin_memory=False)
+    device_name = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    device = torch.device(device_name)
+    if payload["architecture"] == "resnet18":
+        model = resnet18(weights=None)
+        model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
+    elif payload["architecture"] == "small_cnn":
+        model = SmallCNN(len(CLASSES))
+    else:
+        raise ValueError(f"Unsupported checkpoint architecture: {payload['architecture']}.")
+    model.load_state_dict(payload["state_dict"])
+    model.to(device).eval()
+    lock_path = claim_final_lock(outputs, checkpoint_hash, force=force)
+    LOG.info("Prediction inference on final test data; forced=%s checkpoint_sha256=%s", force, checkpoint_hash)
+    fields = ("relative_path", "true_label", "predicted_label", *(f"prob_{name}" for name in CLASSES),
+              "checkpoint_sha256")
+    predictions: list[dict[str, object]] = []
+    with torch.inference_mode():
+        for images, labels, paths in loader:
+            probabilities = torch.softmax(model(images.to(device)), dim=1).cpu().numpy()
+            for true_index, row_probabilities, image_path in zip(labels.tolist(), probabilities, paths):
+                predicted_index = int(np.argmax(row_probabilities))
+                predictions.append({
+                    "relative_path": image_path, "true_label": CLASSES[true_index],
+                    "predicted_label": CLASSES[predicted_index],
+                    **{f"prob_{name}": float(row_probabilities[index])
+                       for index, name in enumerate(CLASSES)},
+                    "checkpoint_sha256": checkpoint_hash,
+                })
+    if digest(checkpoint_path) != checkpoint_hash:
+        raise ValueError("Checkpoint changed during prediction inference; refusing to save predictions.")
+    write_csv(prediction_path, fields, predictions)
+    inference_record = {
+        "split": "test", "images": len(predictions), "checkpoint_sha256": checkpoint_hash,
+        "forced": force, "final_lock": str(lock_path.relative_to(workspace)),
+        "saved_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "metrics_computed": False,
+    }
+    atomic_bytes(model_dir / "prediction_inference.json",
+                 (json.dumps(inference_record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    LOG.info("Saved %d per-image predictions to %s; no metrics were recomputed.", len(predictions), prediction_path)
+    return prediction_path

@@ -22,6 +22,30 @@ def main() -> int:
     mode.add_argument("--prepare-commit", action="store_true", help="Build metadata for committing before the final export")
     classification = phases.add_parser("classification", help="Train and evaluate the four-class CT classifier")
     classification.add_argument("--config", type=Path, required=True, help="Path to the YAML configuration")
+    classification.add_argument("--final", action="store_true", required=True,
+                                 help="Acquire the checkpoint-scoped lock before final test evaluation")
+    classification.add_argument("--force", action="store_true", help="Allow a repeated final evaluation and log it")
+    prediction = phases.add_parser("saved_predictions", help="Save per-image probabilities from an existing checkpoint")
+    prediction.add_argument("--config", type=Path, required=True)
+    prediction.add_argument("--checkpoint", type=Path, required=True)
+    prediction.add_argument("--final", action="store_true", required=True)
+    prediction.add_argument("--force", action="store_true", help="Required to re-run inference after test metrics exist")
+    bootstrap = phases.add_parser("bootstrap_predictions", help="Bootstrap saved per-image predictions without inference")
+    bootstrap.add_argument("--predictions", type=Path, required=True)
+    bootstrap.add_argument("--output-dir", type=Path, required=True)
+    bootstrap.add_argument("--samples", type=int, default=2000)
+    bootstrap.add_argument("--seed", type=int, default=42)
+    shortcut = phases.add_parser("shortcut_audit", help="Run train/validation-only shortcut checks")
+    shortcut.add_argument("--config", type=Path, required=True)
+    shortcut.add_argument("--model-dir", type=Path, required=True)
+    benchmark = phases.add_parser("efficientnet_benchmark", help="Time one EfficientNet-B0 train/validation epoch")
+    benchmark.add_argument("--config", type=Path, required=True)
+    benchmark.add_argument("--model-dir", type=Path, required=True)
+    unet_timing = phases.add_parser("unet_cpu_timing", help="Time random-weight U-Net steps on synthetic CPU tensors")
+    unet_timing.add_argument("--config", type=Path, required=True)
+    unet_timing.add_argument("--images", type=int, default=385)
+    unet_timing.add_argument("--validation-images", type=int, default=84)
+    unet_timing.add_argument("--steps", type=int, default=3)
     add_annotation_arguments(phases)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -37,7 +61,45 @@ def main() -> int:
         if args.phase == "classification":
             from .classification import train_classification
 
-            train_classification(args.config)
+            train_classification(args.config, final=args.final, force=args.force)
+            return 0
+        if args.phase == "saved_predictions":
+            from .classification import save_checkpoint_predictions
+
+            save_checkpoint_predictions(args.config, args.checkpoint, force=args.force)
+            return 0
+        if args.phase == "bootstrap_predictions":
+            from .phase3_audit import bootstrap_saved_predictions
+
+            result = bootstrap_saved_predictions(args.predictions.resolve(), args.output_dir.resolve(),
+                                                 samples=args.samples, seed=args.seed)
+            logging.info("Saved bootstrap intervals for %d predictions", result["images_per_resample"])
+            return 0
+        if args.phase == "shortcut_audit":
+            from .phase3_audit import shortcut_audit
+
+            result = shortcut_audit(args.config.resolve(), args.model_dir.resolve())
+            logging.info("Shortcut audit numbers: %s", result)
+            return 0
+        if args.phase == "efficientnet_benchmark":
+            from .phase3_audit import benchmark_efficientnet_epoch
+
+            result = benchmark_efficientnet_epoch(args.config.resolve(), args.model_dir.resolve())
+            logging.info("EfficientNet-B0 one-epoch benchmark: %s", result)
+            return 0
+        if args.phase == "unet_cpu_timing":
+            from .phase3_audit import benchmark_unet_cpu
+            from .classification import _load_config
+            from .files import atomic_bytes
+            import json
+
+            result = benchmark_unet_cpu(images=args.images, validation_images=args.validation_images,
+                                        measured_steps=args.steps)
+            _, _, _, outputs = _load_config(args.config.resolve())
+            target = outputs / "reports/unet_cpu_timing.json"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            atomic_bytes(target, (json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+            logging.info("U-Net timing report saved to %s: %s", target, result["resolution_timings"])
             return 0
         return dispatch_annotation(args)
     except (KeyError, OSError, ValueError) as error:

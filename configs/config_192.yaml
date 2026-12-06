@@ -1,0 +1,86 @@
+seed: 42
+paths:
+  workspace: ..
+  dataset_raw: Dataset/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone/CT-KIDNEY-DATASET-Normal-Cyst-Tumor-Stone
+  project_data: project_data
+  outputs: outputs
+dataset:
+  expected_counts:
+    Normal: 5077
+    Cyst: 3709
+    Tumor: 2283
+    Stone: 1377
+  num_workers: 0
+  min_lesion_pixels: 4
+dedup:
+  remove_hamming: 0
+  group_hamming: 6
+  sensitivity_hamming:
+  - 0
+  - 2
+  - 4
+  - 6
+  - 8
+  - 10
+  contact_pairs_per_band: 3
+  stone_loss_warning_fraction: 0.05
+  descriptor_size: 64
+  body_threshold: 20
+  min_body_fraction: 0.2
+  pair_floor: 0.9
+  pair_chunk_size: 128
+  ncc_threads: 4
+  ncc_group: 0.98
+  ncc_conflict: 0.995
+  max_group_size: 50
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+annotation:
+  counts:
+    Normal: 100
+    Cyst: 150
+    Tumor: 150
+    Stone: 150
+  blinded_reference_per_class: 10
+  round2_seed: 2027
+  max_per_group: 1
+  train_rounds:
+  - 1
+  assignment_people:
+  - annotator_1
+  - annotator_2
+  - checker_1
+  - checker_2
+  labelme_version: 5.8.1
+  polygon_tolerance_px: 1.5
+  proposal:
+    tool: segment-anything
+    model: vit_b
+    checkpoint: outputs/annotation_checkpoints/sam_vit_b_01ec64.pth
+    size_bytes: 375042383
+    sha256: ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912
+    device: auto
+    cpu_threads: 4
+classification:
+  pretrained: true
+  architecture: resnet18
+  normalization: imagenet
+  image_size: 192
+  batch_size: 32
+  num_workers: 4
+  epochs: 4
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 3
+  scheduler_patience: 1
+  scheduler_factor: 0.5
+  shortcut_audit:
+    bootstrap_samples: 2000
+    bootstrap_seed: 42
+    central_fraction: 0.5
+    border_fraction: 0.05
+    high_accuracy_threshold: 0.9
+segmentation:
+  pretrained_encoder: false

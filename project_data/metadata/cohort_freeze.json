@@ -1,7 +1,7 @@
 {
   "frozen_at": "2026-12-06T14:42:52+05:00",
-  "git_commit": "e125a9492dcac48c62986147730ac39a746e281a",
-  "git_dirty": true,
+  "git_commit": "2b0143df16e3cdf3b54ae1673827708232f6c222",
+  "git_dirty": false,
   "round1_rows": 574,
   "round1_sha256": "fc40f5ff213cf115ae9422f9649c6aaabbdc1784663f5aea43b0c8a8854f9044",
   "round1_test_rows": 105,

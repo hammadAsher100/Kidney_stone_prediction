@@ -301,7 +301,7 @@ captures the config value used for that experiment.
 
 Run classification from the repository root:
 
-    python -m src.kidney_ct classification --config configs/config.yaml
+    python -m src.kidney_ct classification --config configs/config.yaml --final
 
 The current baseline is a four-class ResNet-18 with class-weighted
 cross-entropy. Training-only random crop, horizontal flip, and small rotation
@@ -312,9 +312,40 @@ is evaluated once after training finishes. CUDA mixed precision is enabled only
 when CUDA is available.
 
 `classification.pretrained` controls ImageNet weights. With `true`, torchvision
-loads `ResNet18_Weights.DEFAULT`; with `false`, no weights are downloaded and
-the configured ResNet or small CNN starts from scratch. The run writes its
-history, configuration, best model, preprocessing, test metrics, and plots to
+loads `ResNet18_Weights.IMAGENET1K_V1`; with `false`, no weights are downloaded
+and the configured ResNet or small CNN starts from scratch. `--final` acquires a
+checkpoint-SHA-scoped test-evaluation lock. Repeating that final evaluation
+requires `--force` and is recorded in the lock log. The run writes its history,
+configuration, best model, preprocessing, test metrics, and plots to
 `outputs/runs/`, `outputs/models/`, and `outputs/figures/`. Every run also
 records the shared split hash, image-mask manifest hash, and annotation rounds
 used (`[]` for image-only classification).
+
+The saved ResNet checkpoint uses a 160-pixel shortest-side resize followed by
+a 128-pixel center crop, RGB conversion, and ImageNet normalization. It does
+not use letterboxing. `preprocessing.json` and the checkpoint both store these
+actual transform parameters; the torchvision weight reference transform is
+recorded separately. Weights provenance includes the resolved enum, source
+URL, byte size, and SHA-256.
+
+When final test metrics exist but per-image probabilities were not saved, run
+inference against that exact checkpoint with `--final --force`; this command
+only writes per-image predictions and a forced-inference record, without
+retraining or recalculating metrics:
+
+    python -m src.kidney_ct saved_predictions --config configs/config.yaml --checkpoint outputs/models/<run_id>/best_checkpoint.pt --final --force
+
+Bootstrap confidence intervals consume only the saved prediction CSV. The
+shortcut audit reads TRAIN and VAL only; the EfficientNet command is a timing
+benchmark with random weights and no model download. The U-Net timing command
+uses synthetic tensors and random weights for planning only:
+
+    python -m src.kidney_ct bootstrap_predictions --predictions outputs/models/<run_id>/test_predictions.csv --output-dir outputs/models/<run_id> --samples 2000 --seed 42
+    python -m src.kidney_ct shortcut_audit --config configs/config.yaml --model-dir outputs/models/<run_id>
+    python -m src.kidney_ct efficientnet_benchmark --config configs/config.yaml --model-dir outputs/models/<run_id>
+    python -m src.kidney_ct unet_cpu_timing --config configs/config.yaml --images 385 --validation-images 84 --steps 3
+
+The from-scratch comparison uses `configs/config_scratch.yaml` with the same
+split, seed, 128-pixel input, ImageNet normalization, and class-weighted loss:
+
+    python -m src.kidney_ct classification --config configs/config_scratch.yaml --final
