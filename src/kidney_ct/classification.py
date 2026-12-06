@@ -398,8 +398,10 @@ def train_classification(config_path: Path) -> Path:
     if digest(metadata / "image_mask_manifest.csv") != mask_manifest_sha:
         raise ValueError("image_mask_manifest.csv changed during classification; refusing to finalize this run.")
     test_metrics = _metrics(test_truth, test_predictions)
+    test_metrics["class_order"] = list(CLASSES)
     test_metrics["accuracy"] = test_accuracy
-    test_metrics["test_loss"] = test_loss
+    if test_loss is not None:
+        test_metrics["test_loss"] = test_loss
     test_metrics["split_sha256"] = split_sha
     test_metrics["evaluated_images"] = len(test_set)
     atomic_bytes(run_dir / "test_metrics.json", (json.dumps(test_metrics, indent=2) + "\n").encode("utf-8"))

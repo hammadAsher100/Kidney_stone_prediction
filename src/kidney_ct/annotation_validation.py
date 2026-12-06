@@ -48,7 +48,8 @@ def annotation_gate(
     if mode not in ("train", "test"):
         raise ValueError("Annotation gate mode must be train or test.")
     if mode == "test":
-        verify_test_freeze(settings, verify_masks=verify_masks)
+        # Validate cohort identity first so an incomplete run still reports its per-class blockers.
+        verify_test_freeze(settings, verify_masks=False)
     cohort, reference = load_cohorts(settings)
     ledger = load_ledger(settings.metadata / "annotation_log.csv", cohort, REVIEW_COLUMNS)
     required = ("train", "val") if mode == "train" else ("test",)
@@ -97,6 +98,8 @@ def annotation_gate(
         for failure in blockers[:8]:
             LOG.warning("%s", failure)
         raise ValueError(f"{mode} annotation gate blocked by {len(blockers)} missing or invalid masks.")
+    if mode == "test" and verify_masks:
+        verify_test_freeze(settings)
     return [pair for split in required for pair in ready[split] if pair[0].cohort_round in rounds]
 
 

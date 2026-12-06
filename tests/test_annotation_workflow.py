@@ -151,6 +151,8 @@ def test_final_gate_requires_approved_and_complete_blinded_references(cohort, mo
     assert len(annotation_gate(settings, "train")) == 8
     freeze_cohort(settings)
     with pytest.raises(ValueError, match="3 missing or invalid masks"):
+        freeze_masks(settings)
+    with pytest.raises(ValueError, match="3 missing or invalid masks"):
         annotation_gate(settings, "test")
     for item in reference:
         _labelme_file(settings, item, "reference_annotations", "polygon",
@@ -165,7 +167,7 @@ def test_final_gate_requires_approved_and_complete_blinded_references(cohort, mo
     frozen_item = next(item for item in items if item.split == "test" and item.category == "Cyst")
     frozen_mask = frozen_item.artifact(settings.data, "masks", ".png")
     mask_bytes = frozen_mask.read_bytes()
-    Image.new("L", (items[1].width, items[1].height), 0).save(frozen_mask)
+    Image.new("L", (frozen_item.width, frozen_item.height), 0).save(frozen_mask)
     with pytest.raises(ValueError, match=Path("project_data/masks").as_posix()):
         verify_test_freeze(settings)
     frozen_mask.write_bytes(mask_bytes)
@@ -236,10 +238,10 @@ def test_freeze_rejects_a_modified_test_row_and_eval_extension_is_explicit(cohor
     monkeypatch.setattr("kidney_ct.annotation_data.subprocess.run",
                         lambda *args, **kwargs: SimpleNamespace(stdout="fixture-commit\n"))
     freeze_cohort(settings)
-    verify_test_freeze(settings)
+    verify_test_freeze(settings, verify_masks=False)
     assert extend_cohort(settings, 1, 0, ("test",), allow_eval_splits=True) == 3
     with pytest.raises(ValueError, match="evaluation set|Frozen test cohort changed"):
-        verify_test_freeze(settings)
+        verify_test_freeze(settings, verify_masks=False)
     freeze_cohort(settings)
     rows = read_rows(settings.metadata / "annotation_set.csv")
     test_row = next(row for row in rows if row["cohort_round"] == "1" and row["split"] == "test")
