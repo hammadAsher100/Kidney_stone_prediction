@@ -31,7 +31,34 @@ split:
   train: 0.70
   val: 0.15
   test: 0.15
+annotation:
+  counts: {Normal: 100, Cyst: 150, Tumor: 150, Stone: 150}
+  blinded_reference_per_class: 10
+  round2_seed: 2027
+  max_per_group: 1
+  train_rounds: [1]
+  assignment_people: [annotator_1, annotator_2, checker_1, checker_2]
+  labelme_version: 5.8.1
+  polygon_tolerance_px: 1.5
+  proposal:
+    tool: segment-anything
+    model: vit_b
+    checkpoint: outputs/annotation_checkpoints/sam_vit_b_01ec64.pth
+    size_bytes: 375042383
+    sha256: ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912
+    device: auto
+    cpu_threads: 4
 classification:
   pretrained: true
+  architecture: resnet18
+  image_size: 128
+  batch_size: 32
+  num_workers: 4
+  epochs: 4
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 3
+  scheduler_patience: 1
+  scheduler_factor: 0.5
 segmentation:
   pretrained_encoder: false

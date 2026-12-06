@@ -239,7 +239,7 @@ def run_phase1b(config: Path, settings: PixelSettings, mode: str) -> int:
         result = 1
         try:
             LOG.info("Phase 1b %s run %s", mode, run.name)
-            summary["provenance"] = _snapshot(run, config, settings)
+            summary["provenance"] = _snapshot(run, config, settings.workspace)
             records = read_working_manifest(data)
             descriptors = load_descriptors(data, records, settings)
             summary["descriptors"] = {

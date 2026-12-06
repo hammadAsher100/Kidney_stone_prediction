@@ -57,22 +57,22 @@ def _run_lock(outputs: Path) -> Iterator[None]:
         yield
 
 
-def _snapshot(run: Path, config: Path, settings: Settings) -> dict[str, object]:
+def _snapshot(run: Path, config: Path, workspace: Path) -> dict[str, object]:
     """Capture the actual interpreter environment without attempting installation."""
     atomic_bytes(run / "config.yaml", config.read_bytes())
     environment = dict(os.environ, PIP_DISABLE_PIP_VERSION_CHECK="1", PIP_NO_INDEX="1")
     pip = subprocess.run(
         [sys.executable, "-m", "pip", "freeze"], capture_output=True, check=True,
-        cwd=settings.workspace, env=environment,
+        cwd=workspace, env=environment,
     )
     atomic_bytes(run / "pip-freeze.txt", pip.stdout)
     head = subprocess.run(
         ["git", "--no-optional-locks", "rev-parse", "HEAD"], capture_output=True,
-        text=True, cwd=settings.workspace, check=False,
+        text=True, cwd=workspace, check=False,
     )
     status = subprocess.run(
         ["git", "--no-optional-locks", "status", "--porcelain"], capture_output=True,
-        text=True, cwd=settings.workspace, check=False,
+        text=True, cwd=workspace, check=False,
     )
     provenance = {
         "python": sys.version,
@@ -185,7 +185,7 @@ def run_phase1(config: Path, settings: Settings) -> int:
         result = 1
         try:
             LOG.info("Phase 1 run %s", run.name)
-            summary["provenance"] = _snapshot(run, config, settings)
+            summary["provenance"] = _snapshot(run, config, settings.workspace)
             images, report = copy_dataset(settings.raw, settings.data, report)
             summary["expected_counts"] = settings.expected_counts
             summary["count_differences"] = {

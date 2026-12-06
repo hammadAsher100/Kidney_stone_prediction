@@ -4,6 +4,7 @@ import argparse
 import logging
 from pathlib import Path
 
+from .annotation_cli import add_annotation_arguments, dispatch as dispatch_annotation
 from .config import Settings
 from .phase1 import run_phase1
 
@@ -19,6 +20,9 @@ def main() -> int:
     mode = phase1b.add_mutually_exclusive_group()
     mode.add_argument("--evidence-only", action="store_true", help="Measure similarity without creating a split")
     mode.add_argument("--prepare-commit", action="store_true", help="Build metadata for committing before the final export")
+    classification = phases.add_parser("classification", help="Train and evaluate the four-class CT classifier")
+    classification.add_argument("--config", type=Path, required=True, help="Path to the YAML configuration")
+    add_annotation_arguments(phases)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
@@ -28,7 +32,14 @@ def main() -> int:
 
             run_mode = "evidence" if args.evidence_only else "prepare" if args.prepare_commit else "final"
             return run_phase1b(args.config.resolve(), PixelSettings.load(args.config), run_mode)
-        return run_phase1(args.config.resolve(), Settings.load(args.config))
+        if args.phase == "phase1":
+            return run_phase1(args.config.resolve(), Settings.load(args.config))
+        if args.phase == "classification":
+            from .classification import train_classification
+
+            train_classification(args.config)
+            return 0
+        return dispatch_annotation(args)
     except (KeyError, OSError, ValueError) as error:
         logging.error("%s", error)
         return 1
