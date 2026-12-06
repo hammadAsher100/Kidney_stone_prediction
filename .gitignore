@@ -1,0 +1,12 @@
+/Dataset/
+/dataset_raw/
+/project_data/images/
+/project_data/metadata/descriptor_cache.npy
+/project_data/metadata/pair_similarity.csv.gz
+/outputs/
+*.pt
+*.pth
+*.safetensors
+.venv*/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,7 @@
+hamming_max,pairs_found,groups_formed,largest_group_size,mixed_label_groups,Normal_excluded,Cyst_excluded,Tumor_excluded,Stone_excluded
+0,16216,2932,42,0,75,425,0,17
+2,55357,829,286,2,90,528,27,17
+4,106804,227,572,13,1020,1180,544,349
+6,168633,93,5276,6,4008,2491,1669,922
+8,263125,37,6552,4,4856,2986,2049,1264
+10,451337,16,11567,2,4980,3262,2213,1326
