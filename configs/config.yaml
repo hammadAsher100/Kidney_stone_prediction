@@ -12,6 +12,8 @@ dataset:
     Stone: 1377
   num_workers: 0
   min_lesion_pixels: 4
+stone_scoring:
+  stone_min_area_px2_for_subset: 20
 dedup:
   remove_hamming: 0
   group_hamming: 6
@@ -32,22 +34,49 @@ split:
   val: 0.15
   test: 0.15
 annotation:
+  normal_max_fraction: 0.25
+  ai_batch_size: 40
+  ai_zip_max_mb: 25
   counts: {Normal: 100, Cyst: 150, Tumor: 150, Stone: 150}
-  blinded_reference_per_class: 10
+  blinded_reference_per_class: 0
+  use_ai_masks_without_review: true
   round2_seed: 2027
   max_per_group: 1
   train_rounds: [1]
   assignment_people: [annotator_1, annotator_2, checker_1, checker_2]
   labelme_version: 5.8.1
   polygon_tolerance_px: 1.5
+  stone_box_pad: 4
+  stone_min_area_px2: 6
   proposal:
     tool: segment-anything
     model: vit_b
+    method_by_class:
+      Cyst: sam
+      Tumor: sam
+      Stone: threshold
     checkpoint: outputs/annotation_checkpoints/sam_vit_b_01ec64.pth
     size_bytes: 375042383
     sha256: ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912
     device: auto
     cpu_threads: 4
+auto_trial:
+  kidney_prompt: kidney
+  prompts:
+    Cyst: kidney cyst
+    Tumor: kidney tumor
+  published_ct_prompts: [kidney, left kidney, right kidney, kidney cyst, kidney tumor]
+  text_probability_threshold: 0.5
+  recovery_existence_threshold: 0.35
+  kidney_dilation_pixels: 8
+  stone_percentile: 99
+  cyst_percentile: 10
+  bone_bright_percentile: 99
+  candidate_min_pixels: 6
+  candidate_max_roi_fraction: 0.2
+  minimum_axis_ratio: 0.55
+  stone_min_circularity: 0.45
+  max_mask_fraction: 0.15
 classification:
   pretrained: true
   architecture: resnet18
@@ -68,8 +97,85 @@ classification:
     border_fraction: 0.05
     high_accuracy_threshold: 0.90
 segmentation:
-  pretrained_encoder: false
+  partial_min_train: 20
+  partial_min_val: 8
+  image_size: 512
+  padding_value: 0
+  train_crop_size: 256
+  lesion_crop_prob: 0.7
+  base_channels: 16
+  batch_size: 4
+  epochs: 30
+  warmup_epochs: 2
+  patience: 7
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  class_weight_min: 0.2
+  class_weight_max: 10.0
+  cpu_threads: 4
+  device: auto
+  pretrained_encoder: true
+  encoder_weights: outputs/annotation_checkpoints/resnet18-f37072fd.pth
+  encoder_weights_sha256: f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec
+  checkpoint: outputs/segmentation/20261208T073431022404/best_checkpoint.pt
+  checkpoint_sha256: 34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0
+  deployment: outputs/segmentation/experiments_v2/deployment.json
+  deployment_sha256: dff99fc746903d422d0ab3024d13dec3f6ba7b6c4d1a0e617d7470969fcee0cb
+  name: U-Net
+  metrics: outputs/segmentation/experiments_v2/final/test_metrics.json
+  examples_figure: outputs/segmentation/experiments_v2/final/test_examples.png
 
 app:
+  name: Kidney CT Analyzer
+  torch_threads: 4
+  low_score_threshold: 0.70
+  input_validation:
+    bank: outputs/input_validation/train_embeddings.npz
+    bank_sha256: 30eb2354f0cc98482fd0f61057f2257dc448ea158725593619f09d976b62a183
+    neighbors: 5
+    train_color_quantile: 0.999
+    color_threshold: 0.00392156862745098
+    minimum_validation_acceptance: 0.98
+  upload:
+    max_bytes: 10485760
+    min_width: 128
+    min_height: 128
+    max_pixels: 16777216
+  colors:
+    Normal: [27, 77, 58]
+    Cyst: [0, 114, 178]
+    Tumor: [213, 94, 0]
+    Stone: [240, 228, 66]
+  artifacts:
+    explanations: outputs/explanations.csv
+    class_counts_figure: outputs/figures/class_counts.png
+    figures: outputs/figures
   checkpoint: outputs/models/20261206T175642488545+0500/best_checkpoint.pt
   checkpoint_sha256: 7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1
+  preprocessing:
+    image_size: 192
+    resize_size: 224
+    channels: 3
+    color_conversion: PIL RGB; grayscale is replicated across three channels
+    interpolation: bilinear
+    mean:
+    - 0.485
+    - 0.456
+    - 0.406
+    std:
+    - 0.229
+    - 0.224
+    - 0.225
+    normalization: imagenet
+    train_augmentation:
+    - random crop
+    - horizontal flip
+    - rotation +/- 7 degrees
+    validation_test_augmentation: []
+    weight_transform_reference:
+      resize:
+      - 256
+      crop:
+      - 224
+      url: https://download.pytorch.org/models/resnet18-f37072fd.pth

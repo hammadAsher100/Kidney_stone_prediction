@@ -21,12 +21,16 @@ from .split import _targets
 ABNORMAL = CLASSES[1:]
 PIXEL_LABELS = {name: index for index, name in enumerate(CLASSES)}
 COHORT_COLUMNS = ("image", "class", "split", "group_id", "width", "height", "split_sha256", "cohort_round")
-STATUSES = frozenset(("pending", "prompted", "ai_proposed", "human_corrected", "approved", "redo"))
+STATUSES = frozenset(("pending", "prompted", "ai_proposed", "human_corrected", "approved", "redo", "no_proposal"))
+AI_MASK_BANNER = "MASKS ARE AI-GENERATED AND NOT HUMAN-REVIEWED"
+PROPOSAL_LESION_COLUMNS = ("polygon_area_fraction", "inside_vs_ring_contrast", "solidity")
+EXTERNAL_PROPOSAL_COLUMNS = ("proposal_source", "proposal_confidence", *PROPOSAL_LESION_COLUMNS)
 REVIEW_COLUMNS = (
     "image", "annotator", "checker", "status", "difficulty", "notes", "proposal_tool",
     "proposal_checkpoint", "proposal_checkpoint_sha256", "prompt_source", "edit_dice", "corrector", "review_outcome",
     "prompt_sha256", "proposal_sha256", "correction_sha256", "review_overlay_sha256",
-    "approved_mask_sha256", "cohort_round",
+    "approved_mask_sha256", "cohort_round", *EXTERNAL_PROPOSAL_COLUMNS,
+    "proposal_threshold", "proposal_area_px2", "proposal_inside_vs_ring_contrast",
 )
 ASSIGNMENT_COLUMNS = ("image", "cohort_round", "class", "split", "annotator", "corrector", "checker")
 REFERENCE_COLUMNS = ("image", "annotator", "blinded", "annotation_sha256", "mask_sha256")
@@ -54,6 +58,10 @@ class AnnotationSettings:
     checkpoint_sha256: str
     device: str
     cpu_threads: int
+    proposal_methods: dict[str, str]
+    stone_box_pad: int
+    stone_min_area_px2: float
+    use_ai_masks_without_review: bool = False
 
     @classmethod
     def load(cls, config: Path) -> "AnnotationSettings":
@@ -62,6 +70,10 @@ class AnnotationSettings:
         paths = options["paths"]
         annotation = options["annotation"]
         proposal = annotation["proposal"]
+        methods = proposal.get("method_by_class", {category: "sam" for category in CLASSES[1:]})
+        stone_box_pad = annotation.get("stone_box_pad", 0)
+        stone_min_area_px2 = annotation.get("stone_min_area_px2", 6)
+        ai_masks = annotation.get("use_ai_masks_without_review", False)
         workspace = (config.resolve().parent / paths["workspace"]).resolve()
         data, outputs = ((workspace / paths[key]).resolve() for key in ("project_data", "outputs"))
         counts = annotation["counts"]
@@ -76,7 +88,8 @@ class AnnotationSettings:
             data.is_relative_to(outputs) or outputs.is_relative_to(data)
             or set(counts) != set(CLASSES)
             or any(type(value) is not int or value < 1 for value in counts.values())
-            or type(refs) is not int or refs < 1
+            or type(refs) is not int or refs < 0
+            or type(ai_masks) is not bool
             or type(round2_seed) is not int or round2_seed == int(options["seed"])
             or type(max_per_group) is not int or max_per_group < 1
             or not train_rounds or any(type(value) is not int or value not in (1, 2) for value in train_rounds)
@@ -88,6 +101,11 @@ class AnnotationSettings:
             or type(proposal["cpu_threads"]) is not int or proposal["cpu_threads"] < 1
             or type(proposal["size_bytes"]) is not int or proposal["size_bytes"] < 1
             or re.fullmatch(r"[0-9a-f]{64}", proposal["sha256"]) is None
+            or set(methods) != set(CLASSES[1:])
+            or any(method not in ("sam", "threshold") for method in methods.values())
+            or methods["Stone"] not in ("sam", "threshold")
+            or type(stone_box_pad) is not int or stone_box_pad < 0
+            or type(stone_min_area_px2) not in (int, float) or stone_min_area_px2 < 0
         ):
             raise ValueError("Invalid annotation settings, cohort counts, or checkpoint metadata.")
         checkpoint = (workspace / proposal["checkpoint"]).resolve()
@@ -100,6 +118,7 @@ class AnnotationSettings:
             str(annotation["labelme_version"]), tolerance, proposal["tool"], proposal["model"],
             checkpoint, proposal["size_bytes"], proposal["sha256"], proposal["device"],
             proposal["cpu_threads"],
+            dict(methods), stone_box_pad, float(stone_min_area_px2), ai_masks,
         )
 
     @property
@@ -221,6 +240,13 @@ def load_ledger(
     if len(indexed) != len(rows) or set(indexed) != {item.image for item in items}:
         raise ValueError(f"{path.name} must have exactly one row per selected image.")
     for item, row in indexed.items():
+        if columns == REVIEW_COLUMNS:
+            optional = set(EXTERNAL_PROPOSAL_COLUMNS) | {
+                "proposal_threshold", "proposal_area_px2", "proposal_inside_vs_ring_contrast",
+            }
+            missing = set(columns) - set(row)
+            if missing <= optional and set(row) == set(columns) - missing:
+                row.update(dict.fromkeys(missing, ""))
         if set(row) != set(columns) or any(value is None for value in row.values()):
             raise ValueError(f"{item}: invalid columns in {path.name}.")
         if "status" in row and row["status"] not in STATUSES:
@@ -297,7 +323,7 @@ def _migrate_reference_set(settings: AnnotationSettings, reference: list[Annotat
         if any((settings.data / folder / category / f"{stem}{extension}").exists()
                for folder, extension in (("reference_annotations", ".json"), ("reference_masks", ".png"))):
             raise ValueError("Cannot shrink the blinded subset: dropped reference artifacts already exist.")
-    write_csv(target, tuple(expected[0]), expected)
+    write_csv(target, tuple(key for key in COHORT_COLUMNS if key != "cohort_round"), expected)
     rows = []
     for row in expected:
         rows.append(retained_log.get(row["image"], {key: (row["image"] if key == "image" else "")
@@ -465,13 +491,58 @@ def freeze_cohort(settings: AnnotationSettings) -> Path:
         "test_rows": len(test_rows),
     }
     target = settings.metadata / "cohort_freeze.json"
+    if target.exists():
+        previous = json.loads(target.read_text(encoding="utf-8"))
+        if "blinded_reference_retirement" in previous:
+            payload["blinded_reference_retirement"] = previous["blinded_reference_retirement"]
     atomic_bytes(target, (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return target
 
 
+def retire_blinded_references(settings: AnnotationSettings, reason: str) -> Path:
+    """Retire an unused reference protocol without redrawing any cohort rows."""
+    if settings.blinded_reference_per_class != 0 or not reason.strip():
+        raise ValueError("Retirement requires zero blinded references and an explicit reason.")
+    verify_test_freeze(settings, verify_masks=False)
+    metadata = settings.metadata
+    archived = metadata / "retired_blinded_references"
+    originals = [metadata / name for name in ("reference_set.csv", "reference_log.csv", "cohort_freeze.json")]
+    saved = [archived / path.name for path in originals]
+    freeze = json.loads(originals[-1].read_text(encoding="utf-8"))
+    if "blinded_reference_retirement" in freeze:
+        if freeze["blinded_reference_retirement"]["reason"] != reason:
+            raise ValueError("The recorded retirement reason differs.")
+        load_cohorts(settings)
+        return saved[0]
+    historic = read_rows(originals[0])
+    if not historic or "masks" in freeze:
+        raise ValueError("Retirement requires a nonempty reference list and an unfrozen mask set.")
+    for current, backup in zip(originals, saved):
+        content = current.read_bytes()
+        if backup.exists() and backup.read_bytes() != content:
+            raise ValueError(f"{backup}: archived source differs.")
+        if not backup.exists():
+            atomic_bytes(backup, content)
+    try:
+        _migrate_reference_set(settings, [])
+        path = freeze_cohort(settings)
+        updated = json.loads(path.read_text(encoding="utf-8"))
+        updated["blinded_reference_retirement"] = {
+            "reason": reason, "retired_count": len(historic),
+            "original_reference_set_sha256": digest(saved[0]),
+            "active_reference_set_sha256": digest(originals[0]),
+        }
+        atomic_bytes(path, (json.dumps(updated, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        for current, backup in zip(originals, saved):
+            atomic_bytes(current, backup.read_bytes())
+        raise
+    return saved[0]
+
+
 def _current_mask_snapshot(settings: AnnotationSettings) -> tuple[dict[str, str], str]:
     """Hash each approved test mask and a canonical sorted path/hash manifest."""
-    from .annotation_review import approved_mask
+    from .annotation_review import eligible_mask
 
     cohort, _ = load_cohorts(settings)
     ledger = load_ledger(settings.metadata / "annotation_log.csv", cohort, REVIEW_COLUMNS)
@@ -479,7 +550,9 @@ def _current_mask_snapshot(settings: AnnotationSettings) -> tuple[dict[str, str]
     for item in cohort:
         if item.split != "test":
             continue
-        mask = approved_mask(settings, item, ledger[item.image])
+        mask = eligible_mask(settings, item, ledger[item.image])
+        if mask is None:
+            continue
         hashes[mask.relative_to(settings.workspace).as_posix()] = digest(mask)
     canonical = "".join(f"{path}\0{value}\n" for path, value in sorted(hashes.items()))
     return hashes, hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -488,6 +561,7 @@ def _current_mask_snapshot(settings: AnnotationSettings) -> tuple[dict[str, str]
 def _raw_test_mask_snapshot(settings: AnnotationSettings) -> tuple[dict[str, str], list[str]]:
     """Hash current test PNG paths without trusting review metadata, for precise drift reports."""
     cohort, _ = load_cohorts(settings)
+    ledger = load_ledger(settings.metadata / "annotation_log.csv", cohort, REVIEW_COLUMNS)
     hashes: dict[str, str] = {}
     missing: list[str] = []
     for item in cohort:
@@ -495,6 +569,9 @@ def _raw_test_mask_snapshot(settings: AnnotationSettings) -> tuple[dict[str, str
             continue
         path = item.artifact(settings.data, "masks", ".png")
         relative = path.relative_to(settings.workspace).as_posix()
+        if (settings.use_ai_masks_without_review and item.category in ABNORMAL
+                and ledger[item.image]["status"] == "no_proposal" and not path.exists()):
+            continue
         if not path.is_file():
             missing.append(relative)
         else:
@@ -510,6 +587,10 @@ def freeze_masks(settings: AnnotationSettings) -> Path:
     hashes, aggregate = _current_mask_snapshot(settings)
     target = settings.metadata / "cohort_freeze.json"
     payload = json.loads(target.read_text(encoding="utf-8"))
+    previous = payload.get("masks", {})
+    if (previous.get("aggregate_sha256") == aggregate and previous.get("sha256") == hashes
+            and previous.get("use_ai_masks_without_review", False) is settings.use_ai_masks_without_review):
+        return target
     payload["masks"] = {
         "frozen_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "git_commit": subprocess.run(
@@ -518,6 +599,7 @@ def freeze_masks(settings: AnnotationSettings) -> Path:
         ).stdout.strip(),
         "sha256": hashes,
         "aggregate_sha256": aggregate,
+        "use_ai_masks_without_review": settings.use_ai_masks_without_review,
     }
     atomic_bytes(target, (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return target
@@ -578,6 +660,8 @@ def verify_test_freeze(settings: AnnotationSettings, *, verify_masks: bool = Tru
         mask_record = frozen.get("masks")
         if not isinstance(mask_record, dict):
             raise ValueError("Final test evaluation requires freeze_masks after masks and blinded references are approved.")
+        if mask_record.get("use_ai_masks_without_review", False) is not settings.use_ai_masks_without_review:
+            raise ValueError("Mask policy changed after the test mask freeze.")
         current_files, missing = _raw_test_mask_snapshot(settings)
         expected_files = mask_record.get("sha256", {})
         changed = sorted(path for path in set(expected_files) | set(current_files)

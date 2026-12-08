@@ -12,6 +12,8 @@ dataset:
     Stone: 1377
   num_workers: 0
   min_lesion_pixels: 4
+stone_scoring:
+  stone_min_area_px2_for_subset: 20
 dedup:
   remove_hamming: 0
   group_hamming: 6

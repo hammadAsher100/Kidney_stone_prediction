@@ -35,10 +35,10 @@ def _json(path: Path, data: dict[str, object]) -> None:
 
 
 @contextmanager
-def _run_lock(outputs: Path) -> Iterator[None]:
+def _run_lock(outputs: Path, filename: str = ".phase1.lock") -> Iterator[None]:
     """Serialize writers and let Windows or POSIX release the lock on interruption."""
     outputs.mkdir(parents=True, exist_ok=True)
-    with (outputs / ".phase1.lock").open("a+b") as handle:
+    with (outputs / filename).open("a+b") as handle:
         if handle.tell() == 0:
             handle.write(b"\0")
             handle.flush()

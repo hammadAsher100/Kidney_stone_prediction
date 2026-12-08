@@ -70,6 +70,100 @@ class SamBoxPredictor:
             ]
 
 
+def _threshold_box_mask(
+    gray: np.ndarray, box: Box, pad: int = 0,
+) -> tuple[np.ndarray, float] | None:
+    """Threshold a padded original-resolution box and keep its brightest component."""
+    import cv2
+    from scipy import ndimage
+
+    height, width = gray.shape
+    x0, y0, x1, y1 = box
+    left = max(0, int(np.floor(x0)) - pad)
+    top = max(0, int(np.floor(y0)) - pad)
+    right = min(width, int(np.ceil(x1)) + pad + 1)
+    bottom = min(height, int(np.ceil(y1)) + pad + 1)
+    crop = gray[top:bottom, left:right]
+    if crop.size == 0:
+        raise ValueError("The padded stone rectangle is empty.")
+    threshold, binary = cv2.threshold(crop, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+    if int(crop.max()) <= int(crop.min()) or int(crop.max()) <= threshold:
+        return None
+    labels, count = ndimage.label(binary > 0, structure=np.ones((3, 3), dtype=np.uint8))
+    if count == 0:
+        return None
+    brightest = np.unravel_index(int(np.argmax(crop)), crop.shape)
+    component = int(labels[brightest])
+    if component == 0:
+        return None
+    region = labels == component
+    region = ndimage.binary_closing(region, structure=np.ones((3, 3), dtype=bool))
+    region = ndimage.binary_fill_holes(region)
+    result = np.zeros(gray.shape, dtype=bool)
+    result[top:bottom, left:right] = region
+    return result, float(threshold)
+
+
+def _polygon_measurements(mask: np.ndarray, polygon: tuple[tuple[float, float], ...]) -> tuple[float, float]:
+    """Measure polygon area and inside minus 3–8 px exterior ring intensity."""
+    from scipy import ndimage
+
+    polygon_pixels = Image.new("L", (mask.shape[1], mask.shape[0]))
+    from PIL import ImageDraw
+    ImageDraw.Draw(polygon_pixels).polygon(list(polygon), fill=1)
+    inside = np.asarray(polygon_pixels, dtype=bool)
+    area = float(abs(sum(
+        x * next_y - next_x * y
+        for (x, y), (next_x, next_y) in zip(polygon, (*polygon[1:], polygon[0]))
+    )) / 2)
+    distances = ndimage.distance_transform_edt(~inside)
+    ring = (distances >= 3) & (distances <= 8)
+    contrast = float(mask[inside].mean() - mask[ring].mean()) if ring.any() else 0.0
+    return area, contrast
+
+
+def _produce_threshold(
+    settings: AnnotationSettings, item: AnnotationItem, boxes: tuple[Box, ...], snapshot: Path,
+) -> tuple[float, float, float] | None:
+    """Write the first threshold polygon meeting the configured pixel-area floor."""
+    from .annotation_geometry import clean_polygon
+
+    with Image.open(settings.data / item.image) as image:
+        if image.size != (item.width, item.height):
+            raise ValueError("The CT dimensions no longer match the copy manifest.")
+        gray = np.asarray(image.convert("L"), dtype=np.uint8)
+    below_minimum = None
+    for index, box in enumerate(boxes, 1):
+        proposal = _threshold_box_mask(gray, box, settings.stone_box_pad)
+        if proposal is None:
+            continue
+        mask, threshold = proposal
+        try:
+            polygon = clean_polygon(mask, settings.tolerance)
+        except ValueError:
+            area = float(np.count_nonzero(mask))
+            if area >= settings.stone_min_area_px2:
+                raise
+            from scipy import ndimage
+
+            ring = ndimage.binary_dilation(mask, iterations=8) & ~ndimage.binary_dilation(mask, iterations=2)
+            contrast = float(gray[mask].mean() - gray[ring].mean()) if ring.any() else 0.0
+            below_minimum = threshold, area, contrast
+            continue
+        area, contrast = _polygon_measurements(gray, polygon)
+        if area < settings.stone_min_area_px2:
+            LOG.info("%s rectangle %d pending: below minimum area %.2f < %.2f", item.image, index,
+                     area, settings.stone_min_area_px2)
+            below_minimum = threshold, area, contrast
+            continue
+        with staging_file(snapshot) as temporary:
+            write_proposal(temporary, item, settings.data, settings.labelme_version, [polygon])
+            polygon_mask(temporary, item)
+            temporary.replace(snapshot)
+        return threshold, area, contrast
+    return below_minimum
+
+
 def _produce(
     settings: AnnotationSettings, item: AnnotationItem, boxes: tuple[Box, ...],
     predictor: BoxPredictor, snapshot: Path,
@@ -107,6 +201,9 @@ def propose_masks(
                and rows[item.image]["status"] == "prompted" and (image is None or image == item.image)]
     if not targets:
         if image is not None:
+            known = next((item for item in items if item.image == image), None)
+            if known is not None and rows[image]["status"] in ("pending", "ai_proposed", "human_corrected", "approved"):
+                return []
             raise ValueError(f"{image}: expected a registered abnormal prompt with status=prompted.")
         LOG.info("No abnormal prompts have status=prompted.")
         return []
@@ -128,18 +225,41 @@ def propose_masks(
                 not snapshot.exists() or digest(annotation) != digest(snapshot)
             ):
                 raise ValueError("An existing annotation differs from the saved proposal; review it in place.")
-            if predictor is None:
-                predictor = predictor_factory(settings)
-            hardware = getattr(predictor, "hardware", getattr(predictor, "device", "custom predictor"))
-            operation_started = time.perf_counter()
-            if not snapshot.exists():
-                _produce(settings, item, boxes, predictor, snapshot)
+            method = settings.proposal_methods.get(item.category, "sam")
+            if method == "threshold" and item.category == "Stone":
+                if snapshot.exists():
+                    polygon_mask(snapshot, item)
+                    threshold_result = None
+                else:
+                    threshold_result = _produce_threshold(settings, item, boxes, snapshot)
+                hardware = "CPU threshold"
+                if not snapshot.exists():
+                    note = "No threshold component met the minimum area."
+                    if threshold_result is not None:
+                        threshold, area, contrast = threshold_result
+                        row.update(proposal_threshold=f"{threshold:.6g}", proposal_area_px2=f"{area:.6g}",
+                                   proposal_inside_vs_ring_contrast=f"{contrast:.6g}")
+                        note = "below minimum area"
+                    row.update(status="pending", proposal_tool="threshold-in-box", notes=note)
+                    write_csv(ledger, REVIEW_COLUMNS, rows.values())
+                    continue
+                if threshold_result is not None:
+                    threshold, area, contrast = threshold_result
+                    row.update(proposal_threshold=f"{threshold:.6g}", proposal_area_px2=f"{area:.6g}",
+                               proposal_inside_vs_ring_contrast=f"{contrast:.6g}")
             else:
-                polygon_mask(snapshot, item)
+                if predictor is None:
+                    predictor = predictor_factory(settings)
+                hardware = getattr(predictor, "hardware", getattr(predictor, "device", "custom predictor"))
+                operation_started = time.perf_counter()
+                if not snapshot.exists():
+                    _produce(settings, item, boxes, predictor, snapshot)
+                else:
+                    polygon_mask(snapshot, item)
             if not annotation.exists():
                 atomic_bytes(annotation, snapshot.read_bytes())
             row.update(
-                status="ai_proposed", proposal_tool=settings.proposal_tool,
+                status="ai_proposed", proposal_tool=("threshold-in-box" if method == "threshold" else settings.proposal_tool),
                 proposal_checkpoint=settings.checkpoint.name, proposal_checkpoint_sha256=settings.checkpoint_sha256,
                 proposal_sha256=digest(snapshot),
             )

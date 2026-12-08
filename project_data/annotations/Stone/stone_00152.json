@@ -1,0 +1,98 @@
+{
+  "version": "5.8.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "stone",
+      "points": [
+        [
+          188.0,
+          328.0
+        ],
+        [
+          180.0,
+          336.0
+        ],
+        [
+          182.0,
+          339.0
+        ],
+        [
+          186.0,
+          340.0
+        ],
+        [
+          185.0,
+          344.0
+        ],
+        [
+          186.0,
+          345.0
+        ],
+        [
+          190.0,
+          343.0
+        ],
+        [
+          190.0,
+          338.0
+        ],
+        [
+          191.0,
+          337.0
+        ],
+        [
+          190.0,
+          329.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    },
+    {
+      "label": "stone",
+      "points": [
+        [
+          355.0,
+          328.0
+        ],
+        [
+          350.0,
+          335.0
+        ],
+        [
+          350.0,
+          340.0
+        ],
+        [
+          351.0,
+          341.0
+        ],
+        [
+          356.0,
+          340.0
+        ],
+        [
+          358.0,
+          337.0
+        ],
+        [
+          358.0,
+          330.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../../images/Stone/stone_00152.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 512
+}

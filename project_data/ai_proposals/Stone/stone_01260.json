@@ -1,0 +1,44 @@
+{
+  "version": "5.8.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "stone",
+      "points": [
+        [
+          260.0,
+          190.0
+        ],
+        [
+          258.0,
+          192.0
+        ],
+        [
+          258.0,
+          201.0
+        ],
+        [
+          260.0,
+          205.0
+        ],
+        [
+          266.0,
+          204.0
+        ],
+        [
+          265.0,
+          192.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../../images/Stone/stone_01260.jpg",
+  "imageData": null,
+  "imageHeight": 679,
+  "imageWidth": 838
+}

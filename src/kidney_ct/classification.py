@@ -194,15 +194,18 @@ def map_points_from_letterbox(points: list[tuple[float, float]], width: int, hei
     return [((x - left) / sx, (y - top) / sy) for x, y in points]
 
 
-def claim_final_lock(outputs: Path, checkpoint_sha256: str, *, force: bool = False) -> Path:
+def claim_final_lock(outputs: Path, checkpoint_sha256: str, *, force: bool = False, synthetic: bool = False) -> Path:
     """Prevent accidental repeat test evaluation for the same immutable checkpoint."""
     lock_dir = outputs / "final_locks"
     lock_dir.mkdir(parents=True, exist_ok=True)
-    lock_path = lock_dir / f"{checkpoint_sha256}.json"
+    prefix = "SYNTHETIC_" if synthetic else ""
+    lock_path = lock_dir / f"{prefix}{checkpoint_sha256}.json"
     now = datetime.now().astimezone().isoformat(timespec="seconds")
     if re.fullmatch(r"[0-9a-f]{64}", checkpoint_sha256) is None:
         raise ValueError("A final-evaluation lock requires a full lowercase SHA-256 checkpoint hash.")
     record = {"checkpoint_sha256": checkpoint_sha256, "events": [{"at": now, "forced": bool(force)}]}
+    if synthetic:
+        record["dataset"] = "SYNTHETIC"
     try:
         with lock_path.open("x", encoding="utf-8") as stream:
             json.dump(record, stream, indent=2, sort_keys=True)

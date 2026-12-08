@@ -227,13 +227,33 @@ deterministic all-zero PNGs.
 - Corrected by: **[fill in names]**.
 - Approved by: **[fill in names]**.
 - Instructor permission date and exact wording: **[student to fill in]**.
-- Limitation: masks are AI-assisted and human-reviewed, and boundaries may be
-  inaccurate where edges were hard to see.
+- Current AI-only cohort limitation: no human annotators available. The
+  original blinded reference set was retired without changing the image splits.
+  AI-generated masks have no human review. Boundaries can be inaccurate,
+  and agreement with these masks does not establish lesion segmentation accuracy.
+
+With `annotation.use_ai_masks_without_review: true`, segmentation uses
+hash-verified AI proposals and background-only Normal masks. Explicit
+`no_proposal` cases stay in classification and are excluded from segmentation
+only. The unchanged test cohort and the exact eligible test masks are frozen
+before the locked evaluation. Reported Dice and IoU measure agreement with
+AI-generated reference masks on the eligible subset.
+
+The app checks the encoded file and compares its color and classifier features
+with the training data. The color threshold comes from the training RGB
+differences. Validation fixes the fifth-nearest cosine-distance threshold so
+at least 98% of retained validation slices pass the combined checks. The
+embedding bank records the classifier and split SHA-256 hashes. Run
+`python -m src.kidney_ct.fit_input_validation --config configs/config.yaml`
+to reproduce the bank or score additional files placed in
+`project_data/ood_negatives/` with the same thresholds. The check measures
+similarity to the training data. A non-kidney CT may still pass.
 
 Phase 2 artifacts are in `project_data/metadata/annotation_set.csv`,
 `reference_set.csv`, `annotation_log.csv`, `reference_log.csv`, and
-`image_mask_manifest.csv`. Unapproved abnormal masks are intentionally excluded
-from the manifest. Round assignments and the round-one/test evaluation freeze
+`image_mask_manifest.csv`. Reviewed mode permits independent human approvals.
+AI-only mode also permits imported, hash-verified proposals. Round assignments
+and the round-one/test evaluation freeze
 are stored in `assignments.csv` and `cohort_freeze.json`. `export_annotation`
 writes a submission archive only after the training and final test gates both
 pass.
@@ -380,3 +400,148 @@ sheet come from the saved prediction table.
 python -m src.kidney_ct.validation_audit --config configs/config.yaml --checkpoint outputs/models/20261206T153325541151+0500/best_checkpoint.pt outputs/models/20261206T175642488545+0500/best_checkpoint.pt
 python -m src.kidney_ct.saved_prediction_audit --config configs/config.yaml --checkpoint outputs/models/20261206T153325541151+0500/best_checkpoint.pt --other-checkpoint outputs/models/20261206T175642488545+0500/best_checkpoint.pt
 ```
+
+## Streamlit dashboard
+
+From the repository root, start the local dashboard with:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+The app uses the checkpoint hash and preprocessing stored under `app` in
+`configs/config.yaml`. Uploads are decoded in memory and limited by
+`app.upload`. If you raise the byte limit, raise Streamlit's transport ceiling in
+`.streamlit/config.toml` as well. The sample selector reads retained test rows from the fixed
+split. Performance and Test Examples read archived artifacts.
+
+The segmentation adapter loads the configured U-Net checkpoint and verifies
+its SHA-256. The optional deployment JSON binds its validation-selected logit
+offsets and decoding mode to the segmenter and classifier hashes. Letterbox
+inversion restores mask pixels to the original image grid. The Test Examples
+page reads the archived segmentation figure and factual explanations.
+
+The four-epoch 192 px letterbox ablation peaked at validation macro-F1
+0.97825148 (epoch 2), below the predeclared 0.98398 adoption threshold.
+It was kept as an ablation. The 192 px crop checkpoint remains the default.
+
+## Phase 4 segmentation
+
+```powershell
+.venv-annotate/Scripts/python.exe -m src.kidney_ct train_segmentation --config configs/config.yaml
+.venv-annotate/Scripts/python.exe -m src.kidney_ct evaluate_segmentation --config configs/config.yaml --checkpoint <best_checkpoint.pt> --final
+```
+
+Training uses eligible masks from the selected annotation rounds and all-zero
+Normal masks. The active config explicitly permits unreviewed AI proposals and
+records that policy with each run. It uses the existing split and limits Normal images
+per optimization batch to `annotation.normal_max_fraction`. Validation and test
+retain every eligible Normal. Training crops can miss lesions during random
+sampling, augmentation, or downsampling. The history records the overall empty
+crop fraction and the fraction among abnormal images. Validation and test use
+full letterboxed frames. Mask resizing and inverse resizing use nearest-neighbour.
+The run folder records pixel weights from uncropped letterboxed training masks,
+including per-class pixel fractions, raw and clipped weights, and clip bounds.
+It also records the training settings and hashes, learning curves, and the best checkpoint by
+original-resolution validation mean Dice.
+
+The active segmentation config uses the local ImageNet ResNet18 encoder
+weights and verifies their SHA-256 before training. The scratch option
+remains available when `segmentation.pretrained_encoder` is false.
+
+Final evaluation verifies the frozen cohort and eligible test mask hashes.
+The active AI-only cohort has a retired blinded reference set. The V1 test
+record and its checkpoint-scoped lock are kept alongside later experiments. Scores
+are calculated at original resolution. Dice and IoU skip an image for a class
+absent from both masks and assign zero when it is present on just one side.
+The average weights each lesion class equally. Stone scores also cover the
+subset whose ground-truth Stone area per image reaches the predeclared 20 px²
+threshold. Numeric proposal confidence in the ledger is grouped into low
+(below 0.5), medium (0.5 to below 0.8), and high (0.8 and above). Confidence is
+an annotation provenance field, and it is not a validated measure of difficulty.
+Scores are also reported for images with unavailable confidence.
+
+Evaluation saves PNG masks and per-image scores, including false abnormal
+pixels on Normal images and disagreements with the classifier. The example
+figure and `outputs/explanations.csv` are generated from the held-out run.
+The `Why` field is reserved for the student's visual review.
+
+The V1 diagnostic command accepts `mapping`, `scan`, and `kidneys` as stages.
+Use the V1 checkpoint explicitly for `mapping` and `scan` after deploying a
+successor. The kidney-prompt stage runs in the existing offline BiomedParse
+WSL environment. E1 uses `outputs/segmentation/e1_config.yaml`. Then use the
+saved E1 checkpoint and the historical V1 checkpoint for validation selection.
+
+```powershell
+.venv-annotate/Scripts/python.exe -m src.kidney_ct train_segmentation --config outputs/segmentation/e1_config.yaml
+.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_experiments select --config configs/config.yaml --v1 <v1-checkpoint> --e1 <e1-checkpoint>
+.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_experiments test --config configs/config.yaml --final
+.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_submission --config configs/config.yaml
+```
+
+Selection records the validation grid, classifier-conditioned and reference
+oracle results, and deployment fingerprint. The locked test command scores
+both decoding modes from a single pass over the test images. Its report uses
+the same offsets for both modes. Place real upload negatives in folders such
+as `project_data/ood_negatives/photos/` or `project_data/ood_negatives/xray/`
+to get rates by negative type when rerunning the input-gate audit.
+
+To exercise the workflow on generated phantoms, pass `--synthetic` to both
+commands and use the resulting `SYNTHETIC_best_checkpoint.pt` in
+`outputs/smoke/`. The run uses CPU and an image intensity classifier fixture.
+Synthetic files and reports stay in that directory. Estimate CPU epoch time
+using random tensors with `segmentation_cpu_timing --config configs/config.yaml`.
+
+For an isolated learnability check, run:
+
+```powershell
+.venv-annotate/Scripts/python.exe -m src.kidney_ct segmentation_overfit --config configs/config.yaml --synthetic
+```
+
+This fits one fixed batch of eight generated phantoms with augmentation disabled
+and asserts mean Dice of at least 0.90 within 300 steps. It records curves and
+3 to 6 px Stone detections at 256, 384, and 512 in `outputs/smoke/`. Its extreme
+class imbalance uses a separate inverse-frequency weighting for this sanity check.
+Exact inverse IoU is asserted for these non-square fixtures at these sizes.
+Downsampling arbitrary masks can lose pixels before the inverse is applied.
+
+`segmentation_ablation --config configs/config.yaml --synthetic` compares the
+configured U-Net width against twice that width. Both use the same fixed
+phantom batch and cross-entropy plus Dice loss. Each width is tested with
+production and inverse-frequency weights. Weights are calculated from the
+512 px masks. The model sees a fixed training crop containing each complete
+lesion. The command stores per-arm curves and metrics in `outputs/smoke/`.
+
+For development, `train_segmentation --partial` requires at least
+`segmentation.partial_min_train` (20) valid approved masks per lesion class in
+train and `segmentation.partial_min_val` (8) per lesion class in validation.
+It logs test counts from metadata alone.
+Artifacts are marked `PARTIAL` under `outputs/dev_runs/`. Final evaluation,
+the app, and the report loader reject these artifacts. The full training gate
+still applies when producing the final model.
+
+Resume with the same config and run mode using
+`train_segmentation --config configs/config.yaml --resume <path-to-last.ckpt>`.
+Use the same `--partial` or `--synthetic` switch if the original run used it.
+The last checkpoint is replaced atomically after every completed epoch. It
+stores optimizer, scheduler, scaler, sampler position, random states, history,
+and the best validation weights. Use the original epoch budget so the cosine
+schedule stays the same. CPU equality is verified with the same PyTorch version,
+device and thread count. Per-epoch wall times appear in the logs and are
+excluded from the deterministic history CSV. Exact equality across different
+hardware or software versions is not asserted.
+
+## Third-party licences
+
+- **BiomedParse v1 weights** by Zhao, Gu, Yang and colleagues, Microsoft Research.
+  The [model weights](https://huggingface.co/microsoft/BiomedParse) are licensed
+  under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+  and distributed behind Microsoft’s research and development terms.
+  The [source repository](https://github.com/microsoft/BiomedParse/tree/db5c10782dab2377db4f68bbc03f71c54572e51b)
+  uses Apache-2.0. Cite Zhao et al., *A foundation model for joint segmentation,
+  detection and recognition of biomedical objects across nine modalities*,
+  Nature Methods 22, 166–176 (2025), [doi:10.1038/s41592-024-02499-w](https://doi.org/10.1038/s41592-024-02499-w).
+  This trial adapts inference to local assets and records the source commit,
+  model checksum, and weights licence. See [the GPU handoff guide](AUTO_TRIAL_GPU.md).
+- **SAM ViT-B** by Kirillov and colleagues, Meta AI Research, is distributed
+  under Apache-2.0. [Repository and checkpoint documentation](https://github.com/facebookresearch/segment-anything).

@@ -1,0 +1,32 @@
+{
+  "version": "5.8.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "cyst",
+      "points": [
+        [
+          260.0,
+          236.0
+        ],
+        [
+          258.0,
+          240.0
+        ],
+        [
+          261.0,
+          239.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../../images/Cyst/cyst_03592.jpg",
+  "imageData": null,
+  "imageHeight": 646,
+  "imageWidth": 798
+}

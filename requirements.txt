@@ -8,3 +8,5 @@ scipy==1.17.1
 threadpoolctl==3.6.0
 torch==2.11.0
 torchvision==0.26.0
+streamlit==1.51.0
+pandas==2.3.3

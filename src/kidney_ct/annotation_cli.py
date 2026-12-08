@@ -52,14 +52,62 @@ def dispatch(args: argparse.Namespace) -> int:
     settings = AnnotationSettings.load(config)
     with _run_lock(settings.outputs):
         match args.phase:
+            case "prepare_auto_trial":
+                from .auto_trial import prepare_auto_trial
+
+                prepare_auto_trial(settings)
+            case "review_sheet":
+                from .auto_trial import review_sheet, trial_root
+
+                LOG.info("Review template: %s", review_sheet(trial_root(settings), args.stems, args.method, args.target))
+            case "record_trial_reviews":
+                from .auto_trial import record_trial_reviews, trial_root
+
+                LOG.info("Recorded %d non-expert visual verdicts.", record_trial_reviews(trial_root(settings), args.sheet))
+            case "auto_trial":
+                import yaml
+                from .annotation_proposal import SamBoxPredictor
+                from .auto_trial import run_trial, trial_root
+                from .biomedparse_v1 import load_text_predictor, model_record
+
+                if (trial_root(settings) / "trial_log.csv").is_file():
+                    LOG.info("The existing auto trial is unchanged.")
+                else:
+                    options = yaml.safe_load(config.read_text(encoding="utf-8"))["auto_trial"]
+                    predictor = load_text_predictor(args.biomedparse_source, args.checkpoint, args.clip_tokenizer)
+                    run_trial(settings, predictor, SamBoxPredictor(settings), "SAM ViT-B",
+                              set(options["published_ct_prompts"]), options, provenance=model_record())
+            case "import_external_proposals":
+                from .external_proposals import import_external_proposals
+
+                import_external_proposals(settings, args.archive, args.batch,
+                                          args.proposal_tool_override, dry_run=args.dry_run)
+            case "make_ai_batches":
+                import yaml
+                from .ai_batches import make_ai_batches
+
+                options = yaml.safe_load(config.read_text(encoding="utf-8"))["annotation"]
+                make_ai_batches(settings, options.get("ai_batch_size", 40), options.get("ai_zip_max_mb", 25))
             case "phase2":
                 _initialize(settings, config)
             case "propose_masks":
                 _require_output(propose_masks(settings, args.image), "Proposal generation")
             case "review_annotation":
                 review(settings, args.image, args.status, args.actor, args.outcome, args.notes)
+                if args.status == "approved":
+                    from .proposal_reports import small_lesion_report
+
+                    small_lesion_report(settings, config)
             case "build_masks":
                 _require_output(build_masks(settings, args.available), "Mask validation")
+            case "compare_proposals":
+                from .proposal_reports import compare_proposals
+
+                compare_proposals(settings)
+            case "small_lesion_report":
+                from .proposal_reports import small_lesion_report
+
+                small_lesion_report(settings, config)
             case "record_reference":
                 approve_reference(settings, args.image, args.actor, args.blinded)
             case "annotation_gate":
@@ -76,6 +124,9 @@ def dispatch(args: argparse.Namespace) -> int:
                 report = annotation_metrics(settings)
                 target = settings.outputs / "reports" / "annotation_metrics.json"
                 _json(target, report)
+                from .proposal_reports import small_lesion_report
+
+                small_lesion_report(settings, config)
                 LOG.info("Wrote measured annotation statistics to %s", target)
             case "export_annotation":
                 LOG.info("Wrote submission annotation evidence to %s", export_annotation(settings))
@@ -88,7 +139,7 @@ def dispatch(args: argparse.Namespace) -> int:
             case "freeze_cohort":
                 LOG.info("Recorded cohort freeze at %s", freeze_cohort(settings))
             case "freeze_masks":
-                LOG.info("Recorded approved test-mask freeze at %s", freeze_masks(settings))
+                LOG.info("Recorded eligible test-mask freeze at %s", freeze_masks(settings))
             case "refresh_freeze_provenance":
                 LOG.info("Refreshed freeze commit provenance at %s", refresh_freeze_provenance(settings))
             case "progress":
@@ -107,8 +158,25 @@ def add_annotation_arguments(phases: argparse._SubParsersAction) -> None:
         parser.add_argument("--config", type=Path, required=True)
         return parser
 
+    external = command("import_external_proposals", "Import top LabelMe polygons from a verified AI batch return")
+    external.add_argument("--archive", type=Path, required=True, help="Returned proposal ZIP")
+    external.add_argument("--batch", required=True, help="Outgoing batch name from batches_index.csv")
+    external.add_argument("--proposal-tool-override", help="Proposer name for rows where that name is unavailable")
+    external.add_argument("--dry-run", action="store_true", help="Validate without writing proposal files or logs")
+    command("make_ai_batches", "Export verified ZIP batches for eligible abnormal cohort images")
+    command("prepare_auto_trial", "Freeze the 30-image TRAIN-only automatic annotation sample")
+    auto = command("auto_trial", "Run isolated automatic proposals with a verified local text adapter")
+    auto.add_argument("--biomedparse-source", type=Path, required=True, help="Pinned local BiomedParse v1 checkout")
+    auto.add_argument("--checkpoint", type=Path, required=True, help="Verified BiomedParse v1 checkpoint")
+    auto.add_argument("--clip-tokenizer", type=Path, required=True, help="Local CLIP tokenizer files")
+    sheets = command("review_sheet", "Generate overlay sheets and a visual verdict template")
+    sheets.add_argument("--stems", nargs="+", required=True)
+    sheets.add_argument("--method", choices=("M1", "M2", "M3"), required=True)
+    sheets.add_argument("--target", choices=("Cyst", "Tumor", "Stone"), required=True)
+    verdicts = command("record_trial_reviews", "Record visual verdicts in the isolated trial ledger")
+    verdicts.add_argument("--sheet", type=Path, required=True)
     command("phase2", "Create and verify the frozen annotation and blinded test cohorts")
-    propose = command("propose_masks", "Run independent SAM on registered rectangles")
+    propose = command("propose_masks", "Run the configured proposer on registered rectangles")
     propose.add_argument("--image", help="Optional image path from annotation_set.csv")
     human = command("review_annotation", "Record a prompt, correction, approval, or redo")
     human.add_argument("status", choices=("prompted", "human_corrected", "approved", "redo"))
@@ -129,6 +197,8 @@ def add_annotation_arguments(phases: argparse._SubParsersAction) -> None:
     comparison.add_argument("--second", type=Path, required=True)
     comparison.add_argument("--reference-set", action="store_true", help="Require the complete blinded test subset")
     command("annotation_report", "Write measured mask-edit and blinded-reference statistics")
+    command("compare_proposals", "Compare eligible proposal masks with human corrections")
+    command("small_lesion_report", "Report approved lesion areas and letterbox survival")
     command("export_annotation", "Export completed annotation and prompt evidence for submission")
     extension = command("extend_cohort", "Append an immutable round-two sample to the annotation cohort")
     extension.add_argument("--abnormal-count", type=int, required=True, help="Images per abnormal class")

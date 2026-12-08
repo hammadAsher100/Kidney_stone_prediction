@@ -1,0 +1,11 @@
+{
+  "frozen_at": "2026-12-06T14:42:52+05:00",
+  "git_commit": "be5d95890caad219236778e6350f062e325b44aa",
+  "git_dirty": false,
+  "round1_rows": 574,
+  "round1_sha256": "fc40f5ff213cf115ae9422f9649c6aaabbdc1784663f5aea43b0c8a8854f9044",
+  "round1_test_rows": 105,
+  "round1_test_sha256": "4b5640d1bd12dd2bcb0f6bae84098613773296094315e81f5ca0a16c2c18ea88",
+  "test_rows": 105,
+  "test_rows_sha256": "4b5640d1bd12dd2bcb0f6bae84098613773296094315e81f5ca0a16c2c18ea88"
+}

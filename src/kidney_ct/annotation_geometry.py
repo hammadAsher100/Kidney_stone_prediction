@@ -2,6 +2,7 @@
 
 import json
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -167,7 +168,7 @@ def write_proposal(
     path: Path, item: AnnotationItem, data: Path, version: str, polygons: list[tuple[Point, ...]],
 ) -> None:
     """Store external-image LabelMe JSON with no embedded image data."""
-    image_path = (data / item.image).relative_to(path.parent, walk_up=True).as_posix()
+    image_path = Path(os.path.relpath(data / item.image, path.parent)).as_posix()
     document = {
         "version": version, "flags": {}, "shapes": [
             {"label": item.category.lower(), "points": polygon, "group_id": None,

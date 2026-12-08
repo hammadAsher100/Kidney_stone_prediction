@@ -1,0 +1,18 @@
+[theme]
+base = "light"
+primaryColor = "#1B4D3A"
+backgroundColor = "#EEF0F2"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202C26"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+address = "127.0.0.1"
+maxUploadSize = 10 # Transport ceiling. App-level validation also reads app.upload.max_bytes.
+
+[client]
+toolbarMode = "minimal"

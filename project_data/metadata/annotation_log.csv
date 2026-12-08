@@ -1,575 +1,575 @@
-image,annotator,checker,status,difficulty,notes,proposal_tool,proposal_checkpoint,proposal_checkpoint_sha256,prompt_source,edit_dice,corrector,review_outcome,prompt_sha256,proposal_sha256,correction_sha256,review_overlay_sha256,approved_mask_sha256,cohort_round
-images/Normal/normal_00031.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00166.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00172.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00186.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00194.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00253.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00510.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00544.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00567.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00571.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00584.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00606.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00607.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00644.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00716.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00924.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01018.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01101.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01358.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01466.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01480.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01487.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01503.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01541.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01592.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01686.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01729.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01748.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01749.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01831.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02080.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02095.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02110.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02172.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02256.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02262.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02492.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02502.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02505.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02674.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02716.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02962.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03184.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03224.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03225.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03253.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03302.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03458.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03463.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03570.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03577.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03643.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03706.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03753.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03795.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03935.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04112.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04133.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04271.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04358.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04386.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04403.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04407.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04482.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04501.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04753.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04779.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04789.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04915.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_05031.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00433.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00459.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00480.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00850.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01348.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01402.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01643.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02298.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02311.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02656.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02808.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03382.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04211.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04824.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04950.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_00228.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01015.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01027.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01089.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_01382.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02340.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02359.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_02628.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_03962.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04174.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04286.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04473.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04634.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04670.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Normal/normal_04764.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00004.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00017.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00052.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00095.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00157.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00232.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00421.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00429.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00463.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00465.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00474.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00492.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00542.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00581.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00605.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00708.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00748.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00768.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00780.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00822.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00849.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00869.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00879.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00920.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00925.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00940.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00983.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01004.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01012.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01018.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01026.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01034.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01089.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01262.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01280.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01332.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01336.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01339.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01370.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01375.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01396.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01433.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01520.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01537.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01558.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01566.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01571.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01597.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01675.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01677.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01683.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01684.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01691.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01695.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01710.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01843.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01863.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01940.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01959.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01976.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01982.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02077.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02079.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02183.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02355.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02359.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02419.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02432.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02457.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02475.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02488.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02557.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02591.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02592.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02608.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02761.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02765.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02790.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02841.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02855.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02934.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02952.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02978.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02994.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03048.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03161.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03205.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03231.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03257.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03328.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03342.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03379.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03387.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03457.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03538.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03552.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03557.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03566.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03584.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03592.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03593.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03594.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03638.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03654.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03685.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00062.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00137.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00220.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00485.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00505.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00507.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01212.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01222.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01242.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01246.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01373.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01529.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01539.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02200.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02263.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02307.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02317.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02421.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02556.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02634.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02780.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03407.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03485.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00524.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00558.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00640.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00641.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00642.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_00718.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01166.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01238.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01749.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01878.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01881.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01894.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01903.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_01964.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02035.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02047.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02362.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02400.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02565.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02572.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02585.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02596.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02795.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02799.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02804.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_02944.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03023.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03332.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03415.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Cyst/cyst_03668.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00026.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00051.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00073.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00138.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00175.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00176.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00204.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00205.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00207.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00208.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00212.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00228.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00229.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00237.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00243.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00255.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00258.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00283.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00292.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00315.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00392.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00416.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00437.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00498.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00503.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00518.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00521.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00571.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00576.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00584.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00585.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00588.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00614.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00633.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00641.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00687.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00690.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00694.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00710.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00715.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00717.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00740.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00750.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00777.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00796.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00819.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00826.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00854.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00855.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00860.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00926.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01048.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01071.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01083.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01116.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01134.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01140.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01167.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01173.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01175.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01312.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01325.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01339.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01344.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01346.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01356.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01422.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01454.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01463.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01465.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01523.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01534.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01567.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01584.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01595.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01604.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01607.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01625.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01636.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01651.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01655.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01702.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01721.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01722.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01732.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01733.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01754.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01755.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01805.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01809.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01864.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01879.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01904.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01914.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01943.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01968.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01975.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02019.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02071.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02076.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02101.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02112.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02139.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02170.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02176.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00011.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00146.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00149.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00338.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00376.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00457.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01016.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01098.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01123.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01203.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01211.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01212.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01254.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01287.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01435.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01684.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01697.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01888.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01891.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01897.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02201.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02249.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02275.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00005.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00111.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00139.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00321.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00345.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00346.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00352.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00360.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00364.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00453.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00456.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00663.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00743.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_00921.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01004.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01005.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01009.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01011.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01026.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01235.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01241.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01384.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01413.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01664.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01672.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_01940.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02140.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02226.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02229.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Tumor/tumor_02277.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00013.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00035.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00036.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00039.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00050.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00055.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00056.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00059.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00113.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00120.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00152.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00157.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00162.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00166.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00180.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00202.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00203.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00209.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00215.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00218.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00234.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00235.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00237.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00252.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00263.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00275.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00289.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00290.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00296.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00306.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00319.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00320.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00333.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00338.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00340.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00360.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00395.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00417.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00468.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00474.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00475.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00501.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00502.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00506.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00511.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00518.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00524.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00540.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00557.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00558.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00568.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00594.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00595.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00611.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00615.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00675.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00716.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00797.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00828.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00838.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00844.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00845.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00862.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00863.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00885.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00887.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00939.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00962.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00982.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00989.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00992.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01002.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01005.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01014.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01025.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01029.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01059.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01061.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01090.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01127.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01134.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01139.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01144.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01153.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01154.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01159.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01161.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01184.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01203.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01222.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01244.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01260.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01285.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01287.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01288.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01290.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01291.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01305.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01318.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01320.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01321.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01336.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01341.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01344.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01369.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00017.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00070.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00236.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00258.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00436.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00454.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00579.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00639.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00659.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00687.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00738.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00781.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00812.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00868.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01078.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01094.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01162.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01205.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01218.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01255.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01275.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01310.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01355.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00090.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00324.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00336.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00392.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00402.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00564.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00570.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00571.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00573.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00574.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00577.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00578.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00632.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00671.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00682.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00691.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00699.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00705.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00764.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00879.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_00925.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01095.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01097.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01169.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01172.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01195.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01202.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01213.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01226.jpg,,,pending,,,,,,,,,,,,,,,1
-images/Stone/stone_01359.jpg,,,pending,,,,,,,,,,,,,,,1
+image,annotator,checker,status,difficulty,notes,proposal_tool,proposal_checkpoint,proposal_checkpoint_sha256,prompt_source,edit_dice,corrector,review_outcome,prompt_sha256,proposal_sha256,correction_sha256,review_overlay_sha256,approved_mask_sha256,cohort_round,proposal_source,proposal_confidence,polygon_area_fraction,inside_vs_ring_contrast,solidity,proposal_threshold,proposal_area_px2,proposal_inside_vs_ring_contrast
+images/Normal/normal_00031.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00166.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00172.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00186.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00194.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00253.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00510.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00544.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00567.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00571.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00584.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00606.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00607.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00644.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00716.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00924.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01018.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01101.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01358.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01466.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01480.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01487.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01503.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01541.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01592.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01686.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01729.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01748.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01749.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01831.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02080.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02095.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02110.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02172.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02256.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02262.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02492.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02502.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02505.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02674.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02716.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02962.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03184.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03224.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03225.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03253.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03302.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03458.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03463.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03570.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03577.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03643.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03706.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03753.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03795.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03935.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04112.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04133.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04271.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04358.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04386.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04403.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04407.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04482.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04501.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04753.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04779.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04789.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04915.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_05031.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00433.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00459.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00480.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00850.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01348.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01402.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01643.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02298.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02311.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02656.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02808.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03382.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04211.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04824.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04950.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_00228.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01015.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01027.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01089.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_01382.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02340.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02359.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_02628.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_03962.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04174.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04286.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04473.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04634.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04670.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Normal/normal_04764.jpg,,,pending,,,,,,,,,,,,,,,1,,,,,,,,
+images/Cyst/cyst_00004.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,067d9fd98ce43c54a5c352cee12081ba44d12817c5e48d5ac09c80b3fd5d8385,,,,1,external,,,,,,,
+images/Cyst/cyst_00017.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,59d56252f0e3faba93a753cbeffa35fa727ea223cf46473eb9d4acb1424d9d5b,,,,1,external,,,,,,,
+images/Cyst/cyst_00052.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6e40e91dcd17e338cf88d9382be6724a74f91706c5264414e1c63c2a958a271c,,,,1,external,,,,,,,
+images/Cyst/cyst_00095.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,fc909f279c152709df635ddba436c8381062b8975f5fd1759edb206095a6aaa5,,,,1,external,,,,,,,
+images/Cyst/cyst_00157.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,663b790eaab8caac2c78f3e2e2ac85a8f7ce36c5950d82c35f692b1db1448a4f,,,,1,external,,,,,,,
+images/Cyst/cyst_00232.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7c49aac64cd16942360ba93e1e45ce2280bb5300e84086053ce4cbbee2e974b0,,,,1,external,,,,,,,
+images/Cyst/cyst_00421.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,d0dcba36855ab863a16627be2e2df14d484de7cc06d6fc2cbe07e4a3d3ec311a,,,,1,external,,,,,,,
+images/Cyst/cyst_00429.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,d0181a23910f25412b13ead349c969b35332e956ca363187627adcbe85e81aa7,,,,1,external,,,,,,,
+images/Cyst/cyst_00463.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,cf1283284f0468b9bef09fdbfcbd39630eac659c4c31ffdef9a80038d54d1180,,,,1,external,,,,,,,
+images/Cyst/cyst_00465.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0d9d801720ef6f6851e3c5f52e7f9a2f0f6345c3337036acac7fdeb3b01505e4,,,,1,external,,,,,,,
+images/Cyst/cyst_00474.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,edaae0f29bd9676c31ca915099c6a103040529187e85f62fdd895c5a9ea655c2,,,,1,external,,,,,,,
+images/Cyst/cyst_00492.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,593226dbb7460fc2682bdb184342f45242616304dbde2b457d4251c937163663,,,,1,external,,,,,,,
+images/Cyst/cyst_00542.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,edb5c813ddbed1973a9b0c0fcb67e2cc8d5060df37fe745dc76cbe6835cce585,,,,1,external,,,,,,,
+images/Cyst/cyst_00581.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2336f23f11d6433f69f398a3c92e91549b77f7a3d1b551d15f27948e3f411fb6,,,,1,external,,,,,,,
+images/Cyst/cyst_00605.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ffece5d8c1110afa60bc0bd03247884683c1d4f8e5f4de3466594bb39f39a626,,,,1,external,,,,,,,
+images/Cyst/cyst_00708.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7aed3b1ac7069b6c5d1c57ce1bfa7295af09fdabb7417c6d048e309aa69d2eed,,,,1,external,,,,,,,
+images/Cyst/cyst_00748.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,6f706d07eddfb26f5f40c8f98d7be9f080e85cfc842a4aeb995ca2df01288dc5,,,,1,external,,,,,,,
+images/Cyst/cyst_00768.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_00780.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_00822.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,04486435c02b6f3f1fe024b407a938eb2e887d1949b8ff9741a6c2de6d9043e6,,,,1,external,,,,,,,
+images/Cyst/cyst_00849.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,9ca74ec31f18fded4299b4f62ae276daec0453d2b471003230e3683c49d0190e,,,,1,external,,,,,,,
+images/Cyst/cyst_00869.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e49c997b7ddf8212e08f2200d7b30798b75e4da067b813ed897e8d63c2f3ec4d,,,,1,external,,,,,,,
+images/Cyst/cyst_00879.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_00920.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ba7389ad50ff9ead87c7a54d93e84e6422426fd2e2d544908e06593bdf927fb7,,,,1,external,,,,,,,
+images/Cyst/cyst_00925.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,87765c4a9f164a9562908a5a634ac9414543187495b63e144f6a79f90a299940,,,,1,external,,,,,,,
+images/Cyst/cyst_00940.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,7ce9d0f168473612cdb7dc8cb97a20a6ed7acfb660b037b310bc03acebcfd20a,,,,1,external,,,,,,,
+images/Cyst/cyst_00983.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,878d9fc03b264e86b332a5288f93cf2a85c6165120860f470c7e3a825c998b01,,,,1,external,,,,,,,
+images/Cyst/cyst_01004.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2750e4391d3ae9781886fe836790012ccc146b3dd5fb1af9cec09f5f71f03484,,,,1,external,,,,,,,
+images/Cyst/cyst_01012.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,32deaecd8a87d06b3fde8f44d62ae62b9e5e5d9c566fffe20bcd3c1ec797ef29,,,,1,external,,,,,,,
+images/Cyst/cyst_01018.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,0fe04a67aad347a1e9736dc2133ef5486dddc318f4b0252da21c0260f328562f,,,,1,external,,,,,,,
+images/Cyst/cyst_01026.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,8ba557de675c0ede79f4271c4c90c9e64641b1e41855cfb3cd874f663cc100c6,,,,1,external,,,,,,,
+images/Cyst/cyst_01034.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,dba3ef161e71e32d0218bd6060e0cb415554dae33af61967a668d027aaa1f72b,,,,1,external,,,,,,,
+images/Cyst/cyst_01089.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,98bcd0ee45a6a6f72ce8626fc87c4e92da5da23db3d562052a06793e4d76271a,,,,1,external,,,,,,,
+images/Cyst/cyst_01262.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,de25e7ec35454ee128c7d2e0580aa24e6063a46972e6e06df9f94f2c5c09a2be,,,,1,external,,,,,,,
+images/Cyst/cyst_01280.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a102c47fcda41bca216d90c13b4cf939194b5b1692823f3a0bea323923ba318f,,,,1,external,,,,,,,
+images/Cyst/cyst_01332.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01336.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8d3bff96742e1ac59ca086a11a5535bdde4a3321bd80aa860e4ff889bb3771f6,,,,1,external,,,,,,,
+images/Cyst/cyst_01339.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01370.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b0efc9e89de535d1a561cf9a2ede632fa0db9a9596c5602ba5ac38bff19a0f19,,,,1,external,,,,,,,
+images/Cyst/cyst_01375.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a3d8716a88081afd9da19da6be4a9dd85570832afe01a76e58c81649822aae06,,,,1,external,,,,,,,
+images/Cyst/cyst_01396.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,79ac403e8c3d3f70992c84f439ec1fac7e7fd67192a683a5785ff5192e7837a0,,,,1,external,,,,,,,
+images/Cyst/cyst_01433.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,56e5b60955ade300c967815bb3016f2b09f5ad0eafa1fa6cefe5fcc20f969d5d,,,,1,external,,,,,,,
+images/Cyst/cyst_01520.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,aa84162ef3bdb8087d40254e9c2386f1f4ee9b06d396d73aa6cc668ec8122170,,,,1,external,,,,,,,
+images/Cyst/cyst_01537.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,a04e5afbde940de562e393167300ae3424655d8cf65aab791fba1553b63a5b95,,,,1,external,,,,,,,
+images/Cyst/cyst_01558.jpg,,,ai_proposed,,"Box (103, 316, 108, 322) in image x/y coordinates; raster area 14 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,08413f2bb9064c3f9b084357eb6f2f226f1a4a3fe783563402b71d030bdf0367,,,,1,external,0.446290,,,,,,
+images/Cyst/cyst_01566.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,647748a5e55b17f0e04e8a1e1718070cd5398c764a0b60c7e60e1b44a96b6805,,,,1,external,,,,,,,
+images/Cyst/cyst_01571.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,3fa19b8fdcac061dcde0c76e50aa49db124d5a4a8ca1daad82bdd5b154e01811,,,,1,external,,,,,,,
+images/Cyst/cyst_01597.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,1b80a744bba69a863badc6b8b857812ac36b315e3118d07a0c99022ba02776f8,,,,1,external,,,,,,,
+images/Cyst/cyst_01675.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01677.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8aa7f589de6b6cb244c9501902d806809f25850af565ade19b93b7f7bc64e3cc,,,,1,external,,,,,,,
+images/Cyst/cyst_01683.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,bdc30102a31a079ca9a40c9d954d3c9fb28f267260c41e969750a69120964145,,,,1,external,,,,,,,
+images/Cyst/cyst_01684.jpg,,,ai_proposed,,kidney_region_unavailable,BiomedParse v1 (M1),,,,,,,,7936e54bc22bcfd64efc93a08ab709f44ccc9c28c752c74ea114c3d79ef81a3f,,,,1,external,,,,,,,
+images/Cyst/cyst_01691.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,edf4680d3723fc06e22a3938e9a796b0eadd5ab9757fba2ed7ae614289863d07,,,,1,external,,,,,,,
+images/Cyst/cyst_01695.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,460857d5f692fafcbfa2dc096d4d79c0b6490e82d141ba44f422590249ee3aae,,,,1,external,,,,,,,
+images/Cyst/cyst_01710.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2b642567243d50357fa004bc0a80431b69100ffe60313574b084056961516a41,,,,1,external,,,,,,,
+images/Cyst/cyst_01843.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ce962bd8559d2362f20e39ef0ae648cefdeba66402235aeeaaecd65bd6ea3dc7,,,,1,external,,,,,,,
+images/Cyst/cyst_01863.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6b72374ad27e084f63ada69f0351abff997d4f8c9066e8633a2ede409ef2e201,,,,1,external,,,,,,,
+images/Cyst/cyst_01940.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01959.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ef90a252f6e5deda8c9992c36bbef57b0f825fe148d53de13cbf8a4215033f8f,,,,1,external,,,,,,,
+images/Cyst/cyst_01976.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,53cba3750bc15ca76504fb4cd210320c6b12e0acd38432408c6fe24aaddeaea2,,,,1,external,,,,,,,
+images/Cyst/cyst_01982.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e9c79ecebfef7c7614ab8132e1c8135b0f3ccfd9218d531c31b340affade9154,,,,1,external,,,,,,,
+images/Cyst/cyst_02077.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c39758d08385f6e36054551c307b1a836ba86ef97dc91c26ff26f3ba4511c4fa,,,,1,external,,,,,,,
+images/Cyst/cyst_02079.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,91eea39c59cc3a3dd22bd777eec71458576f68a3b24cb475e41e7b4a4dfe1ac8,,,,1,external,,,,,,,
+images/Cyst/cyst_02183.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02355.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,acf868928c43672459de6cf79bbc2684a9d56bf31232ca280c941f7f02bc2a1a,,,,1,external,,,,,,,
+images/Cyst/cyst_02359.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ddbfbe058da5a0d68a7508e38725495159f26bdfa215909c5b4d6cb40ed41405,,,,1,external,,,,,,,
+images/Cyst/cyst_02419.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,e0d1397ad9cdcd40f43636d09266e4bbd35c051ab9532121fb8eb62afba7f39b,,,,1,external,,,,,,,
+images/Cyst/cyst_02432.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,369150972de16203eb70ed9c2978222cddef1b7a07131062adc143346cf78bb7,,,,1,external,,,,,,,
+images/Cyst/cyst_02457.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,0e9d33843d8de06ca348cd0439feb5b95f2bf13a5391ffd63d09e5d972ae3423,,,,1,external,,,,,,,
+images/Cyst/cyst_02475.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a679e8eed0ba4b4967233995a8ac11bf0e8953a51cc9e8f601ae60d37cc4b635,,,,1,external,,,,,,,
+images/Cyst/cyst_02488.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,99cb47d2b286975dc442c4d4cc2901a95b1ef076ba9688559717663fdf01ec08,,,,1,external,,,,,,,
+images/Cyst/cyst_02557.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02591.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,4f56408b1fadbbad6dbfeae8965efcd79c44a4b019c8bce85c9e60f41027cf27,,,,1,external,,,,,,,
+images/Cyst/cyst_02592.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,61764b922b8e57460f1d7aa9055a1cc9aee0159fe4c72be07b2761b5379404b3,,,,1,external,,,,,,,
+images/Cyst/cyst_02608.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,f5af8dd20c0fa245cd80d036b094499e7a28c1c1dca1fb535bb10cd2acae0fe6,,,,1,external,,,,,,,
+images/Cyst/cyst_02761.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,bd126498feedcb867ad42a138462a9b58f7799054b9e9caac8ba5661467eb1b1,,,,1,external,,,,,,,
+images/Cyst/cyst_02765.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,863cac35c41185002eec8c10dea01282961be2be51b4b5466737c4448fa7b25b,,,,1,external,,,,,,,
+images/Cyst/cyst_02790.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,f5c90a515c92d129449f407e81757fcf3d820a261ab5d66b85633eb798bff85e,,,,1,external,,,,,,,
+images/Cyst/cyst_02841.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e1a703738d6467cef47409b4fa339c1573fd1fd726688d093aa8280f7cc2e637,,,,1,external,,,,,,,
+images/Cyst/cyst_02855.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,f0d25b7b234dddeaf8d0b2797538f081003b499d5910491fb2889c7955c839b5,,,,1,external,,,,,,,
+images/Cyst/cyst_02934.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,a4efb4a69095eb7e3e6702d5a3eeb042ec814e8acb06a0ba5d3ae32775a0d633,,,,1,external,,,,,,,
+images/Cyst/cyst_02952.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02978.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,4e5fe4d09540d7d16a91263b2f35a2a6dd0661ff08fb1b2ddf165d22b79dfec9,,,,1,external,,,,,,,
+images/Cyst/cyst_02994.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03048.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e8cd393f3aced52d1dc7c3666f430afd9d85e5723547e0758141bfbcb94fd9b5,,,,1,external,,,,,,,
+images/Cyst/cyst_03161.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03205.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03231.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3320aa4b00f62f4c8d7601b3f66616470382464bebd546a09e6ea42f784ebaa3,,,,1,external,,,,,,,
+images/Cyst/cyst_03257.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3bab715838510054f85d713ae5a6613eda4768320e69e7ddbef5ed493d542b31,,,,1,external,,,,,,,
+images/Cyst/cyst_03328.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,9a8536184dcfca10b1c2b50557a69cdcca3175e7b1d4583de3dd1a1e8df9473b,,,,1,external,,,,,,,
+images/Cyst/cyst_03342.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,f686ca21f6d0165b8f97a347fb71e9729d29cfa340f72d9ad4190a06ecb6df4c,,,,1,external,,,,,,,
+images/Cyst/cyst_03379.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,4416f171c8ead4d0722fdd48ed129e01cd9469eb3297da3344204fe63e49a6b1,,,,1,external,,,,,,,
+images/Cyst/cyst_03387.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03457.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c0d82f0986de209f0da336f5478442566f6575e27e690174254898ab674a8179,,,,1,external,,,,,,,
+images/Cyst/cyst_03538.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,e9df2df88bd53f70dbba9b1627d24443fe32f745c9bfd1b4e2e84a9eb8001300,,,,1,external,,,,,,,
+images/Cyst/cyst_03552.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03557.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,c2ab3f91fa23ca5d28c0960bb17338c22e660a0bba2ddef447464986567b1a79,,,,1,external,,,,,,,
+images/Cyst/cyst_03566.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,9536d7c63f1048f6f12208c00b297c6022450b59a68fb3386012d2f569ee6d67,,,,1,external,,,,,,,
+images/Cyst/cyst_03584.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2494bf5f76edbf3941ca3eba388344ac4d1eab3782267fcf350164f9095240c0,,,,1,external,,,,,,,
+images/Cyst/cyst_03592.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,f77c67e7e7da29e8981832839c95b9d8307068afcaf3597cdd7ed7dec0ef5c13,,,,1,external,,,,,,,
+images/Cyst/cyst_03593.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a27acffbeea0d896180761f398bc75f10d51b52c2a65e529182da01fd1ea7391,,,,1,external,,,,,,,
+images/Cyst/cyst_03594.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03638.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,c0b9a46170611ad483e94faa13a56245e13d48c3c4e0412a0ba0c8ff23ba1d32,,,,1,external,,,,,,,
+images/Cyst/cyst_03654.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03685.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,d156c086cb7494f35701f1e47e63e36cd9f5427c45d6d5a2e35a4b861338d1ab,,,,1,external,,,,,,,
+images/Cyst/cyst_00062.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_00137.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e3e5413addbbfa40b19b4f77d3da34d7ec554694c74180d5ca5292f1829cd90e,,,,1,external,,,,,,,
+images/Cyst/cyst_00220.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3a4aa1bce357fc66b203e943df254172e756b756aacbe7a94af0819b9c6c434a,,,,1,external,,,,,,,
+images/Cyst/cyst_00485.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,0e3744ee7e8dd3d1aad98b044a6de0d300d0bf1584882f0294c4d911da14dfe1,,,,1,external,,,,,,,
+images/Cyst/cyst_00505.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3e447f18ca03a823e385934c0e985620c15369a44850c5ed777deeff89a8cba7,,,,1,external,,,,,,,
+images/Cyst/cyst_00507.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,28029a6505c7cc61ae7494837040bb1b5774f0bdf470f5ca76515876125a0286,,,,1,external,,,,,,,
+images/Cyst/cyst_01212.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,0ebcbefa7de79cd66c5cba1f8b58737da81458efe24b95de376e9a02ed916ff2,,,,1,external,,,,,,,
+images/Cyst/cyst_01222.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01242.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,5fa872c0a72b1175e2dc02f3a69080215cff77754d5c219b92c67812dd2b9804,,,,1,external,,,,,,,
+images/Cyst/cyst_01246.jpg,,,ai_proposed,,"Box (347, 313, 391, 335) in image x/y coordinates; raster area 726 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,42019099c462886da49f47d507396539604c9a5bff70110d015ae16066ba5166,,,,1,external,0.999994,,,,,,
+images/Cyst/cyst_01373.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c522aeaf29a0ae3f5182139974c5f492515ae14663bcb61786e2467e4fff4426,,,,1,external,,,,,,,
+images/Cyst/cyst_01529.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6f0bb7a6ad0935721fab9a05b89014c8b14759d3ee296110c783dd323a705dec,,,,1,external,,,,,,,
+images/Cyst/cyst_01539.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,036a0c44648eb35c961845cbd77083209ce498a1be6514e0620491ed39cb799e,,,,1,external,,,,,,,
+images/Cyst/cyst_02200.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,81486f9c6d8263b09ce3ccc4aa0aecdcb334899bb0de9b06e9e2eb79532cef4a,,,,1,external,,,,,,,
+images/Cyst/cyst_02263.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02307.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,01abcf1d80bdcc3292827655dd788d70b89c2e983917ff680257124e8eb87633,,,,1,external,,,,,,,
+images/Cyst/cyst_02317.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,5d3ca98439da5f894534077616d55cb42cbf6f18d31eee126373f0f89a055743,,,,1,external,,,,,,,
+images/Cyst/cyst_02421.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,ee4dd47b5e72ec2b7d2a168fd00a696e71f95922898e722a1b12903751aae417,,,,1,external,,,,,,,
+images/Cyst/cyst_02556.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02634.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,91ede757a7f6ce71cccc94d78ee2edac00cc6baa702ee1a0b967528bf60386e7,,,,1,external,,,,,,,
+images/Cyst/cyst_02780.jpg,,,ai_proposed,,"Box (96, 310, 104, 316) in image x/y coordinates; raster area 24 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,31d9edba32a506ab2fd38dab45bb6b2b2c5444462e85cd8c332c00363ced4fe9,,,,1,external,0.675501,,,,,,
+images/Cyst/cyst_03407.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,20641ab80c313206935e83f3490d6677a5ec309f43e1570d1a5b33585b6515fe,,,,1,external,,,,,,,
+images/Cyst/cyst_03485.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,c5ee6e446ac0004d829b3bad474392f3f52c95d6195c34331f8cc180674914ee,,,,1,external,,,,,,,
+images/Cyst/cyst_00524.jpg,,,ai_proposed,,"Box (246, 196, 268, 217) in image x/y coordinates; raster area 357 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,6495acfcc505a722fd237e6265b30ea7e24047b20684cb21ca9f5d99cce5da88,,,,1,external,1.000000,,,,,,
+images/Cyst/cyst_00558.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,f5c2b5c85aedc86f53cdc27b8747564608a815f99e556c29da1fcf9006d79351,,,,1,external,,,,,,,
+images/Cyst/cyst_00640.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,44cafeff3e521e0d136aded4415bc1c3379ee12688680648149ead69c1b5c330,,,,1,external,,,,,,,
+images/Cyst/cyst_00641.jpg,,,ai_proposed,,"Box (232, 252, 250, 271) in image x/y coordinates; raster area 256 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,89b70d83d82bc3d6cb610a079f235f6b60d37242eb3405a633b9b7de6c80afa5,,,,1,external,1.000000,,,,,,
+images/Cyst/cyst_00642.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_00718.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,597788372bacc65b6efc1102fbf1317e77d7a766596b68ac51829b934ec3b854,,,,1,external,,,,,,,
+images/Cyst/cyst_01166.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,829b8802a213bc9d5d07ee4e783dae228042187be0d1aba8f6886f3bcca57c54,,,,1,external,,,,,,,
+images/Cyst/cyst_01238.jpg,,,ai_proposed,,"Box (124, 257, 219, 386) in image x/y coordinates; raster area 8725 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,727c74d8ae67887767f164f04a4150deccf3ff6f60d0affb9ecf335cd704c598,,,,1,external,0.999995,,,,,,
+images/Cyst/cyst_01749.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01878.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01881.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_01894.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,25c78f7a3e6cb67c02c25a31b1d312cf398dfcf01866b8abffbfc79d650d86d9,,,,1,external,,,,,,,
+images/Cyst/cyst_01903.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,83d0bfa5416aae7e634b65d2230b5e67c2715697eb154d5535aefb1640b6c28c,,,,1,external,,,,,,,
+images/Cyst/cyst_01964.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,55b5396d30e2ec54550b02794a1680c5238b49cf936378dab28423f9a7455948,,,,1,external,,,,,,,
+images/Cyst/cyst_02035.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,a7b21377f1f20817ba3ab7a61a71fc66a92d082691a1b093de42fcaa18148a99,,,,1,external,,,,,,,
+images/Cyst/cyst_02047.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,ce751f724125414d502a6087eb263e9323202bcdd9815ef56aee1e4aa7380585,,,,1,external,,,,,,,
+images/Cyst/cyst_02362.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,05ac8583bbde0a0fa1680900545826394cfa51eba283548f41c88fad9ed4f09d,,,,1,external,,,,,,,
+images/Cyst/cyst_02400.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_02565.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5d2660a4753be303c6e9d45714825ab8ca33e7f0c4c3a972f07acf92e7fa5402,,,,1,external,,,,,,,
+images/Cyst/cyst_02572.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,0ea05617a9119baad9ceecbb7082ae6010d5279e45213c8a33ea46c3ba0dac10,,,,1,external,,,,,,,
+images/Cyst/cyst_02585.jpg,,,ai_proposed,,"Box (256, 261, 276, 284) in image x/y coordinates; raster area 343 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,948c83ebbd745c69eb5f6db06aa4c85b025d7016063c0cefbed1cbd5b3869152,,,,1,external,1.000000,,,,,,
+images/Cyst/cyst_02596.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,49b2582a54198a9a46a6e787e9d9fc6aafa2878830c383e6cd10bf42df29b680,,,,1,external,,,,,,,
+images/Cyst/cyst_02795.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c05ac6ee4905ac85a800c46d760be07d20a175034b54a18c6017178f42ce4095,,,,1,external,,,,,,,
+images/Cyst/cyst_02799.jpg,,,ai_proposed,,"Box (154, 296, 177, 316) in image x/y coordinates; raster area 300 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,d1b358909febbebfa9a4a67e2a9e536e04031fd6ced9c92186336b5f7189eef8,,,,1,external,1.000000,,,,,,
+images/Cyst/cyst_02804.jpg,,,ai_proposed,,"Box (157, 271, 190, 313) in image x/y coordinates; raster area 927 px².","BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,06ee1f1e643b2e70cba938695713f153628a80711ec17676d0c03ea9b7b21620,,,,1,external,0.999999,,,,,,
+images/Cyst/cyst_02944.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6f3b69e5f0a3d3175c2cc06dbcce660e7a1f5a683e9b21dec5ae8c16eb8918e0,,,,1,external,,,,,,,
+images/Cyst/cyst_03023.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,050ed19932d7c0ff4628272480b13801d801bd2b5e7ddd867ad9724d8cc37ca8,,,,1,external,,,,,,,
+images/Cyst/cyst_03332.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a7f42f2208fbb80bb6dc8d055bdb47fd74b777b4d3e24c325f690c0101e9c0da,,,,1,external,,,,,,,
+images/Cyst/cyst_03415.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Cyst/cyst_03668.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney cyst"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Tumor/tumor_00026.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8930e44b59ccfa9861e16e64e422526e2b861ee6b29c8e79296dc10f0cb9156e,,,,1,external,,,,,,,
+images/Tumor/tumor_00051.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e4c6639969034f3bfc3fce0134cca21de199835a9f6136b9dbec51d41831547d,,,,1,external,,,,,,,
+images/Tumor/tumor_00073.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b54ad9d58a561826c732c342c711b00d73819cf22952f9f673eaaf853932b67d,,,,1,external,,,,,,,
+images/Tumor/tumor_00138.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,0a1c4729657cd32a155b3bcccdb315e31749ccdc8feb9abf5c582ac42b5aa5b2,,,,1,external,,,,,,,
+images/Tumor/tumor_00175.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,aa0c6f170d595896180ffe906c8675cad7040e70ba8bb9b54712bcfe28a9bbc6,,,,1,external,,,,,,,
+images/Tumor/tumor_00176.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5b98fd522940d51c043e6e630c00e8e5bac22e6d50974144b653b5415e9045fa,,,,1,external,,,,,,,
+images/Tumor/tumor_00204.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,4ffdeec91a7655f375c4e22a2a2a677afa23242b2e9dd5f8224ef04946f4c17d,,,,1,external,,,,,,,
+images/Tumor/tumor_00205.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,81687b219b79d22555db71fb304c7bf4b2dcd5af7cfada5cc7df47d6a1e33910,,,,1,external,,,,,,,
+images/Tumor/tumor_00207.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,121dd249d1c0da892a785f2fa0d4ad4888f0bd3d45f5d3e5427fcdbaf8808303,,,,1,external,,,,,,,
+images/Tumor/tumor_00208.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8cf29a8d4384dfd429b1aa9fcdc7d36388f9a7158d007adc6a612e9742f2095e,,,,1,external,,,,,,,
+images/Tumor/tumor_00212.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c6b59c5ee87379cf517875a3dfda909a7380f532403e75844227419095db8bdd,,,,1,external,,,,,,,
+images/Tumor/tumor_00228.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,22df74924f8be2061297226ff8e328068ddd883d45d5123a88318ff38883bd8d,,,,1,external,,,,,,,
+images/Tumor/tumor_00229.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,53e2e1196aaef20133b9d1a06820b9cbc4718710b35d7ca6225eabfed79f8958,,,,1,external,,,,,,,
+images/Tumor/tumor_00237.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,a35530878cab8efc5dbc6dc3ad611bf7c4fbf4668c2737fda42c71c1aa4bcb03,,,,1,external,,,,,,,
+images/Tumor/tumor_00243.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Tumor/tumor_00255.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,cd6d556003f90bad8b7327d65548d431975110bc964d89f720ee9c5033b3df23,,,,1,external,,,,,,,
+images/Tumor/tumor_00258.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8b64bbad2e847d53be858d377d7ac525383cdaace6b3e2be63bffd5a7c4674dd,,,,1,external,,,,,,,
+images/Tumor/tumor_00283.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c0df222f5db6c7ae7dbdbea7d187868ba0795438f2303da6ea3bf1d14a81dd9f,,,,1,external,,,,,,,
+images/Tumor/tumor_00292.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b2f83d41c5517cdf859c4cd584da5d4c21feb70794b44817ba861b2b9e8260a4,,,,1,external,,,,,,,
+images/Tumor/tumor_00315.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,946a7c807e79261ab86e2241fac0ef08f9f95c255dd60ed079b01258c2d9c606,,,,1,external,,,,,,,
+images/Tumor/tumor_00392.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,f156b25feb8ff467297e95bfd445649041c51bc55459a1e9aab1d48f3d87c58b,,,,1,external,,,,,,,
+images/Tumor/tumor_00416.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,71a93abf0d2f8522a8949abbf51b539f437749e21aca33ba8c6fec7f69e56e15,,,,1,external,,,,,,,
+images/Tumor/tumor_00437.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,80952151b1090fd5db8bf246df6ba9dcdd405f8aade38549483dcc69dce3d053,,,,1,external,,,,,,,
+images/Tumor/tumor_00498.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,50c41c1ac86201f28a5cb6ea061997ec66f5cb53da4b54d08bfef12b091289ad,,,,1,external,,,,,,,
+images/Tumor/tumor_00503.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,42df42dad7d1d5c11ec402d9482f5b608d9d86e41ce3dc9130bf52eea122e3c8,,,,1,external,,,,,,,
+images/Tumor/tumor_00518.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ed3561c7953d3333cf0532e01a70e5964b4723d91cdf9353d3928efa67e5c240,,,,1,external,,,,,,,
+images/Tumor/tumor_00521.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,13a1eb6607cca203bdf5c031a4b08cb17c8e3dff47323b9553b9dfc60705ea07,,,,1,external,,,,,,,
+images/Tumor/tumor_00571.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,cd78d8dfdb1d5f8cf157dac695cb90592692ab2c9a08da3453a479ec7e3cc27f,,,,1,external,,,,,,,
+images/Tumor/tumor_00576.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,fd205855e617d515fa25b172c38e24f6c8d50322a4b1c4edd7ddf7148b137aaa,,,,1,external,,,,,,,
+images/Tumor/tumor_00584.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5815b05886e2d6eeaab5e3ab51799f81da923bf809d3cf5022a75675319494e3,,,,1,external,,,,,,,
+images/Tumor/tumor_00585.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2f2cdc2c68bd26264246fc85a0336a73d3c81f62bf8ab4fbc21096983b30ee13,,,,1,external,,,,,,,
+images/Tumor/tumor_00588.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c9939521c33c8364bee348ec4ea34d2d3090d4535cffa49e43eeec8df50b40a4,,,,1,external,,,,,,,
+images/Tumor/tumor_00614.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,bab72d207c91be4066821605fe223e73a8f5b15d92cb003e1c3867c9ebd56ed5,,,,1,external,,,,,,,
+images/Tumor/tumor_00633.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5377aee5848fbecdd71d9471f9756be11068e4a9eab0508d8c9a3c35faeee01b,,,,1,external,,,,,,,
+images/Tumor/tumor_00641.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8ba7fac6e99e12acd5750c561abca66a0db928505ac4aea156874aa15ce4325d,,,,1,external,,,,,,,
+images/Tumor/tumor_00687.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,841d27ca10e26be6283695af306874587fdad6cb8d9cb0f43f177b3e48e09f61,,,,1,external,,,,,,,
+images/Tumor/tumor_00690.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,765cc13abc77a4dcf2d62a5c070e8bfa6e57700bd1fbcf1f38dc962fc1da9174,,,,1,external,,,,,,,
+images/Tumor/tumor_00694.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7a75e521ed8553ad406e081178ab89d78d0afbebbba8f1c2af16acefe5b53ed4,,,,1,external,,,,,,,
+images/Tumor/tumor_00710.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,d1e14aa7a484429cb987c22674bd408cee5116f85bc22bfc988cebc295ef0a14,,,,1,external,,,,,,,
+images/Tumor/tumor_00715.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,afa93f0437cda835a5a3f76010a8e782305a637d850c298edec9c7e2fd448766,,,,1,external,,,,,,,
+images/Tumor/tumor_00717.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6723f5be862aaaf590de7799bab65081bd8ba48859068fca90e5d91a09597665,,,,1,external,,,,,,,
+images/Tumor/tumor_00740.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,83326730596cc6ec33851a4ee60a843d803391c0ad92801b344ea2148b133544,,,,1,external,,,,,,,
+images/Tumor/tumor_00750.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,17dc426bb76797fb62f777d5574575d7d65b01641f841fa79a50bd0a57751bab,,,,1,external,,,,,,,
+images/Tumor/tumor_00777.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ec72bbe4afeae0fc263467ef41abbf84e36ee82e67983c6bd0a609d976209a80,,,,1,external,,,,,,,
+images/Tumor/tumor_00796.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2d25d1c9bb141121ac03087509e80d75c6a0f2e15007fa7094bcef84f62a5b2f,,,,1,external,,,,,,,
+images/Tumor/tumor_00819.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ff0a7607d453242fcfb912ca8564c1bd3cd111222f7754ed4e1c9b48995ff970,,,,1,external,,,,,,,
+images/Tumor/tumor_00826.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,08786b4b97d5bbcfb8db8bfff02ec0c5a6f1bf6462962af47a17d7d004c4d4c3,,,,1,external,,,,,,,
+images/Tumor/tumor_00854.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3a1d1dc5bde28d0077fa47016b5739473445bc7838a31d46e765ef7e6e5f09d3,,,,1,external,,,,,,,
+images/Tumor/tumor_00855.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b5dabf9ee7ab59aad5ce68abd2725eecd005bafcf41b295724d91a4b668e6648,,,,1,external,,,,,,,
+images/Tumor/tumor_00860.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b0af112941ebf66fc33b3878b569768e0dac0bf45cfdbb244fdeca76722dfb62,,,,1,external,,,,,,,
+images/Tumor/tumor_00926.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6cb07ba3a643c3e060c7aef58d471b65a14be099fa1adf039eee56903fd02a99,,,,1,external,,,,,,,
+images/Tumor/tumor_01048.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,8e91df50ca97ccbab2e2623503a8c52b93f6a4f89e6a68d653a0d319a3443b4c,,,,1,external,,,,,,,
+images/Tumor/tumor_01071.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,75692b9a3ac356c5caa6ca2c8c0d041c34e0589cb2afd0bd221c47950795bd84,,,,1,external,,,,,,,
+images/Tumor/tumor_01083.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8582b33d29f83223b1c151e07c903e3da854b4020393849f6188e269455c19fb,,,,1,external,,,,,,,
+images/Tumor/tumor_01116.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,0e6e5aac3e458017c4d8f70c80c97a27f14efce20f37596bd1ba1f1db734d1ef,,,,1,external,,,,,,,
+images/Tumor/tumor_01134.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6a082f05ec049f434ac0faf990863fe077fdfef47419b08ec65e34ae808e7bab,,,,1,external,,,,,,,
+images/Tumor/tumor_01140.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,073eb19bb03a7f09082b3e3a7a08e08abd19b2c3136d51ed0d4aea0a6618d6b2,,,,1,external,,,,,,,
+images/Tumor/tumor_01167.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,40862d498c6bffbe4e39714f585cd683da750e9d25be8f8fc356c4c92d347916,,,,1,external,,,,,,,
+images/Tumor/tumor_01173.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,0cd5abc56842197401c11f25134b84947a7dd2664be444afae271c992415a531,,,,1,external,,,,,,,
+images/Tumor/tumor_01175.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,3e7729a7e9829db99d2f780c53d1cc28d24c5f15cdde80a51a368c4460f60faa,,,,1,external,,,,,,,
+images/Tumor/tumor_01312.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,6386d304954934531d795db31a3308d7416b3bb15612c27bf37bc5268f54f127,,,,1,external,,,,,,,
+images/Tumor/tumor_01325.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,cdfc8f5b7d2584f68cbe1a9cbde90a9505c33c47df13756c016dc28739899334,,,,1,external,,,,,,,
+images/Tumor/tumor_01339.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,f7c720955ad50d02fc03bd323d730e8f4a151ee9fb93d7e6523a95c7c1bcbd36,,,,1,external,,,,,,,
+images/Tumor/tumor_01344.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,063e3242aa58dcaa61ac73b79818348e146396539cdf4318928da72fd9c45894,,,,1,external,,,,,,,
+images/Tumor/tumor_01346.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8b4fe025d66ecfee04eb2b6bcc66613b4bbfb6bedc5cdc6a8e7aeb58c2983df2,,,,1,external,,,,,,,
+images/Tumor/tumor_01356.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,54576295d7cefa369142880c1d34cb85f5a11a07df6c8131bbeafb92f671f29a,,,,1,external,,,,,,,
+images/Tumor/tumor_01422.jpg,,,no_proposal,,No above-threshold lesion candidate in the bilateral kidney region.,"BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Tumor/tumor_01454.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,747b873e80e820d61e3bf9612a7d7acbeb0e66b78b28b1f65f6be723d47596d7,,,,1,external,,,,,,,
+images/Tumor/tumor_01463.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3cdc159f63aa8c1182a8de24afe2e2f21f9aead38dd6c2f0aa7c04b74977a272,,,,1,external,,,,,,,
+images/Tumor/tumor_01465.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,70047f4631eabb42f4c8090b0243ea434a6f454f78b5699c4b24e619bf337f17,,,,1,external,,,,,,,
+images/Tumor/tumor_01523.jpg,,,ai_proposed,,kidney_region_unavailable,BiomedParse v1 (M1),,,,,,,,832f70d82dd74fe8b2c7130e4b01335d884f04aac9ac738717df5ebb302b000b,,,,1,external,,,,,,,
+images/Tumor/tumor_01534.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,b9ba65ae9915dc5d89d0c51776f3751bd0d23073c230a981d9af423fa47b8ddc,,,,1,external,,,,,,,
+images/Tumor/tumor_01567.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5c25b9faafc23e7f3b6213df86e11d6d0d26706e957471963cdf5b660e20a8ab,,,,1,external,,,,,,,
+images/Tumor/tumor_01584.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,d7eb723dc4004505d1fdccc2fec9518b9a50aedf683d409550c3bbf68060c1c5,,,,1,external,,,,,,,
+images/Tumor/tumor_01595.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7a43d1e24ef8cecd2f89d3baa5ad3e74e64a4e8a0eeac92d55c44befb138d679,,,,1,external,,,,,,,
+images/Tumor/tumor_01604.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,40410a82db4910db4df670b562a1b296d98246b55c4f32f7834ab2ca0c7939c2,,,,1,external,,,,,,,
+images/Tumor/tumor_01607.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,2bb2ba80627aa7c2d0dcd066add1d01b90ca2db6f2abaa74ea0a71e1380f950a,,,,1,external,,,,,,,
+images/Tumor/tumor_01625.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,6828658a081cc99b49f7668c23ece821554d9254779743be1d99bcdca45035d3,,,,1,external,,,,,,,
+images/Tumor/tumor_01636.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,67f5eca295e4d9314d86bc07107fed6aa7b6d24d887cdf414ef9c1189e512a4e,,,,1,external,,,,,,,
+images/Tumor/tumor_01651.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,f938636448f7d570dbdbac08e7f4fb33db65fff6615be07e79e6e1461e94e634,,,,1,external,,,,,,,
+images/Tumor/tumor_01655.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,668873a9ea307931ab73b8d8dbab8b1350d1b8f8fb4a180387ea45687122057c,,,,1,external,,,,,,,
+images/Tumor/tumor_01702.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,10521165996dab63b9458ff5be9dd0b3acef5e1905f881a1c1d3eb25f40ac5c9,,,,1,external,,,,,,,
+images/Tumor/tumor_01721.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,e285ca1be2b16c41a48cc1d0e0ec539f8885d7de1c1fa3fe70ed434fa5cb8d95,,,,1,external,,,,,,,
+images/Tumor/tumor_01722.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,9d654f046e421b62b9fb158688761f59a016f5ed41fb7c90564b7e0e72519b5a,,,,1,external,,,,,,,
+images/Tumor/tumor_01732.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,d0cd1f0d4196105c586d9a9ccd5c74a592aae4b6031b2a4ed80958b7966f3a52,,,,1,external,,,,,,,
+images/Tumor/tumor_01733.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2a17e06a1defe534047882c64b6a149f9d290c1631bf02bcc1360b5814799e70,,,,1,external,,,,,,,
+images/Tumor/tumor_01754.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2afb239c3ec62eeab545f7902f285951851ace9b18213c50f998a5e3b04fb25b,,,,1,external,,,,,,,
+images/Tumor/tumor_01755.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7c537d6bacc0c720791cca29ea517721819e740bb5e6ff71514821cb904347d2,,,,1,external,,,,,,,
+images/Tumor/tumor_01805.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,f80e43fc4df058f587e684d64bb896e67b5de3caf0d11d4683b46114e054ef28,,,,1,external,,,,,,,
+images/Tumor/tumor_01809.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,6a0c889fc03c0be1092855a8f8680bde5840a5a7b92cdadada24e3080c0bef92,,,,1,external,,,,,,,
+images/Tumor/tumor_01864.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,befc92a537b5ec6b0e267febcefd40a39b2bd354d48dde0c18f78379b677202d,,,,1,external,,,,,,,
+images/Tumor/tumor_01879.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e3e061f06c71471e2a27f83ed3c93d89feabb4d972cf4643e61d9c6a96fde994,,,,1,external,,,,,,,
+images/Tumor/tumor_01904.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,0a8fa3977ce7d76ceab7e1b6d970a065aac2ad685b6a56694bd48089d7c37caa,,,,1,external,,,,,,,
+images/Tumor/tumor_01914.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,7e0d1d5b755854b36a5cde070e1a7a011437cd5c7232a2a1d3206e9f87277f83,,,,1,external,,,,,,,
+images/Tumor/tumor_01943.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,912910be4193ba3089ca6da250abda62e3dc617ed034483210016d33a56de195,,,,1,external,,,,,,,
+images/Tumor/tumor_01968.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b8790fc93f38f8bab968630b95b1eb082e8b0741fb735e66c635d3498eee5208,,,,1,external,,,,,,,
+images/Tumor/tumor_01975.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b4dbbf9119a51305b1891b3749347a0f21c1c918d1f98c66819d266b7a07b179,,,,1,external,,,,,,,
+images/Tumor/tumor_02019.jpg,,,ai_proposed,,kidney_region_unavailable,BiomedParse v1 (M1),,,,,,,,93919d94b273259427d50682d565c93dc2be332454e68b5a0ff51941c21ab632,,,,1,external,,,,,,,
+images/Tumor/tumor_02071.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,168153b7f14c9c6b7b3f0c57fee5ee5df83f58a9bb500dd768c4d79fec646b87,,,,1,external,,,,,,,
+images/Tumor/tumor_02076.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,1785b65a62c148b32a1dacb38ed21a5ad1afcfb03545db8d987c54ec4ed5a9d0,,,,1,external,,,,,,,
+images/Tumor/tumor_02101.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,2cccecdfee34b48f5d6fd67b4db0e79de7cfe7766ef8d81ab9b025038effe88f,,,,1,external,,,,,,,
+images/Tumor/tumor_02112.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,464c68d7b33ab246bbadd590582f25916bd780a6d1ff1d0d87d9527105d43ede,,,,1,external,,,,,,,
+images/Tumor/tumor_02139.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,19c99b0b95030c7b612feee054d3c9a26ef4bb6ead06a1fe4973bd561d2bfb55,,,,1,external,,,,,,,
+images/Tumor/tumor_02170.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,367060283112bedc7e9ad5a94f2e9c7f21246eb614be87ce34603852aad7ad55,,,,1,external,,,,,,,
+images/Tumor/tumor_02176.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,27374c66575cf2512aa30bbb6c8b43515ab8a8f11c86b86e4919dc45ff69e1d6,,,,1,external,,,,,,,
+images/Tumor/tumor_00011.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c089d61f5611a7e535d4d7cfdb51d664178599563902c1892a636fcdb9b9bc11,,,,1,external,,,,,,,
+images/Tumor/tumor_00146.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,baeeef70943fcb153e5b8a8baf5c3a1cd972b56e6de04e53bcd804cfbe8ec0c9,,,,1,external,,,,,,,
+images/Tumor/tumor_00149.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,4dfc82ae386c23de07dda6017378d3391b34dd557d59b30248188e0c46316651,,,,1,external,,,,,,,
+images/Tumor/tumor_00338.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,61f6208520afa96190474b29042a43dea778236dbc86acd4f2cc311228053048,,,,1,external,,,,,,,
+images/Tumor/tumor_00376.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c92816e7909e6891c76a3c7103ba25af51501bbbdcb874ae90ede34f6a3b4955,,,,1,external,,,,,,,
+images/Tumor/tumor_00457.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,a47101b62014e0cf5c4e2075664978994f0895aec6cbd4d062275b8cb9dd71b9,,,,1,external,,,,,,,
+images/Tumor/tumor_01016.jpg,,,ai_proposed,,kidney_region_unavailable,BiomedParse v1 (M1),,,,,,,,824436ea1f1c73ad3c60cfc4963ab2763b89fcd38a9469b1583f5f2bed21eddf,,,,1,external,,,,,,,
+images/Tumor/tumor_01098.jpg,,,ai_proposed,,,BiomedParse v1 (M1),,,,,,,,685c7c5dbfe09c80a7b4aed8ba238c9dfef5d7ac7fd415992a6e1f0f494c8ba1,,,,1,external,,,,,,,
+images/Tumor/tumor_01123.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,837e62d24c02319300816b95fb0ce3f96feebd212b78d19b1777181c9de06f96,,,,1,external,,,,,,,
+images/Tumor/tumor_01203.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,cdead057f49e1bebebc57854ef461fdd27a2cb2b158b2fc73d371fdbc231e7f3,,,,1,external,,,,,,,
+images/Tumor/tumor_01211.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,4fa2b6306171cf350e0d22163b110b8e7e172d7aeb9e80057a91601ef9844157,,,,1,external,,,,,,,
+images/Tumor/tumor_01212.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,62a80be33990e91576ce7b7314643e40c165a81e58aaa57a30825cbbe423c5c2,,,,1,external,,,,,,,
+images/Tumor/tumor_01254.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,326dbcab2eca081a1666b9bcd20c83bf639c62d73c1c1173c108204dbbc27dfa,,,,1,external,,,,,,,
+images/Tumor/tumor_01287.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,730429bd1686dccb4561e93eb8d325b4d3d960880de23fab5126807d03700eeb,,,,1,external,,,,,,,
+images/Tumor/tumor_01435.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,5050e99573148ba90bde21a2cfbbb0bd17fbf8271b80d3deb757ca3c49d2dfc7,,,,1,external,,,,,,,
+images/Tumor/tumor_01684.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,aa3047eb236ff3af8f20f9c53a1a61a3d05485e9c29a550324427c1530a5bd58,,,,1,external,,,,,,,
+images/Tumor/tumor_01697.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,a2048704252fe26206d783ebd1023df22f71b702ee4cf200c62216fbc3c87b62,,,,1,external,,,,,,,
+images/Tumor/tumor_01888.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,8eac3c883fd977a6d29717ba103767c2110b42973c33c40b58bef093091157a9,,,,1,external,,,,,,,
+images/Tumor/tumor_01891.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,1b39372fe44fdb9305d06fca585f6510710867cf3474e31d11e279db7c832584,,,,1,external,,,,,,,
+images/Tumor/tumor_01897.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,aea769cf08d4dbe7b38195c6cbbedd24ea9ba7b0fadb4da3ca97702a1b801520,,,,1,external,,,,,,,
+images/Tumor/tumor_02201.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e83850a79c1d54620ab573b0e74c1f61c1cee0a018b7ff05f5ff72515207e029,,,,1,external,,,,,,,
+images/Tumor/tumor_02249.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,086f5a4bbbaa00d439396a59e0950264cce5eed07dc58588e026f5896c87b0ad,,,,1,external,,,,,,,
+images/Tumor/tumor_02275.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,0a9837102f3722932aad9a8fc4979708d9e6d3b13e566da792b72fa7bf35ba40,,,,1,external,,,,,,,
+images/Tumor/tumor_00005.jpg,,,ai_proposed,,"Box (305, 328, 380, 389) in image x/y coordinates; raster area 2899 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,8e789b41594fcf5d5d43770fd3888b7310eba68827612ea74d373a42fe20d714,,,,1,external,0.999933,,,,,,
+images/Tumor/tumor_00111.jpg,,,ai_proposed,,"Box (461, 339, 608, 502) in image x/y coordinates; raster area 16606 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,38b2e2050a634353566ce289a49d406674c2e4d0f030b0e208d54fb172717cbf,,,,1,external,0.999940,,,,,,
+images/Tumor/tumor_00139.jpg,,,ai_proposed,,"Box (477, 346, 600, 474) in image x/y coordinates; raster area 11898 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,4db4c65c9e65b6a23e6237fbdd81830014d7ab73c75225a706cfb35685407899,,,,1,external,0.999922,,,,,,
+images/Tumor/tumor_00321.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3c9baba52878d0e5d4c691645684d79b336d89a97d81aebc69a901c0624bb2c9,,,,1,external,,,,,,,
+images/Tumor/tumor_00345.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,e8a5b7e10e3fbff912eed891e3231b4d39ab7bc16971b875a927de4c5f517b6f,,,,1,external,,,,,,,
+images/Tumor/tumor_00346.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,ec87cdba5ea4ccfcaca6f7d620512731d9cb9ae9bdd0445359be7949343fb3f3,,,,1,external,,,,,,,
+images/Tumor/tumor_00352.jpg,,,ai_proposed,,"Box (138, 252, 239, 369) in image x/y coordinates; raster area 7623 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,4f3b738dfb83447e5f28d324b4d33900202943dd9ded21661dbc54490156b9c6,,,,1,external,0.999784,,,,,,
+images/Tumor/tumor_00360.jpg,,,no_proposal,,"SAM mask was empty, too large, or insufficiently within the kidney region.","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Tumor/tumor_00364.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,fd3c8b3c720f763ab47f6d84f3cca876ae17fe480b0339e7ff067a21952a00df,,,,1,external,,,,,,,
+images/Tumor/tumor_00453.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,3eec467f498db7caabf82de99e5215f1f663ed5a8754162a9681e077bdc8c5b9,,,,1,external,,,,,,,
+images/Tumor/tumor_00456.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,63f8b1a16eda144b926f158066a65473d5e729612b700f5c7cc07c110af76504,,,,1,external,,,,,,,
+images/Tumor/tumor_00663.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,596c804b6d68ba1fa28b5db80faf1cf1366166b14d6ebf3cc3475732bc7c3225,,,,1,external,,,,,,,
+images/Tumor/tumor_00743.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,aaef8b410fd5b345a38bf0bca003579cfb238c52e91ad2f14d565ea0958aebc0,,,,1,external,,,,,,,
+images/Tumor/tumor_00921.jpg,,,no_proposal,,"SAM mask was empty, too large, or insufficiently within the kidney region.","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,,,,,1,external,,,,,,,
+images/Tumor/tumor_01004.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8b62a870c514b1549c865c2cd2cefa648ed0fa2dbc45860e9565d07d0beac68b,,,,1,external,,,,,,,
+images/Tumor/tumor_01005.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,d82ce553c9768bbb4781e2c549307cd085f3033349ccca62d271ab5b1824e881,,,,1,external,,,,,,,
+images/Tumor/tumor_01009.jpg,,,ai_proposed,,"Box (317, 207, 374, 265) in image x/y coordinates; raster area 2457 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,bcf2930c814c66f62c111e71a5cb20a5c5631fc04eb36de8e1860945062cbedf,,,,1,external,0.999999,,,,,,
+images/Tumor/tumor_01011.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,02fc47f4f2b33aeb9601373b0bbf792c48ac76b03dab1ed8af7d3594f08e0dea,,,,1,external,,,,,,,
+images/Tumor/tumor_01026.jpg,,,ai_proposed,,"Box (318, 215, 364, 256) in image x/y coordinates; raster area 1259 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,f4cde0828207bbc06e7f07be765a342914b03f2f0fd409da5375e0d1778eed1d,,,,1,external,0.999992,,,,,,
+images/Tumor/tumor_01235.jpg,,,ai_proposed,,"Box (313, 265, 377, 346) in image x/y coordinates; raster area 3752 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,4d3247ecda1a9bf591c2112b0be79044f7013e2da00032f064b5c647dd385ead,,,,1,external,0.996646,,,,,,
+images/Tumor/tumor_01241.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,1e8ae4b682dfbb17ebb68a3c7fa31dff09497e898bc1f8ef95f149cdf8e4f2c1,,,,1,external,,,,,,,
+images/Tumor/tumor_01384.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,c732a563b56920014a9b657719407f252a0ecd536ecb6d5ae7f305f637220541,,,,1,external,,,,,,,
+images/Tumor/tumor_01413.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,ec2e2aa451d15c2ef33bca2344bdf8f1203691e28006298129c6241b92388cb4,,,,1,external,,,,,,,
+images/Tumor/tumor_01664.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,b3997d6d39c8a7a1986badf80b7a7d3ddfe58b0da54308725f4a57ac5ddda3dc,,,,1,external,,,,,,,
+images/Tumor/tumor_01672.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,663bcea65ac2685255f5e48e590906c9be3b3037f1f91f593f5d78b008809184,,,,1,external,,,,,,,
+images/Tumor/tumor_01940.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,6f9df4514dcee89821bd8546761bbd3c140ddca36ed9908f3c4dcb555b1fec97,,,,1,external,,,,,,,
+images/Tumor/tumor_02140.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 (M1),,,,,,,,5c1fa866c901f822c9331ea1f9c0ff3c5195cb88a4e20470a5e55f8df34fa821,,,,1,external,,,,,,,
+images/Tumor/tumor_02226.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,07b2bc4d3b959f3e3d8a078e2583ec044f3a4585b352a2774ec5f09ab56493ad,,,,1,external,,,,,,,
+images/Tumor/tumor_02229.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 (M1),,,,,,,,8545da7fa49eb5016517902dac280ac63e11e8598610d5bfe0dcb8d5693bdf45,,,,1,external,,,,,,,
+images/Tumor/tumor_02277.jpg,,,ai_proposed,,"Box (306, 327, 380, 393) in image x/y coordinates; raster area 3221 px².","BiomedParse v1 ""kidney tumor"" + bilateral kidney prompts + SAM ViT-B",,,,,,,,edb1c1e0220a403f45d625a13f2d08b88666ca8c633f40d8aa8f5d274e23f32b,,,,1,external,0.998513,,,,,,
+images/Stone/stone_00013.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,aaac726d76a4ae5e85a105dca31a165e05dfc1dfe955b3d91c293e9bd8686c50,,,,1,external,,,,,,,
+images/Stone/stone_00035.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,e5e0a8234b539767edfe82bd5800be0bde92dcfae57333e6cd5325134e069757,,,,1,external,,,,,,,
+images/Stone/stone_00036.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,05b33de71a3bad736341125e95a6f1b650d718b4a941b562eff843154d1d3d84,,,,1,external,,,,,,,
+images/Stone/stone_00039.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,eabf1b9484539402ab57245467446150b09c448b04d07b131eb9ff8f31db48ba,,,,1,external,,,,,,,
+images/Stone/stone_00050.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2667552bb5d82118a29f47ee49afb6659766d5fa6c5f7d4d7f8d3b3eb047b843,,,,1,external,,,,,,,
+images/Stone/stone_00055.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2569d2acadf737584b624b6c790207905f0bf4c3a6fe9c4ea6772cedabff656a,,,,1,external,,,,,,,
+images/Stone/stone_00056.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a1da3a262343184aceb114f8d6235b2cc3568c1002a2fe5d5e872acec26edcf1,,,,1,external,,,,,,,
+images/Stone/stone_00059.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,fcff9847691324972805477a3150862fb505dc71a539628edf38b4feb64d5864,,,,1,external,,,,,,,
+images/Stone/stone_00113.jpg,,,ai_proposed,,"Single densely bright oval at the medial edge of the right kidney, separate from bone, approximately 14 px long. Traced extent: 15x12 px at (199,255).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,0f02cbf8cd401e5190f1d1d81659d0efec103130013c45d14e00ae256227ca97,,,,1,external,,,,,,,
+images/Stone/stone_00120.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0caec7b3abf468ea0c0d61b0bcfa43e81c86b6a302b9c020459e33a5f2d1ee94,,,,1,external,,,,,,,
+images/Stone/stone_00152.jpg,,,ai_proposed,,"Bright compact foci are visible in both renal sinuses, separate from the vertebra and ribs; selected foci approximately 5–10 px. Traced extent: 12x18 px at (180,328); 9x14 px at (350,328).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,d8159ea795be47b6913e4cda808214aebdce39997440c5f5c9c98c2a97f6e5e0,,,,1,external,,,,,,,
+images/Stone/stone_00157.jpg,,,ai_proposed,,"Several compact dense foci within both kidneys. Selected discrete foci approximately 5–9 px and separate from bone. Traced extent: 10x12 px at (153,337); 5x4 px at (185,348); 13x15 px at (349,322).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,97b6a4e2076ded294aed4f8d612816704f87ee77631a675bb0cc469e677338ca,,,,1,external,,,,,,,
+images/Stone/stone_00162.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,659d47eca1bbae830836eb5e836173310d8843ec0f66024130d22d8ec89a8100,,,,1,external,,,,,,,
+images/Stone/stone_00166.jpg,,,ai_proposed,,"Compact dense focus in the right renal sinus and several smaller adjacent foci; outlined the clearest focus, approximately 7 px wide. Traced extent: 11x13 px at (169,349).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,c4ca37f12511631dd3b8a53e187cdd0e15817d2ad8e97fb76a32aaf667370a5c,,,,1,external,,,,,,,
+images/Stone/stone_00180.jpg,,,ai_proposed,,"Dense lobulated but compact focus in the renal collecting region on image-left, distinct from adjacent spine, approximately 15 px wide. Traced extent: 48x32 px at (465,225).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,a6ca30d8e51972ce7d512d8908ea9e4491f325d353ed5e11fdca4c49f9ac043a,,,,1,external,,,,,,,
+images/Stone/stone_00202.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,a8aaaecdf848e75ddd85843ce01beeebe7da920d07c32a5df1fb4824011ac866,,,,1,external,,,,,,,
+images/Stone/stone_00203.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,f4cc5dc8c148adcb2e5ab35ddd9589185cca1e0540935b20f07f75d24d77058c,,,,1,external,,,,,,,
+images/Stone/stone_00209.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,69f976f7cca17bc26464d25f863e154e97a83dba0f035fed7f3dcc614d8b2c76,,,,1,external,,,,,,,
+images/Stone/stone_00215.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,5d7505a5112513148440064aa7a2e4802f36234f3ef84326719c2d73e5fccab9,,,,1,external,,,,,,,
+images/Stone/stone_00218.jpg,,,ai_proposed,,"Paired bright compact points in the kidney on image-right, clearly separated from spine and ribs; selected the strongest point, approximately 6 px wide. Traced extent: 16x7 px at (346,325).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,767a8af524235795f2316d7dbf813c64f28b36f26f2fe838c3676488983f0e6f,,,,1,external,,,,,,,
+images/Stone/stone_00234.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,de196649aed290af8837e563f2110eeb67efadd21273918cce1dead71479f4e6,,,,1,external,,,,,,,
+images/Stone/stone_00235.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,4e8ea079cdf497b1e8dee7be69d5013691d5839df635ec88020c253b98dedaca,,,,1,external,,,,,,,
+images/Stone/stone_00237.jpg,,,ai_proposed,,"A compact bright focus is clearly inside the right renal sinus, separate from vertebra, roughly 7 px wide. Additional tiny foci appear on the opposite side. Traced extent: 9x12 px at (168,314).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,76867237bcbe9074467b67c4540b8a19800562424ae0f110ad9b827d203210d1,,,,1,external,,,,,,,
+images/Stone/stone_00252.jpg,,,ai_proposed,,"Short bright compact focus in kidney on image-right, separate from vertebra and table; approximately 8 px long. Traced extent: 10x6 px at (338,292).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,138ffc7440568ed4c6c1d6cf898f23025b18d0f0492f1076827d44d3806a5fdb,,,,1,external,,,,,,,
+images/Stone/stone_00263.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,9985636ab87e5815f735f8e0fef8a1a42885dfd1d07ebbd69789c72091129e21,,,,1,external,,,,,,,
+images/Stone/stone_00275.jpg,,,ai_proposed,,"Punctate bright focus in kidney at image-right below the renal hilum, distinct from lumbar spine; about 4 px. Traced extent: 9x11 px at (551,269).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,701f7f56b0945579612d0c8e2b22f346897f2012d74224d3e83ec2b2e01b35b1,,,,1,external,,,,,,,
+images/Stone/stone_00289.jpg,,,ai_proposed,,"Discrete punctate bright focus within the kidney at image-right, separate from ribs and spine; approximately 5 px across. Traced extent: 10x12 px at (556,234).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,b7b9ac9025c85c260b6a0755405cdb6c9b247c79028d5796e516424868c707dd,,,,1,external,,,,,,,
+images/Stone/stone_00290.jpg,,,ai_proposed,,"Small bright punctum in image-right kidney on coronal slice, separated from spine; roughly 5 px. Traced extent: 10x11 px at (556,235).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,e3e1ffa54836e063090813cad9187c7ce0ef66bd1d32c84aa34900b82b766c28,,,,1,external,,,,,,,
+images/Stone/stone_00296.jpg,,,ai_proposed,,"Rounded bright punctum in the right renal region on the lower crop, separate from ribs; approximately 5 px. Traced extent: 7x8 px at (332,228).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,f11f1d149be2f7de8cdd22ed552f634be9189e9ca022201a27708c8617db0f52,,,,1,external,,,,,,,
+images/Stone/stone_00306.jpg,,,ai_proposed,,"Compact bright renal foci visible on both sides of the spine; selected dominant points in the enlarged bilateral crop, roughly 7–12 px. Traced extent: 13x12 px at (324,227); 16x20 px at (372,195); 11x11 px at (538,197).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,e8d85f081a082a4f3cae7be93429b5769ef5e984bcc03767a05b2e15a4e8ed64,,,,1,external,,,,,,,
+images/Stone/stone_00319.jpg,,,ai_proposed,,"Dense rounded focus in the kidney at image-left on the bilateral crop, separated from the spine; roughly 9 px. Traced extent: 12x14 px at (341,200).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,51909d01ca25254a30bc3b62045cbaa86d63501ad35633d8d64a4b390ffee9d6,,,,1,external,,,,,,,
+images/Stone/stone_00320.jpg,,,ai_proposed,,"Dense compact focus at image-left renal sinus; separated from vertebra and rib; roughly 9 px. Traced extent: 11x13 px at (341,200).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,359489973f9335fc33136b98c22bac1fcd5bd9b9d1a5414fda836f7b023b239f,,,,1,external,,,,,,,
+images/Stone/stone_00333.jpg,,,ai_proposed,,"Two separate bright compact foci in the renal parenchyma on image-left, visibly separate from vertebral cortex. Traced extent: 11x10 px at (352,186); 14x15 px at (354,202).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,9aaf9ae3096a63b8079e83f3cb690a2e2be7c63a9a7ec4343b76a6c4fcf6cfd0,,,,1,external,,,,,,,
+images/Stone/stone_00338.jpg,,,ai_proposed,,"Distinct dense compact focus in the kidney on image-left, separate from the lumbar spine. Traced extent: 13x14 px at (355,201).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,c85653179101560d855210846ed71988bec6304bddd544c0e5e03a2761ca8342,,,,1,external,,,,,,,
+images/Stone/stone_00340.jpg,,,ai_proposed,,"Solitary rounded bright focus inside the kidney at image-left; separated from bright vertebra in the bilateral crop. Traced extent: 9x9 px at (357,204).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,0564ef6a2bc71200c5ebd932f29dabf59421c9c9d7a3424f047420f82189e75c,,,,1,external,,,,,,,
+images/Stone/stone_00360.jpg,,,ai_proposed,,"Small discrete hyperbright oval at the anteromedial margin of the kidney at image-right, separate from the spine and posterior bright structure. Traced extent: 11x9 px at (344,223).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,53118e4faa72ec7dd704e33d035f51a5ef35787b7619a0eb43daa148b796dfb7,,,,1,external,,,,,,,
+images/Stone/stone_00395.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,cfc06e8157c847a601a281eb630a05ffe118a3323576fb589cc8d316d3de2767,,,,1,external,,,,,,,
+images/Stone/stone_00417.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2e8a7911d1f02aac1219658608e7f76c58bee818a269aebc8d9d0197879f1027,,,,1,external,,,,,,,
+images/Stone/stone_00468.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,13720c7e7677b3351c0dc0560738d676ab0ee7d85d68458503a38c87e4336efa,,,,1,external,,,,,,,
+images/Stone/stone_00474.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,216935b939688b52d7b6f236fd409cca09e3c984ac36f1c34dd24f6e41c1f431,,,,1,external,,,,,,,
+images/Stone/stone_00475.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,c50c8df641a6a4d75f66dc0576508c6ae92887cfbc2887e80523b32fbe063cbe,,,,1,external,,,,,,,
+images/Stone/stone_00501.jpg,,,no_proposal,,No discrete intrarenal focus is distinguishable in the axial slice. The conspicuous bright shapes on the enlarged views are ribs and vertebra.,AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_00502.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8dcd47cc75c489b29b0e4d7defe385b78521ea8054aca02e3e673e6922c70d0d,,,,1,external,,,,,,,
+images/Stone/stone_00506.jpg,,,ai_proposed,,"Isolated compact bright focus in the renal sinus at image-right, well separated from the posterior rib. Traced extent: 5x4 px at (346,214).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,bdb7f47353b61f7ea70cfd1d2452ed0eff327cf3ca94e92ebc966fdecd4e9906,,,,1,external,,,,,,,
+images/Stone/stone_00511.jpg,,,ai_proposed,,"Punctate dense intrarenal focus at image-right, without continuity with the vertebral bodies. Traced extent: 6x6 px at (502,207).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,fc66a903b8224417f35b506ee7bf4749f9d9cea9673f271a7f16df9ee039f0d1,,,,1,external,,,,,,,
+images/Stone/stone_00518.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3a299b7c1b8c07f0c2ff2cad60ad7c4a27d26f6632b172c888afc52698f36a8b,,,,1,external,,,,,,,
+images/Stone/stone_00524.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,e53ca708f6a9db2800361145767fe91edc158aaf6b3b1c2dc433d0fd785c843c,,,,1,external,,,,,,,
+images/Stone/stone_00540.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,42d3e38ffa1494deab288f6a1bea3e3ec6cdef84f981c62c988cdeb00403a810,,,,1,external,,,,,,,
+images/Stone/stone_00557.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3aafe074d3da67c647a5bab7c3d88fe8056bec923e5f6ac9284e5fcb25eff06b,,,,1,external,,,,,,,
+images/Stone/stone_00558.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,6937a042666161edaf6591698481e468640003800d537799edeefe6af66dc42b,,,,1,external,,,,,,,
+images/Stone/stone_00568.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,b868cbb88cec43cc40e99fc3e41726643da1d401f57dfb685dab3f6258f053e8,,,,1,external,,,,,,,
+images/Stone/stone_00594.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,fc11bd4b1fe36d665a58aab5f9d995fbc2c3485d3305aba513b441bc12ab5f47,,,,1,external,,,,,,,
+images/Stone/stone_00595.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,18e742203286681399eec6c1b729b09219ca2f6931414cc5d0e487a4e92bc522,,,,1,external,,,,,,,
+images/Stone/stone_00611.jpg,,,ai_proposed,,"Large, compact oval of high brightness in the right renal collecting region. A dark interval separates it from the vertebra. Traced extent: 42x28 px at (181,257).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,e7991a476affe715669111a46afe794ee4c3a17af50f3137f781a398d7a1581c,,,,1,external,,,,,,,
+images/Stone/stone_00615.jpg,,,ai_proposed,,"Large, lobulated but compact high-brightness focus in the right renal collecting region, distinct from the adjacent vertebral edge. Traced extent: 39x26 px at (184,258).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,6acfdbaa09eece993613031c51414d773a5dc2c29fbd15d76bc067382768243b,,,,1,external,,,,,,,
+images/Stone/stone_00675.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,e26dd04270fc06a5c86260eaf76463bfde7d3790bf400c19e1e338a48628331d,,,,1,external,,,,,,,
+images/Stone/stone_00716.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,f5d71322427f5787a912feef475e19dfc1390d8021897ed0992fe99d832be348,,,,1,external,,,,,,,
+images/Stone/stone_00797.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,f44e9e3adf9bffa9a13f907d15441617ed8c0ebbd014af0a25ea8c5a97886f4a,,,,1,external,,,,,,,
+images/Stone/stone_00828.jpg,,,ai_proposed,,"Isolated compact bright focus in the right renal collecting region, with a visible gap from vertebral bone. Traced extent: 18x13 px at (186,253).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,7027f77fa0035546788d9f731a21c9fd1cd9214a2bb5cd68a4836da7509994c5,,,,1,external,,,,,,,
+images/Stone/stone_00838.jpg,,,ai_proposed,,"Small bright ovoid in the renal sinus at image-left. The second kidney prompt duplicates the first crop, so the full frame supplies the contralateral view. Traced extent: 15x7 px at (186,253).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,3f20b4591cbe887b76e9e6f151c8ade082463f1d8f6d3c0b763250fcc1c31663,,,,1,external,,,,,,,
+images/Stone/stone_00844.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,2cca7f1153a5fa9224009b60c57a04a1470d1fd4850681445a8f22112462f01f,,,,1,external,,,,,,,
+images/Stone/stone_00845.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3f6cf83c64b91b7a28acf19c6e82661170678c2634221ffdfbe3255db98be51c,,,,1,external,,,,,,,
+images/Stone/stone_00862.jpg,,,ai_proposed,,"Supplementary bilateral crops show small discrete high-brightness foci in the kidney at image-right. Selected a compact lower focus separate from spine. Traced extent: 18x9 px at (710,269).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,6fe9c0bdd9a986f42b8a6debf363671f6a7862427631c6f814424ec4df4363d9,,,,1,external,,,,,,,
+images/Stone/stone_00863.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,c63621c9e9c945911e7e42d9fb087790df58900a878aa66ace2da2a657bf2bf0,,,,1,external,,,,,,,
+images/Stone/stone_00885.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,89552a95f545dd7ad6b34e7508b548185cae7046cc386a0a46734bdc0d358e15,,,,1,external,,,,,,,
+images/Stone/stone_00887.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8a1133659c398bf4adc4012b0e4e09e62eb2788ec8d4cdfc497733855eee598c,,,,1,external,,,,,,,
+images/Stone/stone_00939.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,6f64bda5bc80f92163121b5a06149ca485c777fb003dc130e9f80b6fdc91ee58,,,,1,external,,,,,,,
+images/Stone/stone_00962.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,fd03a12e47f7b4b6c93133ae7ee20c2ee2dc5b07e24777d648b777713826448c,,,,1,external,,,,,,,
+images/Stone/stone_00982.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,7fbd7df9a1c3a1e09d9c6ef152e91a935a8e09622d3470ede7156a5b7f0136c3,,,,1,external,,,,,,,
+images/Stone/stone_00989.jpg,,,ai_proposed,,"Large, dense, discrete focus in the right renal pelvis region, separated from the vertebral cortex on the full image. Traced extent: 35x20 px at (170,311).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,a77982efc59fb65b09efdba8ea2e74e8ad0f029ebb0daf41f70ad7c5a260160f,,,,1,external,,,,,,,
+images/Stone/stone_00992.jpg,,,ai_proposed,,"Compact dense focus in right renal pelvis region, separate from vertebral bone across all three stretches. Traced extent: 26x21 px at (170,310).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,ba325ee6e3a258587f6011aaf7a7cf3b59a628919d52ba82d299214d02c1e46c,,,,1,external,,,,,,,
+images/Stone/stone_01002.jpg,,,ai_proposed,,"Discrete dense oval in right renal collecting region, with no connection to vertebral bone. Traced extent: 18x26 px at (170,310).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,2cb8d385cab3e648d54f66a0998ad049c6853fe1b847e2c0341178ae631be653,,,,1,external,,,,,,,
+images/Stone/stone_01005.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,fce6e13b403f4a2654ec5ace6a52227067eb0fa5095e6b8c5d9369b8042e2084,,,,1,external,,,,,,,
+images/Stone/stone_01014.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,36c4d0fd0342cce452f4c1c026713b9060da5d3181a6419a821c6611bf88f3c9,,,,1,external,,,,,,,
+images/Stone/stone_01025.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,6bc046b7e378c6abee9023cad2edf5479b74e3fd9e8319a3c8d436a4433fc475,,,,1,external,,,,,,,
+images/Stone/stone_01029.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8158b9d60232924eb5c7217e12f667782c450630f3fe95b2889e701d5506f9fa,,,,1,external,,,,,,,
+images/Stone/stone_01059.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,b917aabcd64f42894cca7aa207f8555e297a499b0f05ae55460efa8f0871d0ca,,,,1,external,,,,,,,
+images/Stone/stone_01061.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,dfe4aaebc6b61f88e4b64660784139e399828d3df25af026527ddfc91a69ca31,,,,1,external,,,,,,,
+images/Stone/stone_01090.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,c3b0c4f2d0bff0fc2eb1435bbb6e6e9ac0eebef5c77f548da4df73563f91e637,,,,1,external,,,,,,,
+images/Stone/stone_01127.jpg,,,no_proposal,,A thin oblique bright line is visible in the kidney on image-right. Its appearance is insufficiently compact to trace as a Stone proposal.,AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_01134.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,04df66330aa3d3412b0dc7aeb3606a25ad61859d740ea969e8d6c21f1b5eaa07,,,,1,external,,,,,,,
+images/Stone/stone_01139.jpg,,,ai_proposed,,"Isolated round dense focus inside kidney at image-right on the full CT, well apart from spine. Traced extent: 12x14 px at (343,298).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,1dbb2c581dce918212ea97191ffcc15b9a2ab8db82f0b85e6ba2111b42e7d86b,,,,1,external,,,,,,,
+images/Stone/stone_01144.jpg,,,ai_proposed,,"Round dense focus in kidney at image-right, distinct from the nearby exterior rib and spinal elements. Traced extent: 18x12 px at (342,298).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,ef45b2ceb97d2dea720e5699caea857483337d571cdf46c41973ef363cf769e7,,,,1,external,,,,,,,
+images/Stone/stone_01153.jpg,,,ai_proposed,,"Compact intrarenal bright focus at image-right, distinct from vertebra and peripheral ribs. Traced extent: 12x11 px at (341,298).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,1a1514a1a5ff7880a1ee36245eb9633a0b88b91116ce1d70da3761536ab60ea9,,,,1,external,,,,,,,
+images/Stone/stone_01154.jpg,,,ai_proposed,,"Bright compact focus in kidney at image-right on full frame; the duplicate model crops show the opposite side. Traced extent: 11x11 px at (342,298).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,625649ad85aff32e061bb7443d7b1f2068141497e28a3f758613e3643af774a4,,,,1,external,,,,,,,
+images/Stone/stone_01159.jpg,,,ai_proposed,,"Single rounded bright focus nearly centered in the kidney on image-right, clearly separate from spine and ribs. Traced extent: 7x7 px at (347,297).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,2515e317a5a3486adef41ec24c8cb582fe107d4b3c7c7ec0a6cfc19e9cdca37b,,,,1,external,,,,,,,
+images/Stone/stone_01161.jpg,,,ai_proposed,,"Small compact bright spot in the kidney on image-right in full slice; the prompt crops duplicate the opposite kidney. Traced extent: 8x5 px at (346,299).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,694498b6acf6c905d3710c22f5a90ee1151f7b9d8690e33e9823b0a9b99bd33d,,,,1,external,,,,,,,
+images/Stone/stone_01184.jpg,,,ai_proposed,,"Bright compact focus low in the kidney on image-right, separated from the vertebral and iliac outlines. Traced extent: 11x19 px at (470,203).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,2b977110d960deff7889af6238027eb55d45cd44c78e964936b4ab1422208978,,,,1,external,,,,,,,
+images/Stone/stone_01203.jpg,,,no_proposal,,The brightest compact object is medial to the kidney on image-left and separated from its outline. No definite internal focus is visible.,AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_01222.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,4e78353ab914f73e4b400fc234399af1f48fcd368a581c3d7fae491d177df657,,,,1,external,,,,,,,
+images/Stone/stone_01244.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,7cb15934c00dab5aa163dfd701188a3ed016d90acee72fd7d4b0b1327bbc23e2,,,,1,external,,,,,,,
+images/Stone/stone_01260.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ac50e025e6d6ca4dbbc5e8a878071dab84036bf8940405d6c5d8061e426454b0,,,,1,external,,,,,,,
+images/Stone/stone_01285.jpg,,,ai_proposed,,"Small bright point in the kidney on image-left visible at high contrast and separate from bone; model crop misses part of this kidney. Traced extent: 4x5 px at (170,329).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,8ed90ad15d7fe64f5bf04c6aa780e93616d9b15cabe553e101b282d1b1f141ff,,,,1,external,,,,,,,
+images/Stone/stone_01287.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0c3a0343cbd53874e068323ad11b7b32dbdc657cf385597119e437543100efe3,,,,1,external,,,,,,,
+images/Stone/stone_01288.jpg,,,ai_proposed,,"Small compact bright intrarenal focus at image-left, isolated from bone. The contralateral punctum is less distinct. Traced extent: 5x6 px at (169,328).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,f910915657e7c01531728b746670f556d7f4568ba05e0561155fefafd5fae589,,,,1,external,,,,,,,
+images/Stone/stone_01290.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,38d3fdb4b4c13e066e4ae0844e56b863da50069c60b5610d92671c7ea77436a3,,,,1,external,,,,,,,
+images/Stone/stone_01291.jpg,,,ai_proposed,,"Tiny compact bright point within the kidney on image-right of the full view; the model crops were off target. Traced extent: 4x4 px at (354,328).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,6f0226e8380f0e57d0564b9f5d0bbcce68bffa04b385f59d74349ac52a101af6,,,,1,external,,,,,,,
+images/Stone/stone_01305.jpg,,,ai_proposed,,"Compact bright ovoid in the kidney at image-left, separated from posterior rib and vertebra in the contrast views. Traced extent: 8x7 px at (163,320).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,a8f2469cc3c67f6b18a1ffbd07b5293303a84677b3cda1b8e31083a868930264,,,,1,external,,,,,,,
+images/Stone/stone_01318.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,01cb047be897195bc9069c081ebcb840deb9c24ee99315ff0bbe238fa2be90f1,,,,1,external,,,,,,,
+images/Stone/stone_01320.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3bf2974c9bb648e3d250f6f5a9d8d30a2e59ea2924e9c1c48dd83afbca8540d3,,,,1,external,,,,,,,
+images/Stone/stone_01321.jpg,,,ai_proposed,,"Two discrete bright renal foci, one in each enlarged kidney region, visibly separate from bone. Traced extent: 6x7 px at (342,344); 16x8 px at (183,342).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,3f1a649156f597708286650c3756b4d6eb997a8aeebf3b9725fc00b19cfb9f0b,,,,1,external,,,,,,,
+images/Stone/stone_01336.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,8ee6ca811a2a963ce3a23e99af2cd81586d72beb3bfcd7e3f98f88f6f0b07807,,,,1,external,,,,,,,
+images/Stone/stone_01341.jpg,,,no_proposal,,"Very faint punctate densities near the image-right kidney center, without a clearly bounded compact bright focus in the available contrast views.",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_01344.jpg,,,ai_proposed,,"Distinct compact bright focus inside the kidney at image-left on the full coronal image, separate from spinal bone. Traced extent: 14x10 px at (309,190).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,d79ba25c16e62917d7a0200138136121f5365bc6b40d5665d8c5fe6b482f0018,,,,1,external,,,,,,,
+images/Stone/stone_01369.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,e8316c7f479a8716477ecc078847f41f259889e7182b5f656494f6ac8f6fc6e8,,,,1,external,,,,,,,
+images/Stone/stone_00017.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,9604f22acf2c5b41f6893278d8ae28ffd2a07edb50575a23759ebc86047389b2,,,,1,external,,,,,,,
+images/Stone/stone_00070.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,7978937f1101438a1eb434d6f5f7d21e3c4b520fbe87b20aa85c8aa4b7f35e67,,,,1,external,,,,,,,
+images/Stone/stone_00236.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,282c1e60baadf97fa1bf71a1ea556a851d0a208a44274efeb4f1f55a80839d01,,,,1,external,,,,,,,
+images/Stone/stone_00258.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ed1f4a5f34eae8af53d359fe7d5e255fe2b772ee4400d06d77f3ec0e9b3e5482,,,,1,external,,,,,,,
+images/Stone/stone_00436.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,5e9c1d5ee7002bdbc26c9ccb8791cf64bf3e5815746e8cda04ed80a0204eb409,,,,1,external,,,,,,,
+images/Stone/stone_00454.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ca11e8f6a72f114efaae238bf94d985ac14d32e89ab64a8da4e78335eef3f18b,,,,1,external,,,,,,,
+images/Stone/stone_00579.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,9584699c158c7e735781dc899410f95a5286abd566582e6aa75f695add91500d,,,,1,external,,,,,,,
+images/Stone/stone_00639.jpg,,,ai_proposed,,"Solitary bulb-shaped dense focus within right renal collecting region, separated by fat from the rib below. Traced extent: 21x31 px at (169,330).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,fc7f7ba5d23540c12018178b9641b06de265539cd51aa5082ecfce67c07844d9,,,,1,external,,,,,,,
+images/Stone/stone_00659.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,06c5d7dbf1f6f724e95fe9225ef1429e4292435ab60d4c41af01cfb1b35ae838,,,,1,external,,,,,,,
+images/Stone/stone_00687.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0f33b3035e71b1d06c786c9fe3bea10b5893278d31c868090e193f65353b72e0,,,,1,external,,,,,,,
+images/Stone/stone_00738.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,4d91c4b1ddd21eec59e42329b066b9a7f48d61e15a698fec16b2c1c09e600a66,,,,1,external,,,,,,,
+images/Stone/stone_00781.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,72976996e259c640b2a47d2caa8e53414e2494053dee07ac4e4d03685e1a7856,,,,1,external,,,,,,,
+images/Stone/stone_00812.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,1a9114b986bc3de6d036791142ce95f9c5ae17dd21c4d271b4c3470a0d814d25,,,,1,external,,,,,,,
+images/Stone/stone_00868.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ee49e3fe376019912241bd527bdfef6d1c29645efa4ed380856b8a521c9c7333,,,,1,external,,,,,,,
+images/Stone/stone_01078.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,1d260380a2ec9a7b578a7b039b93a2f84c5f8dee4d619606d435819a1529e68f,,,,1,external,,,,,,,
+images/Stone/stone_01094.jpg,,,ai_proposed,,"Isolated bright punctum clearly inside the kidney on image-right in the full slice; model crops were off target. Traced extent: 7x6 px at (344,306).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,dcef7e6e5896fc968dd391eb9b27b99274fed0f9385638d5259181eea1e8334a,,,,1,external,,,,,,,
+images/Stone/stone_01162.jpg,,,ai_proposed,,"Bright paired lobules form one compact focus inside the left renal region, separated from exterior bone. Traced extent: 8x5 px at (346,299).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,f5b83580af98eb51cafea91be686ac9f05a00d1d311fae7514a9cc2d5ed876b9,,,,1,external,,,,,,,
+images/Stone/stone_01205.jpg,,,no_proposal,,Bright focus is medial to the kidney and visibly separated from it. Neither enlarged renal region shows a compact internal focus.,AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_01218.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,929bc62a3fc8e0a27b3da7afeb0a5cd3aabe7d9d1d0f6caccc0b77c30339d068,,,,1,external,,,,,,,
+images/Stone/stone_01255.jpg,,,ai_proposed,,"Two separate rounded high-brightness foci within image-right kidney on the bilateral view, well apart from posterior spinal bone. Traced extent: 6x7 px at (525,194); 5x6 px at (527,220).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,feb3e2ea3e1d3c765f9bd0d376c050313bb9e818a91400c422e88a23727abc9c,,,,1,external,,,,,,,
+images/Stone/stone_01275.jpg,,,ai_proposed,,"Small isolated bright focus in right half of axial display, within renal sinus and away from exterior bone. Traced extent: 3x4 px at (337,333).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,7cb801f42fba3f267ad23e86bf3bf67c437290727e8d9e6dcfb916e720862819,,,,1,external,,,,,,,
+images/Stone/stone_01310.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0feaf8187a83661f0e41025b528e58122be71d4c352eaf2b05ccaa5277f154b0,,,,1,external,,,,,,,
+images/Stone/stone_01355.jpg,,,ai_proposed,,"Small bright point in peripheral renal region at image-left, separate from bright spine and exterior edge. Traced extent: 4x5 px at (154,301).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,520585fd2ee7c761d8ffbd32f1719a718b2f1bc31bcc97cae6dc82f172b7fc17,,,,1,external,,,,,,,
+images/Stone/stone_00090.jpg,,,ai_proposed,,"Several discrete bright rounded foci are grouped in the left renal sinus and separate from the vertebra. Selected four distinct foci, each approximately 6–16 pixels wide. Traced extent: 14x12 px at (306,274); 8x7 px at (319,270); 7x8 px at (317,282); 11x16 px at (333,280).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,469a0683e564e9348f60df16941536007ca893cc482ce3befe9c52281e557428,,,,1,external,,,,,,,
+images/Stone/stone_00324.jpg,,,ai_proposed,,"Isolated punctate bright focus in the kidney on image-right, away from ribs and spine. Traced extent: 5x5 px at (350,309).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,576471a08be028cb10c7039e532752fc719a50d790839366798d91ac8ef3d4e3,,,,1,external,,,,,,,
+images/Stone/stone_00336.jpg,,,ai_proposed,,"Single tiny bright point in the kidney on image-right, separate from surrounding bone. Traced extent: 4x5 px at (351,309).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,8e09aeb9db325e2963aae813366a9a0f29beb77e41b54f8ced5443c7061af902,,,,1,external,,,,,,,
+images/Stone/stone_00392.jpg,,,ai_proposed,,outside_kidney;below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,5789563a0fe75d65b034b345c8e532cd98beb2d8ec5ba0aaba915b3b816988ed,,,,1,external,,,,,,,
+images/Stone/stone_00402.jpg,,,ai_proposed,,"Tiny punctum in the renal sinus at image-right; no continuity with bone on full frame. Traced extent: 3x3 px at (518,200).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,1f854778fd466a0ff3f5c86e51b85e74ec715dd145fdc939ca6b7654973438d4,,,,1,external,,,,,,,
+images/Stone/stone_00564.jpg,,,ai_proposed,,outside_kidney;bone_bright_proxy_overlap,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ab400d6498123c5b16273f9194da8c9387a9ff00f2eb1c6a85ffb3fc6c6935ce,,,,1,external,,,,,,,
+images/Stone/stone_00570.jpg,,,ai_proposed,,"Tiny compact bright focus inside the kidney on image-right, with no bone connection. Traced extent: 3x6 px at (326,252).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,134f872c51f047ffac69debdb2719dfd4cef456c0bc13e435f97ccefec347593,,,,1,external,,,,,,,
+images/Stone/stone_00571.jpg,,,ai_proposed,,"Small bright focus in the kidney at image-right; the nearby posterior bright bone lies outside the renal outline. Traced extent: 3x6 px at (326,252).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,385fbaa6575c5022e3ce8a48ee9c4fbf0e01cc9ffc10b0ec4bb16c1e4ba1dd98,,,,1,external,,,,,,,
+images/Stone/stone_00573.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,326e61c3cde2787e2e8c092d9672788005a45aba8e8930d971a0cf6e8c395b48,,,,1,external,,,,,,,
+images/Stone/stone_00574.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,5fd14d26539d83c12d8e3de7cb2d58dbc5a09d39f5a52e35c2696944432e60ea,,,,1,external,,,,,,,
+images/Stone/stone_00577.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,48b3fb2e3db0b767c8161839ee49ddb4082dd8a1228d3f4d17736f92cb4a4354,,,,1,external,,,,,,,
+images/Stone/stone_00578.jpg,,,ai_proposed,,"Discrete punctum in the right renal sinus on the enlarged crop, clearly separated from the lower rib. Traced extent: 3x5 px at (169,260).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,4ff3a61628ce96f7445e394368de5db6d0be011ef188a09e5913a5f9e3ac6449,,,,1,external,,,,,,,
+images/Stone/stone_00632.jpg,,,ai_proposed,,"Lobulated compact bright component and distinct smaller satellite in right renal collecting region, both separate from posterior rib. Traced extent: 39x34 px at (155,334); 8x9 px at (145,350).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,679a3008acc2319a784bea6490cdeeedb5088a5e3ccdc7cb764f140488e1e0cb,,,,1,external,,,,,,,
+images/Stone/stone_00671.jpg,,,ai_proposed,,"Distinct compact foci within both kidneys. Selected left lower-sinus point and dominant right lower and upper foci, separate from bone. Traced extent: 7x7 px at (304,362); 12x15 px at (133,342); 4x6 px at (156,311).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,83275a6ffd26ded0b09fc91e33ab89668ebbb91b3b4e8f7115a287082a7b083a,,,,1,external,,,,,,,
+images/Stone/stone_00682.jpg,,,ai_proposed,,"Bright intrarenal lower-pole focus on left and two on right, clearly separate from the adjacent ribs. Traced extent: 5x4 px at (323,371); 12x9 px at (143,321); 7x7 px at (159,353).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,36fe9f90169bc00f98be7bee41062719dfb02d14308cb7e2d69610c94c14320f,,,,1,external,,,,,,,
+images/Stone/stone_00691.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,205f107880441ed59ce2593de4da1da8d8d808b3807c6c7e7e50fa071ad214a0,,,,1,external,,,,,,,
+images/Stone/stone_00699.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,ac14f12d89e87737e8bb4aa2604f60d1b6030b12f8b8ed878821c94d751b93d3,,,,1,external,,,,,,,
+images/Stone/stone_00705.jpg,,,ai_proposed,,"Two compact dense foci, one in each enlarged kidney region, separate from the bright posterior ribs. Traced extent: 6x8 px at (344,359); 7x8 px at (137,335).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,2666050a4c5e7183738d8799affee2f7482237f4362bf567f679c537c7e229ad,,,,1,external,,,,,,,
+images/Stone/stone_00764.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,0298b34d38e1fb230c0a6a55fc7c57290e78cfa68cf9e1e1db708e19446a7095,,,,1,external,,,,,,,
+images/Stone/stone_00879.jpg,,,ai_proposed,,outside_kidney,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,033226a426a0939f4715c9896d7e220562f15528cd4e8cc30e7e434c35cde7f4,,,,1,external,,,,,,,
+images/Stone/stone_00925.jpg,,,ai_proposed,,"Compact dense round focus in right kidney near the lower boundary of the crop, separate from spine and ribs. Traced extent: 14x12 px at (294,211).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,c24714dff9ce1e578966a2f4e3efb6898c36565d33d1017b987c145c945a3502,,,,1,external,,,,,,,
+images/Stone/stone_01095.jpg,,,ai_proposed,,"Isolated bright punctum in the kidney on image-right, distinct from bright spine and ribs; model crops cut off the focus. Traced extent: 7x6 px at (344,306).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,2fea97ddc16865d715976ad07d5d6fe1daec69c4bdcb1f89bba99a9557c07ea1,,,,1,external,,,,,,,
+images/Stone/stone_01097.jpg,,,ai_proposed,,"Very small discrete bright focus inside the kidney at image-right on full frame; model crops were off target. Traced extent: 4x4 px at (344,306).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,c7075aa9ede37f7574523eabc43985c2e7662d6055c00e3015505aefd44863f8,,,,1,external,,,,,,,
+images/Stone/stone_01169.jpg,,,ai_proposed,,"Discrete round high-brightness focus in the lower half of the kidney on image-right, away from spinal posterior elements. Traced extent: 9x10 px at (475,193).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,436a206fd9c21f16c489cad548234684e08d7a3b85a0da2043c2f5f69844bb9a,,,,1,external,,,,,,,
+images/Stone/stone_01172.jpg,,,ai_proposed,,"Compact lobulated focus in the lower intrarenal region on image-right, distinct from spine and ribs. Traced extent: 12x24 px at (471,192).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,8fe76ba2caefbc214ca0298bfb789f0f1142b376845b39d65cbef842785c4972,,,,1,external,,,,,,,
+images/Stone/stone_01195.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,5f3b4db17b7b82e8dd3ff3795f3ff71027abf179b8e8f41a1dbe5e3804794881,,,,1,external,,,,,,,
+images/Stone/stone_01202.jpg,,,no_proposal,,"Round bright object lies medial to the kidney on image-left, with an intervening dark gap. Neither enlarged kidney has a distinct touching or internal focus.",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,,,,,1,external,,,,,,,
+images/Stone/stone_01213.jpg,,,ai_proposed,,,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,517c47dc19be77930ca62d1be5588f06f08559d3edebd8354cd775875e9262a3,,,,1,external,,,,,,,
+images/Stone/stone_01226.jpg,,,ai_proposed,,"Small bright punctum within lower renal region at image-right, separate from the spine. Traced extent: 5x5 px at (430,216).",AI visual inspection of three contrast stretches and bilateral crops,,,,,,,,ee4ce28ec0bfa69d0b53c53838db61e3e76e73f350f50066a648e78b852a9fc1,,,,1,external,,,,,,,
+images/Stone/stone_01359.jpg,,,ai_proposed,,below_stone_min_area,BiomedParse v1 + heuristics + SAM ViT-B (M2),,,,,,,,3594d2fb5589d598bd901c078dbee9de7501ab51ea141542b17e95f2e28a6d20,,,,1,external,,,,,,,

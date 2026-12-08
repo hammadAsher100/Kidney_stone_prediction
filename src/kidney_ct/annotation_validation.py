@@ -16,7 +16,7 @@ from .annotation_data import (
     load_cohorts, load_ledger, verify_test_freeze,
 )
 from .annotation_geometry import dice, read_mask
-from .annotation_review import actor_key, approved_mask
+from .annotation_review import actor_key, approved_mask, eligible_mask
 from .config import CLASSES, SPLITS
 from .files import digest, staging_file
 
@@ -43,10 +43,16 @@ def _reference_path(
 
 def annotation_gate(
     settings: AnnotationSettings, mode: str, *, verify_masks: bool = True,
+    partial_minimums: dict[str, int] | None = None,
 ) -> list[tuple[AnnotationItem, Path]]:
     """Return the only image/mask pairs permitted at training or final evaluation."""
     if mode not in ("train", "test"):
         raise ValueError("Annotation gate mode must be train or test.")
+    if partial_minimums is not None and (
+        mode != "train" or set(partial_minimums) != {"train", "val"}
+        or any(type(minimum) is not int or minimum < 1 for minimum in partial_minimums.values())
+    ):
+        raise ValueError("Partial eligibility is available only for training and requires positive train and val minimums.")
     if mode == "test":
         # Validate cohort identity first so an incomplete run still reports its per-class blockers.
         verify_test_freeze(settings, verify_masks=False)
@@ -64,8 +70,20 @@ def annotation_gate(
             continue
         counter = counts[item.split, item.category]
         counter[1] += 1
+        if item.split not in required:
+            # Report held-out approval statuses from the ledger without opening held-out images or masks.
+            counter[0] += ledger[item.image]["status"] == "approved"
+            continue
+        if (partial_minimums is not None and item.category in ABNORMAL
+                and ledger[item.image]["status"] != "approved"):
+            continue
+        if (partial_minimums is not None and item.category == "Normal"
+                and not item.artifact(settings.data, "masks", ".png").is_file()):
+            continue
         try:
-            mask = approved_mask(settings, item, ledger[item.image])
+            mask = eligible_mask(settings, item, ledger[item.image])
+            if mask is None:
+                continue
             counter[0] += 1
             ready[item.split].append((item, mask))
         except (OSError, ValueError) as error:
@@ -74,8 +92,16 @@ def annotation_gate(
                 if mode == "test" and item.split == "test":
                     test_masks_waiting += 1
     for split in SPLITS:
-        LOG.info("%s approved or valid zero-mask counts (rounds %s): %s", split, sorted(rounds),
+        LOG.info("%s %s (rounds %s): %s", split, "verified eligible mask counts" if split in required
+                 else "ledger approved counts (no masks opened)", sorted(rounds),
                  ", ".join(f"{name} {counts[split, name][0]}/{counts[split, name][1]}" for name in CLASSES))
+    if partial_minimums is not None:
+        for split in required:
+            minimum = partial_minimums[split]
+            for category in ABNORMAL:
+                count = counts[split, category][0]
+                if count < minimum:
+                    blockers.append(f"{split} {category}: {count}/{minimum} approved masks for PARTIAL.")
     if mode == "test":
         reference_rows = load_ledger(settings.metadata / "reference_log.csv", reference, REFERENCE_COLUMNS)
         reference_counts = dict.fromkeys(ABNORMAL, 0)
@@ -177,11 +203,11 @@ def annotation_metrics(settings: AnnotationSettings) -> dict[str, object]:
             ready[item.category] += 1
         except (OSError, ValueError):
             continue
-    complete = all(count == settings.blinded_reference_per_class for count in ready.values())
+    complete = bool(reference) and all(count == settings.blinded_reference_per_class for count in ready.values())
     return {
         "per_class": classes,
         "human_reference_check": {
-            "complete": complete, "ready_counts": ready,
+            "enabled": bool(reference), "complete": complete, "ready_counts": ready,
             "required_per_class": settings.blinded_reference_per_class,
             "agreement": agreement(settings.data / "reference_masks", settings.data / "masks", reference)
             if complete else None,

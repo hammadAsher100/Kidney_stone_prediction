@@ -7,7 +7,7 @@ import numpy as np
 
 from .annotation_data import (
     ABNORMAL, PIXEL_LABELS, REFERENCE_COLUMNS, REVIEW_COLUMNS, AnnotationItem, AnnotationSettings,
-    load_cohorts, load_ledger,
+    load_cohorts, load_ledger, read_rows,
 )
 from .annotation_geometry import dice, overlay, polygon_mask, read_geometry, read_mask, write_png
 from .files import digest, write_csv
@@ -41,6 +41,14 @@ def reviewed_geometry(
 
 def _proposal_mask(settings: AnnotationSettings, item: AnnotationItem, row: dict[str, str]) -> np.ndarray:
     path = item.artifact(settings.data, "ai_proposals", ".json")
+    if row.get("proposal_source") == "external":
+        if not row["proposal_tool"] or not row["proposal_sha256"] or digest(path) != row["proposal_sha256"]:
+            raise ValueError("The original external proposal is missing or changed.")
+        return polygon_mask(path, item)
+    if row["proposal_tool"] == "threshold-in-box":
+        if not row["proposal_sha256"] or digest(path) != row["proposal_sha256"]:
+            raise ValueError("The original threshold proposal is missing or changed.")
+        return polygon_mask(path, item)
     if (
         row["proposal_tool"] != settings.proposal_tool
         or row["proposal_checkpoint"] != settings.checkpoint.name
@@ -68,11 +76,14 @@ def review(
     row = rows[image]
     prior = row["status"]
     if status == "prompted":
-        if prior not in ("pending", "prompted") or outcome is not None:
+        external = prior == "ai_proposed" and row.get("proposal_source") == "external"
+        if (prior not in ("pending", "prompted") and not external) or outcome is not None:
             raise ValueError("Register a human rectangle from pending or prompted status.")
         prompt = item.artifact(settings.data, "prompts", ".json")
         read_geometry(prompt, item, "rectangle")
         row.update(annotator=actor, prompt_source="human_box", prompt_sha256=digest(prompt))
+        if external:
+            status = prior
     elif status == "human_corrected":
         if prior not in ("ai_proposed", "human_corrected", "redo") or outcome not in OUTCOMES:
             raise ValueError("Review a proposal or redo using the accept, edit, or redraw outcome.")
@@ -101,6 +112,11 @@ def review(
         mask = polygon_mask(path, item)
         row["checker"] = actor
         if status == "approved":
+            if row.get("proposal_source") == "external":
+                prompt = item.artifact(settings.data, "prompts", ".json")
+                if (row["prompt_source"] != "human_box" or not actor_key(row["annotator"])
+                        or not prompt.is_file() or digest(prompt) != row["prompt_sha256"]):
+                    raise ValueError("Register the human rectangle before approving an external proposal.")
             score = dice(_proposal_mask(settings, item, row), mask, PIXEL_LABELS[item.category])
             if score is None:
                 raise ValueError("An approved abnormal mask must contain a lesion.")
@@ -146,20 +162,30 @@ def mask_manifest_row(data: Path, item: AnnotationItem, mask: np.ndarray) -> dic
     }
 
 
-def build_masks(settings: AnnotationSettings, available: bool = False) -> list[str]:
+def build_masks(
+    settings: AnnotationSettings, available: bool = False, *, selection: set[str] | None = None,
+    validate_only: bool = False,
+) -> list[str]:
     """Validate all working polygons and export only approved and Normal masks."""
     items, _ = load_cohorts(settings)
     rows = load_ledger(settings.metadata / "annotation_log.csv", items, REVIEW_COLUMNS)
     manifest, errors = [], []
     for item in items:
+        if selection is not None and item.image not in selection:
+            continue
         row = rows[item.image]
         annotation = item.artifact(settings.data, "annotations", ".json")
+        target = item.artifact(settings.data, "masks", ".png")
         try:
             if item.category == "Normal":
                 if annotation.exists():
                     raise ValueError("Normal images must have no lesion annotation.")
                 mask = np.zeros((item.height, item.width), dtype=np.uint8)
             else:
+                if row["status"] == "no_proposal":
+                    if annotation.exists() or target.exists():
+                        raise ValueError("An explicit no_proposal case cannot have a polygon or mask.")
+                    continue
                 if not annotation.is_file():
                     if available and row["status"] in ("pending", "prompted"):
                         continue
@@ -169,11 +195,19 @@ def build_masks(settings: AnnotationSettings, available: bool = False) -> list[s
                 mask = polygon_mask(annotation, item)
                 if row["status"] == "approved":
                     approved_mask(settings, item, row)
-                overlay(settings.data, item, mask)
-                if row["status"] != "approved":
+                if not validate_only and (row["status"] != "ai_proposed" or not
+                                          item.artifact(settings.data, "overlays", ".png").is_file()):
+                    overlay(settings.data, item, mask)
+                if row["status"] == "ai_proposed" and settings.use_ai_masks_without_review:
+                    _verify_ai_polygon(settings, item, row)
+                    if not validate_only:
+                        if target.exists() and not np.array_equal(mask, read_mask(target, item)):
+                            raise ValueError("An existing AI mask differs from the recorded proposal.")
+                        if not target.exists():
+                            write_png(target, mask)
+                elif row["status"] != "approved":
                     continue
-            target = item.artifact(settings.data, "masks", ".png")
-            if item.category == "Normal":
+            if item.category == "Normal" and not validate_only:
                 if target.exists():
                     read_mask(target, item)
                 else:
@@ -181,8 +215,11 @@ def build_masks(settings: AnnotationSettings, available: bool = False) -> list[s
             manifest.append(mask_manifest_row(settings.data, item, mask))
         except (OSError, ValueError) as error:
             errors.append(f"{item.image}: {error}")
-    if not errors:
-        write_csv(settings.metadata / "image_mask_manifest.csv", MASK_COLUMNS, manifest)
+    if not errors and selection is None and not validate_only:
+        manifest_path = settings.metadata / "image_mask_manifest.csv"
+        normalized = [{key: str(value) for key, value in row.items()} for row in manifest]
+        if not manifest_path.exists() or read_rows(manifest_path) != normalized:
+            write_csv(manifest_path, MASK_COLUMNS, manifest)
     LOG.info("Validated %d eligible image/mask rows with %d errors", len(manifest), len(errors))
     return errors
 
@@ -205,3 +242,29 @@ def approved_mask(settings: AnnotationSettings, item: AnnotationItem, row: dict[
             raise ValueError("The approved PNG is missing or changed.")
     read_mask(path, item)
     return path
+
+
+def _verify_ai_polygon(settings: AnnotationSettings, item: AnnotationItem, row: dict[str, str]) -> Path:
+    """Keep AI-only eligibility tied to the exact immutable imported polygon."""
+    live = item.artifact(settings.data, "annotations", ".json")
+    snapshot = item.artifact(settings.data, "ai_proposals", ".json")
+    expected = row["proposal_sha256"]
+    if not expected or digest(live) != expected or digest(snapshot) != expected:
+        raise ValueError("The recorded AI proposal polygon is missing or changed.")
+    return live
+
+
+def eligible_mask(settings: AnnotationSettings, item: AnnotationItem, row: dict[str, str]) -> Path | None:
+    """Permit only the explicitly configured source, and fail closed on silent omissions."""
+    if settings.use_ai_masks_without_review and item.category in ABNORMAL:
+        path = item.artifact(settings.data, "masks", ".png")
+        if row["status"] == "no_proposal":
+            if path.exists() or item.artifact(settings.data, "annotations", ".json").exists():
+                raise ValueError("A no_proposal case unexpectedly has a mask or annotation.")
+            return None
+        if row["status"] == "ai_proposed":
+            polygon = _verify_ai_polygon(settings, item, row)
+            if not np.array_equal(read_mask(path, item), polygon_mask(polygon, item)):
+                raise ValueError("AI mask differs from its recorded proposal polygon.")
+            return path
+    return approved_mask(settings, item, row)

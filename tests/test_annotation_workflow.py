@@ -12,10 +12,12 @@ from kidney_ct.annotation_data import (
     AnnotationItem, AnnotationSettings, extend_cohort, freeze_cohort, freeze_masks, initialize_cohorts,
     progress, read_rows, verify_test_freeze, _sample_group_images,
 )
-from kidney_ct.annotation_geometry import clean_polygon, polygon_mask, read_geometry, read_mask
-from kidney_ct.annotation_proposal import propose_masks
+from kidney_ct.annotation_geometry import clean_polygon, polygon_mask, read_geometry, read_mask, write_png
+from kidney_ct.annotation_proposal import _threshold_box_mask, propose_masks
 from kidney_ct.annotation_review import approve_reference, build_masks, review
 from kidney_ct.annotation_validation import agreement, annotation_gate, annotation_metrics, export_annotation
+from kidney_ct.proposal_reports import compare_proposals, small_lesion_report
+from kidney_ct.segmentation_scoring import stone_metrics, stone_metrics_from_config
 from kidney_ct.config import CLASSES, SPLITS
 from kidney_ct.files import write_csv
 
@@ -26,6 +28,11 @@ def cohort(tmp_path: Path) -> tuple[AnnotationSettings, list[AnnotationItem], li
     config["paths"]["workspace"] = "."
     config["annotation"]["counts"] = dict.fromkeys(CLASSES, 3)
     config["annotation"]["blinded_reference_per_class"] = 1
+    config["annotation"]["use_ai_masks_without_review"] = False
+    config["segmentation"]["pretrained_encoder"] = False
+    config["annotation"]["proposal"]["method_by_class"] = {
+        "Cyst": "sam", "Tumor": "sam", "Stone": "sam",
+    }
     config["split"] = {"train": 0.34, "val": 0.33, "test": 0.33}
     location = tmp_path / "config.yaml"
     location.write_text(yaml.safe_dump(config), encoding="utf-8")
@@ -105,6 +112,9 @@ def test_labelme_proposal_passes_mask_validation_and_preserves_bounds(cohort) ->
     assert item.artifact(settings.data, "overlays", ".png").is_file()
     assert not item.artifact(settings.data, "masks", ".png").exists()
     review(settings, item.image, "human_corrected", "corrector", "accept")
+    corrected_bytes = annotation.read_bytes()
+    assert not propose_masks(settings, item.image)
+    assert annotation.read_bytes() == corrected_bytes
     with pytest.raises(ValueError, match="different person"):
         review(settings, item.image, "approved", "  CORRECTOR  ")
     review(settings, item.image, "approved", "checker")
@@ -133,6 +143,145 @@ def test_polygon_simplification_stays_inside_the_original_image() -> None:
     points = clean_polygon(mask, tolerance=60)
     assert len(points) >= 3
     assert all(0 <= x <= 15 and 0 <= y <= 14 for x, y in points)
+
+
+def test_threshold_proposer_outlines_bright_blob_inside_box_and_is_idempotent(cohort) -> None:
+    pytest.importorskip("cv2")
+    settings, items, _ = cohort
+    settings.proposal_methods["Stone"] = "threshold"
+    item = next(item for item in items if item.category == "Stone" and item.split == "train")
+    image_path = settings.data / item.image
+    pixels = np.full((item.height, item.width), 80, dtype=np.uint8)
+    pixels[11:18, 12:19] = 240
+    Image.fromarray(pixels).save(image_path)
+    mask_and_threshold = _threshold_box_mask(pixels, (8, 7, 24, 23))
+    assert mask_and_threshold is not None
+    proposed, _ = mask_and_threshold
+    ys, xs = np.where(proposed)
+    assert (xs.min(), ys.min(), xs.max(), ys.max()) == (12, 11, 18, 17)
+    assert proposed[:7].sum() == proposed[23:].sum() == 0
+    assert proposed[:, :8].sum() == proposed[:, 25:].sum() == 0
+
+    _labelme_file(settings, item, "prompts", "rectangle", [[8, 7], [24, 23]])
+    review(settings, item.image, "prompted", "box-drawer")
+    assert not propose_masks(settings, item.image)
+    snapshot = item.artifact(settings.data, "ai_proposals", ".json")
+    annotation = item.artifact(settings.data, "annotations", ".json")
+    first_snapshot, first_annotation = snapshot.read_bytes(), annotation.read_bytes()
+    row = next(row for row in read_rows(settings.metadata / "annotation_log.csv") if row["image"] == item.image)
+    assert row["status"] == "ai_proposed"
+    assert row["proposal_tool"] == "threshold-in-box"
+    assert float(row["proposal_threshold"]) > 80
+    assert float(row["proposal_area_px2"]) >= settings.stone_min_area_px2
+    assert row["proposal_inside_vs_ring_contrast"]
+    assert not propose_masks(settings, item.image)
+    assert snapshot.read_bytes() == first_snapshot
+    assert annotation.read_bytes() == first_annotation
+
+
+def test_threshold_proposer_returns_no_mask_for_empty_box_and_logs_pending(cohort) -> None:
+    pytest.importorskip("cv2")
+    settings, items, _ = cohort
+    settings.proposal_methods["Stone"] = "threshold"
+    item = next(item for item in items if item.category == "Stone" and item.split == "train")
+    pixels = np.full((item.height, item.width), 80, dtype=np.uint8)
+    assert _threshold_box_mask(pixels, (4, 4, 26, 23)) is None
+    _labelme_file(settings, item, "prompts", "rectangle", [[4, 4], [26, 23]])
+    review(settings, item.image, "prompted", "box-drawer")
+    assert not propose_masks(settings, item.image)
+    row = next(row for row in read_rows(settings.metadata / "annotation_log.csv") if row["image"] == item.image)
+    assert row["status"] == "pending"
+    assert row["proposal_tool"] == "threshold-in-box"
+    assert not item.artifact(settings.data, "ai_proposals", ".json").exists()
+    assert not item.artifact(settings.data, "annotations", ".json").exists()
+
+
+def test_threshold_proposer_marks_small_component_pending_without_mask(cohort) -> None:
+    pytest.importorskip("cv2")
+    settings, items, _ = cohort
+    settings.proposal_methods["Stone"] = "threshold"
+    item = next(item for item in items if item.category == "Stone" and item.split == "train")
+    pixels = np.full((item.height, item.width), 80, dtype=np.uint8)
+    pixels[12, 13] = 255
+    Image.fromarray(pixels).save(settings.data / item.image)
+    _labelme_file(settings, item, "prompts", "rectangle", [[4, 4], [26, 23]])
+    review(settings, item.image, "prompted", "box-drawer")
+    assert not propose_masks(settings, item.image)
+    row = next(row for row in read_rows(settings.metadata / "annotation_log.csv") if row["image"] == item.image)
+    assert row["status"] == "pending"
+    assert row["notes"] == "below minimum area"
+    assert float(row["proposal_area_px2"]) < settings.stone_min_area_px2
+    assert row["proposal_threshold"] and row["proposal_inside_vs_ring_contrast"]
+    assert not item.artifact(settings.data, "ai_proposals", ".json").exists()
+    assert not item.artifact(settings.data, "annotations", ".json").exists()
+
+
+def test_compare_proposals_reports_human_edit_metrics_without_blinded_rows(cohort) -> None:
+    settings, items, references = cohort
+    item = next(item for item in items if item.category == "Cyst" and item.split == "train")
+    _propose(settings, item)
+    review(settings, item.image, "human_corrected", "corrector", "accept")
+    rows = compare_proposals(settings)
+    cyst = next(row for row in rows if row["class"] == "Cyst" and row["proposal_method"] == settings.proposal_tool)
+    assert cyst["n_compared"] == 1
+    assert cyst["mean_dice"] == 1
+    assert cyst["mean_iou"] == 1
+    assert cyst["unchanged"] == 1
+    assert all(Path(reference.image).stem not in (settings.outputs / "reports" / "proposal_quality.csv").read_text()
+               for reference in references)
+
+
+def test_small_lesion_report_skips_classes_below_20_approved_masks(cohort, caplog, tmp_path) -> None:
+    settings, _, _ = cohort
+    config = settings.workspace / "config.yaml"
+    with caplog.at_level("WARNING"):
+        rows = small_lesion_report(settings, config)
+    assert rows == []
+    assert "fewer than 20 approved Stone masks" in caplog.text
+
+
+def test_small_lesion_report_runs_for_classes_with_20_approvals(cohort, monkeypatch) -> None:
+    settings, _, _ = cohort
+    import kidney_ct.proposal_reports as reports
+
+    items = [AnnotationItem(f"images/Cyst/cyst_{index:05d}.jpg", "Cyst", "train", f"g{index}",
+                            64, 32, "split-hash") for index in range(1, 21)]
+    for item in items:
+        mask = np.zeros((item.height, item.width), dtype=np.uint8)
+        mask[10:14, 20:24] = 1
+        write_png(item.artifact(settings.data, "masks", ".png"), mask)
+    monkeypatch.setattr(reports, "load_cohorts", lambda _: (items, []))
+    monkeypatch.setattr(reports, "load_ledger", lambda *args, **kwargs: {item.image: {"status": "approved"}
+                                                                          for item in items})
+    monkeypatch.setattr(reports, "approved_mask", lambda configured, item, row:
+                        item.artifact(configured.data, "masks", ".png"))
+    config = settings.workspace / "config.yaml"
+    document = yaml.safe_load(config.read_text(encoding="utf-8"))
+    document["dataset"]["min_lesion_pixels"] = 300
+    config.write_text(yaml.safe_dump(document), encoding="utf-8")
+    rows = small_lesion_report(settings, config)
+    cyst = next(row for row in rows if row["class"] == "Cyst")
+    assert cyst["approved_masks"] == 20
+    assert cyst["original_area_min_px2"] == cyst["original_area_max_px2"] == 16
+    assert cyst["below_minimum_after_256"] == 20
+    assert cyst["below_minimum_after_384"] == 0
+    assert cyst["below_minimum_after_512"] == 0
+
+
+def test_stone_scoring_reports_all_and_prespecified_area_subset() -> None:
+    truth = np.zeros((8, 8), dtype=np.uint8)
+    truth[1:6, 1:6] = 3
+    pred = truth.copy()
+    small = np.zeros((8, 8), dtype=np.uint8)
+    small[2, 2] = 3
+    none = np.zeros((8, 8), dtype=np.uint8)
+    result = stone_metrics([(truth, pred), (small, none), (none, none)], minimum_area_px2=20)
+    assert result["all_stones"]["images_scored"] == 2
+    assert result["all_stones"]["dice"] == 0.5
+    assert result["stones_at_or_above_minimum_area"]["images_scored"] == 1
+    assert result["stones_at_or_above_minimum_area"]["dice"] == 1
+    assert stone_metrics_from_config([(truth, pred)], Path(__file__).resolve().parents[1] / "configs/config.yaml")[
+        "stones_at_or_above_minimum_area"]["images_scored"] == 1
 
 
 def test_final_gate_requires_approved_and_complete_blinded_references(cohort, monkeypatch) -> None:

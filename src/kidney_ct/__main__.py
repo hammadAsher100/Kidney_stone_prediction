@@ -47,6 +47,9 @@ def main() -> int:
     unet_timing.add_argument("--validation-images", type=int, default=84)
     unet_timing.add_argument("--steps", type=int, default=3)
     add_annotation_arguments(phases)
+    from .segmentation_cli import add_arguments
+
+    add_arguments(phases)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
@@ -101,6 +104,11 @@ def main() -> int:
             atomic_bytes(target, (json.dumps(result, indent=2, sort_keys=True) + "\n").encode("utf-8"))
             logging.info("U-Net timing report saved to %s: %s", target, result["resolution_timings"])
             return 0
+        if args.phase in {"train_segmentation", "evaluate_segmentation", "segmentation_cpu_timing",
+                          "segmentation_overfit", "segmentation_ablation"}:
+            from .segmentation_cli import dispatch
+
+            return dispatch(args)
         return dispatch_annotation(args)
     except (KeyError, OSError, ValueError) as error:
         logging.error("%s", error)

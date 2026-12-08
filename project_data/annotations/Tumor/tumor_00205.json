@@ -1,0 +1,56 @@
+{
+  "version": "5.8.1",
+  "flags": {},
+  "shapes": [
+    {
+      "label": "tumor",
+      "points": [
+        [
+          149.0,
+          230.0
+        ],
+        [
+          144.0,
+          243.0
+        ],
+        [
+          145.0,
+          256.0
+        ],
+        [
+          159.0,
+          270.0
+        ],
+        [
+          170.0,
+          269.0
+        ],
+        [
+          175.0,
+          263.0
+        ],
+        [
+          175.0,
+          253.0
+        ],
+        [
+          170.0,
+          239.0
+        ],
+        [
+          161.0,
+          230.0
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "shape_type": "polygon",
+      "flags": {},
+      "mask": null
+    }
+  ],
+  "imagePath": "../../images/Tumor/tumor_00205.jpg",
+  "imageData": null,
+  "imageHeight": 512,
+  "imageWidth": 512
+}
