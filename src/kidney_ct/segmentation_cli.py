@@ -16,7 +16,8 @@ import torch
 import yaml
 
 from .annotation_data import (
-    AI_MASK_BANNER, AnnotationItem, AnnotationSettings, REVIEW_COLUMNS, load_cohorts, load_ledger, read_rows,
+    MASK_DISCLOSURE, AnnotationItem, AnnotationSettings, REVIEW_COLUMNS, load_cohorts, load_ledger, read_rows,
+    train_on_unreviewed_masks,
 )
 from .annotation_geometry import write_png
 from .annotation_validation import annotation_gate
@@ -30,12 +31,14 @@ from .segmentation_artifacts import refuse_partial
 from .segmentation_eval import evaluate
 
 LOG = logging.getLogger(__name__)
+ORIGINAL_DECISION_RULES_COMMIT = "c9feede34bfab3ac5bee53fcc279d9416b76c848"
+AMENDED_DECISION_RULES_COMMIT = "a4aa3a802f3d32ac83cbecfea054626911d0014a"
 DEFAULTS = {
     "image_size": 512, "padding_value": 0, "train_crop_size": 256, "lesion_crop_prob": .7,
     "base_channels": 16, "batch_size": 4, "epochs": 30, "warmup_epochs": 2, "patience": 7,
     "learning_rate": .001, "weight_decay": .0001, "gradient_clip": 1.,
     "class_weight_min": .2, "class_weight_max": 10., "cpu_threads": 4, "device": "auto",
-    "pretrained_encoder": False,
+    "pretrained_encoder": False, "epoch_samples": None, "training_budget_seconds": None,
 }
 MARKER = "SYNTHETIC_"
 
@@ -73,11 +76,13 @@ def _options(doc: dict, synthetic: bool) -> tuple[dict, float]:
     options = {**DEFAULTS, **{k: v for k, v in doc["segmentation"].items() if k in DEFAULTS}}
     if synthetic:
         options.update(image_size=64, train_crop_size=32, base_channels=4, epochs=3,
-                       warmup_epochs=1, pretrained_encoder=False, device="cpu")
+                       warmup_epochs=1, pretrained_encoder=False, device="cpu",
+                       epoch_samples=None, training_budget_seconds=None)
         options.update(doc["segmentation"].get("synthetic", {}))
         if options["device"] != "cpu" or options["pretrained_encoder"] is not False:
             raise ValueError("--synthetic requires CPU and scratch weights.")
-    fraction = doc["annotation"].get("normal_max_fraction", .25)
+    fraction = (doc["annotation"].get("normal_fraction", .2) if options["epoch_samples"] is not None
+                else doc["annotation"].get("normal_max_fraction", .25))
     if (type(options["image_size"]) is not int or
             (not synthetic and options["image_size"] not in (256, 384, 512)) or
             options["image_size"] < 32 or options["image_size"] % 32 or
@@ -90,6 +95,10 @@ def _options(doc: dict, synthetic: bool) -> tuple[dict, float]:
             not 0 < options["class_weight_min"] <= options["class_weight_max"] or
             not 0 < options["learning_rate"] or not 0 < options["gradient_clip"] or
             options["device"] not in ("auto", "cpu", "cuda", "mps") or
+            (options["epoch_samples"] is not None and
+             (type(options["epoch_samples"]) is not int or options["epoch_samples"] < 3)) or
+            (options["training_budget_seconds"] is not None and
+             not 5 < options["training_budget_seconds"] <= 10800) or
             type(options["pretrained_encoder"]) is not bool):
         raise ValueError("Invalid segmentation options or annotation.normal_max_fraction.")
     return options, float(fraction)
@@ -190,7 +199,7 @@ def _timing(settings: AnnotationSettings, options: dict, fraction: float, steps:
     optimizer = torch.optim.AdamW(model.parameters(), lr=options["learning_rate"])
     weights = torch.ones(4)
     normal_train, normal_val, train_abnormal, val_abnormal = 70, 15, 316, 69
-    if settings.use_ai_masks_without_review:
+    if settings.train_on_unreviewed_masks:
         pairs = annotation_gate(settings, "train")
         counts = Counter((item.split, item.category == "Normal") for item, _ in pairs)
         normal_train, normal_val = counts["train", True], counts["val", True]
@@ -257,16 +266,26 @@ def verify_training_isolation(settings: AnnotationSettings, pairs: list) -> None
 
 
 def committed_decision_rules(workspace: Path) -> str:
-    """Capture the last commit of the exact decision rules present in this checkout."""
-    filename = "PHASE4_DECISION_RULES.md"
-    if not (workspace / filename).is_file():
-        raise ValueError(f"Commit {filename} before partial or real segmentation training.")
-    status = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", filename], cwd=workspace, check=False)
-    history = subprocess.run(["git", "log", "-1", "--format=%H", "HEAD", "--", filename],
+    """Require the embedded protocol to match committed README text exactly."""
+    begin, end = "<!-- BEGIN PHASE4 RULES -->", "<!-- END PHASE4 RULES -->"
+    readme_path = workspace / "README.md"
+    committed = subprocess.run(["git", "show", "HEAD:README.md"], cwd=workspace,
+                               capture_output=True, text=True, check=False)
+
+    def protocol(document: str) -> str:
+        if document.count(begin) != 1 or document.count(end) != 1:
+            return ""
+        return document.split(begin, 1)[1].split(end, 1)[0].strip()
+
+    live = protocol(readme_path.read_text(encoding="utf-8")) if readme_path.is_file() else ""
+    status = subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "README.md"],
+                            cwd=workspace, check=False)
+    history = subprocess.run(["git", "log", "-1", "--format=%H", "-S", begin, "--", "README.md"],
                              cwd=workspace, capture_output=True, text=True, check=False)
     revision = history.stdout.strip()
-    if status.returncode or history.returncode or len(revision) not in (40, 64):
-        raise ValueError(f"Commit the current {filename} before partial or real segmentation training.")
+    if (committed.returncode or not live or live != protocol(committed.stdout) or status.returncode
+            or history.returncode or len(revision) not in (40, 64)):
+        raise ValueError("Commit the exact Phase 4 decision rules in README.md before training.")
     return revision
 
 
@@ -281,9 +300,7 @@ def dispatch(args: argparse.Namespace) -> int:
         _timing(settings, options, fraction, args.steps, settings.seed)
         return 0
     synthetic = args.synthetic
-    ai_masks = settings.use_ai_masks_without_review and not synthetic
-    if ai_masks:
-        LOG.warning(AI_MASK_BANNER)
+    ai_masks = settings.train_on_unreviewed_masks and not synthetic
     partial = getattr(args, "partial", False)
     if synthetic and partial:
         raise ValueError("--synthetic and --partial are mutually exclusive.")
@@ -357,16 +374,23 @@ def dispatch(args: argparse.Namespace) -> int:
                 LOG.info("Phase 4 decision rules commit: %s", rules_commit)
                 provenance = {
                     "phase4_decision_rules_commit": rules_commit,
+                    "preregistered_rules_commit": ORIGINAL_DECISION_RULES_COMMIT,
                     "annotation_rounds": sorted({item.cohort_round for item, _ in pairs}),
                     "split_sha256": digest(settings.metadata / "splits.csv"),
                     "image_mask_manifest_sha256": digest(settings.metadata / "image_mask_manifest.csv"),
                     "annotation_log_sha256": digest(settings.metadata / "annotation_log.csv"),
+                    "annotation_method": "BiomedParse v1, SAM ViT-B, kidney-region thresholding and visual recovery"
+                    if ai_masks else "human-reviewed polygons",
                 }
+                if settings.require_training_qc:
+                    provenance["qc_flags_sha256"] = digest(settings.metadata / "qc_flags.csv")
             local_encoder = None
-            provenance["use_ai_masks_without_review"] = ai_masks
-            provenance["mask_disclosure"] = AI_MASK_BANNER if ai_masks else ""
+            provenance["train_on_unreviewed_masks"] = ai_masks
+            provenance["mask_disclosure"] = MASK_DISCLOSURE if ai_masks else ""
             provenance["stone_min_area_px2_for_subset"] = threshold
             provenance["normal_max_fraction"] = fraction
+            if options.get("epoch_samples"):
+                provenance["normal_fraction"] = fraction
             provenance["config_sha256"] = digest(config)
             if partial:
                 provenance["partial_minimums"] = minimums
@@ -418,7 +442,7 @@ def dispatch(args: argparse.Namespace) -> int:
         if sha != digest(checkpoint):
             raise ValueError("Segmentation checkpoint changed during model load.")
         checkpoint_provenance = torch.load(checkpoint, map_location="cpu", weights_only=True)["provenance"]
-        if not synthetic and checkpoint_provenance.get("use_ai_masks_without_review", False) is not ai_masks:
+        if not synthetic and train_on_unreviewed_masks(checkpoint_provenance) is not ai_masks:
             raise ValueError("Restore the annotation policy recorded when training the checkpoint.")
         if checkpoint_provenance["stone_min_area_px2_for_subset"] != threshold:
             raise ValueError("Restore the Stone threshold recorded before training.")
@@ -443,7 +467,7 @@ def dispatch(args: argparse.Namespace) -> int:
             "dataset": "SYNTHETIC" if synthetic else "real", "checkpoint_sha256": sha,
             "classifier_checkpoint_sha256": classifier_sha, "forced": args.force,
             "stone_min_area_px2_for_subset": threshold,
-            "use_ai_masks_without_review": ai_masks, "mask_disclosure": AI_MASK_BANNER if ai_masks else "",
+            "train_on_unreviewed_masks": ai_masks, "mask_disclosure": MASK_DISCLOSURE if ai_masks else "",
             "cohort_freeze_sha256": None if synthetic else digest(settings.metadata / "cohort_freeze.json"),
         })
         report = evaluate(SegmentationDataset(data, pairs, options), classifier, segmenter, ledger,

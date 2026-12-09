@@ -31,8 +31,11 @@ def _args(config, *, synthetic=False, partial=False, resume=None):
 
 
 def _commit_fixture_rules(workspace: Path) -> Path:
-    path = workspace / "PHASE4_DECISION_RULES.md"
-    path.write_bytes((CONFIG.parents[1] / path.name).read_bytes())
+    path = workspace / "README.md"
+    source = (CONFIG.parents[1] / path.name).read_text(encoding="utf-8")
+    begin, end = "<!-- BEGIN PHASE4 RULES -->", "<!-- END PHASE4 RULES -->"
+    protocol = begin + source.split(begin, 1)[1].split(end, 1)[0] + end
+    path.write_text("# Fixture\n\n" + protocol + "\n", encoding="utf-8")
     subprocess.run(["git", "init", "--quiet"], cwd=workspace, check=True)
     subprocess.run(["git", "add", "--", path.name], cwd=workspace, check=True)
     subprocess.run(["git", "-c", "user.email=fixture@example.invalid", "-c", "user.name=Fixture",
@@ -41,13 +44,13 @@ def _commit_fixture_rules(workspace: Path) -> Path:
 
 
 def test_training_rules_require_a_clean_committed_revision(tmp_path) -> None:
-    with pytest.raises(ValueError, match="Commit PHASE4"):
+    with pytest.raises(ValueError, match="Commit the exact Phase 4"):
         committed_decision_rules(tmp_path)
     rules = _commit_fixture_rules(tmp_path)
     actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True).strip()
     assert committed_decision_rules(tmp_path) == actual
-    rules.write_text("Uncommitted replacement", encoding="utf-8")
-    with pytest.raises(ValueError, match="Commit the current"):
+    rules.write_text("# Fixture\n\nUncommitted replacement\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Commit the exact Phase 4"):
         committed_decision_rules(tmp_path)
 
 

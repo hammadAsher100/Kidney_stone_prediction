@@ -132,190 +132,53 @@ same-label grouping threshold and the any-label conflict threshold.
 | outputs/figures/ | NCC histograms, seeded samples, mixed-label pairs, and nearest training pairs |
 | outputs/runs/ | Run config snapshot, pip freeze, Git provenance, runtime, thresholds, and audit checksums |
 
-## Phase 2: AI-assisted annotation
+## Annotation method
 
-The phase 1b `splits.csv` is frozen and is shared by classification and
-segmentation. The frozen round-one annotation cohort contains 574 images: 100
-Normal and 158 per abnormal class. Each abnormal class has 105 train, 23
-validation, and 30 test images; this original cohort remains unchanged. The
-current `blinded_reference_per_class: 10` selects a subset of 10 test images per
-abnormal class for from-scratch references. The Normal cohort contains 70 train,
-15 validation, and 15 test images. There are no patient IDs, so
-patient-level separation cannot be verified. These counts identify selected
-images; they are not completed annotations or model results.
+The instructor permitted model-generated kidney masks for this project. The
+masks have not been reviewed by a medical expert. Lesion labels follow the
+dataset classes. Normal images receive all-background masks.
 
-### Proposer and environment
+- **BiomedParse v1** by Zhao, Gu, Yang and colleagues at Microsoft Research
+  supplies kidney and lesion prompt regions. The pinned `biomedparse_v1.pt`
+  SHA-256 is `66716517a59e5b8060dc87732a4d65fea1f699ecec3f6a8440749f3ea2b917dc`.
+  The [weights](https://huggingface.co/microsoft/BiomedParse) use
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+  and require attribution. Cite Zhao et al., *A foundation model for joint
+  segmentation, detection and recognition of biomedical objects across nine
+  modalities*, Nature Methods 22, 166–176 (2025),
+  [DOI 10.1038/s41592-024-02499-w](https://doi.org/10.1038/s41592-024-02499-w).
+- **SAM ViT-B** by Kirillov and colleagues at Meta AI Research refines Cyst
+  and Tumor candidate boxes. The pinned `sam_vit_b_01ec64.pth` SHA-256 is
+  `ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912`.
+  The [repository and checkpoint](https://github.com/facebookresearch/segment-anything)
+  use Apache-2.0. Stone candidates use the kidney region and local thresholding.
 
-The independent proposal tool is Meta Segment Anything (SAM 1) ViT-B,
-`sam_vit_b_01ec64.pth`, from the official
-[Segment Anything repository](https://github.com/facebookresearch/segment-anything).
-Its official checkpoint URL is
-<https://dl.fbaipublicfiles.com/segment_anything/sam_vit_b_01ec64.pth>;
-the configured file is 375,042,383 bytes with SHA-256
-`ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912`.
-The repository and checkpoint use Apache-2.0. The prompt API receives the
-decoded RGB image and one XYXY box at original image resolution. The code checks
-the exact file size and hash before loading it and has no downloader. Proposals
-are independent of the future U-Net.
+The single active command is `annotate_batch`. Prepare the deterministic
+train-only cohort from the repository root. Run the model stage in the
+offline `KidneyCT-Ubuntu` environment with the local checkpoint and tokenizer.
 
-The separate `.venv-annotate` environment pins LabelMe 5.8.1, its compatible
-OSAM 0.2.3 integration, and SAM's source revision in
-`requirements-annotate.txt`. Its verified CLI includes `--output`, `--nodata`,
-`--labels`, and `--validatelabel exact`. The launcher imports ONNX Runtime
-before Qt to avoid the observed Windows DLL load-order failure. Create or
-refresh the environment with:
+```powershell
+.venv-annotate/Scripts/python.exe -m src.kidney_ct annotate_batch --config configs/config.yaml --prepare
+wsl.exe -d KidneyCT-Ubuntu -u root --cd (Get-Location).Path --exec /usr/bin/env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 /opt/kidney-ct-biomedparse/venv/bin/python -B -m src.kidney_ct annotate_batch --config configs/config.yaml
+```
 
-    python -m venv --system-site-packages .venv-annotate
-    .venv-annotate\Scripts\python.exe -m pip install -r requirements-annotate.txt
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct.labelme_launcher --help
+Use `--batch` to process an individual recorded batch. Use `--deadline` with an
+ISO timestamp and timezone offset to pause between images. The run uses the same
+checkpointed image order on restart. The second round draws from train only,
+using seeded duplicate-group passes and lowest maximum NCC within a group.
+The batch index and per-image records live under `outputs/batches/round2/`.
 
-Open only images listed in `project_data/metadata/annotation_set.csv`, one at a
-time. This avoids annotating the entire image directory by accident. For each
-selected abnormal image, draw exactly one rectangle per visible lesion and
-label each rectangle with the image-level class in lowercase. Save the prompt
-JSON to the matching path under `project_data/prompts/<Class>/`. For example,
-the commands below use the cohort's renamed image path and matching prompt path;
-replace the filename with a row from `annotation_set.csv` in that class.
+The active images, LabelMe polygons, original proposal snapshots, masks, and
+QC overlays live under `project_data/images/`, `annotations/`, `proposals/`,
+`masks/`, and `overlays/`. The mask IDs are 0 background, 1 cyst, 2 tumor,
+and 3 stone. The annotation ledger records `annotated` and `no_mask`, method,
+and evidence. Automated abstentions stay pending until a visual decision.
+Use `annotate_batch --visual-decisions <json>` with explicit per-stem evidence.
 
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct.labelme_launcher project_data/images/Cyst/cyst_00524.jpg --output project_data/prompts/Cyst/cyst_00524.json --nodata --labels cyst,tumor,stone --validatelabel exact
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct.labelme_launcher project_data/images/Tumor/tumor_00524.jpg --output project_data/prompts/Tumor/tumor_00524.json --nodata --labels cyst,tumor,stone --validatelabel exact
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct.labelme_launcher project_data/images/Stone/stone_00524.jpg --output project_data/prompts/Stone/stone_00524.json --nodata --labels cyst,tumor,stone --validatelabel exact
-
-The filenames above illustrate the command shape only; use the exact image
-rows from the cohort CSV. The output JSON is a prompt and never a training
-mask. After saving a rectangle file, register it and run SAM:
-
-    python -m src.kidney_ct review_annotation prompted --config configs/config.yaml --image images/Cyst/cyst_00524.jpg --actor "prompting person's name"
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct propose_masks --config configs/config.yaml --image images/Cyst/cyst_00524.jpg
-
-Open the resulting `project_data/annotations/<Class>/<stem>.json` in LabelMe,
-correct the polygon against the CT, and save. Then register the correction;
-the checker must be another person and must inspect the overlay in
-`project_data/overlays/<Class>/` before approval:
-
-    python -m src.kidney_ct review_annotation human_corrected --config configs/config.yaml --image images/Cyst/cyst_00524.jpg --actor "corrector's name" --outcome edit
-    python -m src.kidney_ct review_annotation approved --config configs/config.yaml --image images/Cyst/cyst_00524.jpg --actor "different checker's name"
-
-Use outcome `accept` only when the final raster is unchanged, `edit` when the
-polygon was modified, or `redraw` when the mask was drawn from scratch. A
-`redo` decision returns the image for correction. `annotation_report` measures
-per-class edit Dice and outcome shares only for approved current annotations;
-it does not fabricate values for pending work.
-
-For the blinded human-reference check, use only the 30 paths per abnormal class
-in `reference_set.csv`. A different annotator draws polygons from scratch in
-`project_data/reference_annotations/<Class>/` without viewing any prompt,
-proposal, corrected annotation, or overlay. Record the attestation after saving:
-
-    python -m src.kidney_ct record_reference --config configs/config.yaml --image images/Cyst/cyst_00524.jpg --actor "independent annotator's name" --blinded
-
-Run the paired-mask agreement command only after all 30 references are
-finalized. The final test gate also requires every test cohort mask to be
-approved by a different person from its corrector, as well as a complete
-blinded reference subset. The training gate reports approved counts by split
-and class and requires approved train and validation masks; Normal masks are
-deterministic all-zero PNGs.
-
-### AI-assisted annotation disclosure
-
-- Tool and checkpoint: Meta Segment Anything ViT-B,
-  `sam_vit_b_01ec64.pth`, Apache-2.0; see the proposer details above.
-- Prompt protocol: a human draws one rectangle per lesion; SAM proposes a
-  polygon; a human corrects or redraws it; another person checks the overlay
-  and approves or requests redo. The prompt JSON is never used as a mask.
-- Prompted by: **[fill in names]**.
-- Corrected by: **[fill in names]**.
-- Approved by: **[fill in names]**.
-- Instructor permission date and exact wording: **[student to fill in]**.
-- Current AI-only cohort limitation: no human annotators available. The
-  original blinded reference set was retired without changing the image splits.
-  AI-generated masks have no human review. Boundaries can be inaccurate,
-  and agreement with these masks does not establish lesion segmentation accuracy.
-
-With `annotation.use_ai_masks_without_review: true`, segmentation uses
-hash-verified AI proposals and background-only Normal masks. Explicit
-`no_proposal` cases stay in classification and are excluded from segmentation
-only. The unchanged test cohort and the exact eligible test masks are frozen
-before the locked evaluation. Reported Dice and IoU measure agreement with
-AI-generated reference masks on the eligible subset.
-
-The app checks the encoded file and compares its color and classifier features
-with the training data. The color threshold comes from the training RGB
-differences. Validation fixes the fifth-nearest cosine-distance threshold so
-at least 98% of retained validation slices pass the combined checks. The
-embedding bank records the classifier and split SHA-256 hashes. Run
-`python -m src.kidney_ct.fit_input_validation --config configs/config.yaml`
-to reproduce the bank or score additional files placed in
-`project_data/ood_negatives/` with the same thresholds. The check measures
-similarity to the training data. A non-kidney CT may still pass.
-
-Phase 2 artifacts are in `project_data/metadata/annotation_set.csv`,
-`reference_set.csv`, `annotation_log.csv`, `reference_log.csv`, and
-`image_mask_manifest.csv`. Reviewed mode permits independent human approvals.
-AI-only mode also permits imported, hash-verified proposals. Round assignments
-and the round-one/test evaluation freeze
-are stored in `assignments.csv` and `cohort_freeze.json`. `export_annotation`
-writes a submission archive only after the training and final test gates both
-pass.
-
-    python -m src.kidney_ct phase2 --config configs/config.yaml
-    python -m src.kidney_ct build_masks --config configs/config.yaml --available
-    python -m src.kidney_ct annotation_gate --config configs/config.yaml --mode train
-    python -m src.kidney_ct annotation_gate --config configs/config.yaml --mode test
-    python -m src.kidney_ct agreement --config configs/config.yaml --first project_data/reference_masks --second project_data/masks --reference-set
-    python -m src.kidney_ct annotation_report --config configs/config.yaml
-    python -m src.kidney_ct export_annotation --config configs/config.yaml
-
-Run workflow tests in the annotation environment so the pinned LabelMe parser
-is available:
-
-    .venv-annotate\Scripts\python.exe -m pytest -q
-
-## Round 2 cohort extension
-
-`annotation_set.csv` and `annotation_log.csv` include `cohort_round`; existing
-images are recorded as round 1. The round-2 seed is `annotation.round2_seed`
-in the config and must differ from the original seed. The configured
-`assignment_people` are stable named IDs. Map these IDs to the real participants
-in your project records; do not change the round-1 assignments. `assignments.csv`
-balances annotator, corrector, and checker loads; every assigned checker
-differs from the corrector. Existing round-1 assignment rows are retained as-is.
-
-Provide the per-class counts when requesting an extension. The default allowed
-split is train. The seeded sampler selects unused images with at most
-`annotation.max_per_group` (default 1) item per duplicate group. Groups may be
-partly annotated because all members remain in the same split. When eligible
-groups are insufficient, it adds what is available and logs the per-class
-shortfall. Normal round-2 images receive all-zero masks. Repeating the same
-request with the configured seed adds nothing; changing an existing round-2
-request is refused.
-
-    python -m src.kidney_ct extend_cohort --config configs/config.yaml --abnormal-count <N> --normal-count <M>
-
-Validation/test additions are refused unless explicitly allowed. This changes
-the evaluation cohort and must be followed by `freeze_cohort` before any final
-test evaluation:
-
-    python -m src.kidney_ct extend_cohort --config configs/config.yaml --abnormal-count <N> --normal-count <M> --allowed-splits val test --allow-eval-splits
-    python -m src.kidney_ct freeze_cohort --config configs/config.yaml
-
-The freeze records the Git commit, timestamp, canonical round-1 cohort hash,
-round-1 test hash, and current test-row hash in
-`project_data/metadata/cohort_freeze.json`. The test gate refuses missing or
-changed frozen rows. Once all test masks and blinded references are approved,
-`freeze_masks` stores each approved test-mask SHA-256 and an aggregate hash.
-Final evaluation requires this record and names files whose hashes drift.
-Re-freezing is an explicit acknowledgement after a permitted evaluation-cohort
-change.
-
-    python -m src.kidney_ct progress --config configs/config.yaml
-
-`annotation.train_rounds` currently defaults to `[1]`, since round 2 has not
-been annotated or approved. Once all required round-2 train and validation
-masks are approved, set it to `[1, 2]` for the combined experiment. The
-training annotation gate returns only approved train and validation masks from
-the configured rounds and logs the selected round numbers. Run provenance
-captures the config value used for that experiment.
+The QC ledger flags area above 40% or the class-specific limit (5% Stone,
+15% Cyst, 20% Tumor), more than three components, kidney IoU above 0.9, and
+polygons smaller than the configured minimum. Its digest binds the training
+exclusions to the exact mask bytes. Validation and test membership stay frozen.
 
 ## Phase 3: classification
 
@@ -410,22 +273,113 @@ streamlit run app/streamlit_app.py
 ```
 
 The app uses the checkpoint hash and preprocessing stored under `app` in
-`configs/config.yaml`. Uploads are decoded in memory and limited by
+`configs/config.yaml`. Uploads accept JPEG (JPG, JPEG, or JFIF) and PNG
+file encodings, including files saved with another supported suffix. They are
+decoded in memory and limited by
 `app.upload`. If you raise the byte limit, raise Streamlit's transport ceiling in
 `.streamlit/config.toml` as well. The sample selector reads retained test rows from the fixed
 split. Performance and Test Examples read archived artifacts.
 
+The upload gate reports its score and cutoff on every attempt. It rejects invalid
+files, images with strong coloring or almost no dark pixels at the border, and
+images beyond its hard embedding-distance cutoff. Images between the
+validation-derived distance threshold and a separately calibrated hard cutoff
+receive a warning and still run inference. With no non-CT negatives available,
+the hard cutoff equals the existing threshold and the warning band is inactive.
+
+Uploads preserve the orientation-corrected image grid for display. Grayscale,
+RGB, RGBA and palette images use Pillow's channel conversion, with alpha
+discarded. Unsigned 16-bit PNG intensities first map from 0–65,535 to 0–255
+using a fixed scale. Both models use the shared checkpoint evaluation transform
+and float32 NCHW input. The classifier converts to three RGB channels, bilinearly
+resizes the shorter edge to 224 while preserving aspect ratio, and center-crops
+to 192×192. It divides by 255 and uses ImageNet mean (0.485, 0.456, 0.406)
+and standard deviation (0.229, 0.224, 0.225). The segmenter converts to one
+grayscale channel, bilinearly fits the whole image inside 512×512, and pads
+with zeros. It divides by 255 and uses mean 0.5 and standard deviation 0.5.
+The embedding distance uses the same normalized classifier input as inference.
+The file, color and dark-border checks inspect native-size pixels.
+
 The segmentation adapter loads the configured U-Net checkpoint and verifies
 its SHA-256. The optional deployment JSON binds its validation-selected logit
 offsets and decoding mode to the segmenter and classifier hashes. Letterbox
-inversion restores mask pixels to the original image grid. The Test Examples
+inversion removes the padding and restores mask labels to the original image
+grid with nearest-neighbor interpolation. The Test Examples
 page reads the archived segmentation figure and factual explanations.
+
+For an abnormal classification with an empty decoded mask, the upload view may
+display a dashed, approximate localization based on the strongest region in the
+segmenter's lesion probability map. If the region fails the app's validation-tuned
+checks, the app displays a text explanation. The fallback skips Normal results and
+leaves non-empty decoder masks intact. Results from tuning and measuring the fallback
+on the same 79 validation slices are in `outputs/app_localization/`. These show
+low overlap with AI-generated references. The locked test reports use the original
+decoder without the app fallback.
 
 The four-epoch 192 px letterbox ablation peaked at validation macro-F1
 0.97825148 (epoch 2), below the predeclared 0.98398 adoption threshold.
 It was kept as an ablation. The 192 px crop checkpoint remains the default.
 
 ## Phase 4 segmentation
+
+## Experiment protocol
+
+The source decision protocol was preregistered in commit
+`c9feede34bfab3ac5bee53fcc279d9416b76c848`; the V1 follow-up amendment is
+commit `a4aa3a802f3d32ac83cbecfea054626911d0014a`. Every segmentation run
+records both the committed protocol revision and the original preregistration
+hash. The exact protocol text is kept below so the run check can verify that
+the version used for a run is committed.
+
+<!-- BEGIN PHASE4 RULES -->
+Use validation data to detect plateaus, trigger follow-up experiments, and
+select a run. Reserve the test set for the locked final evaluation.
+
+A run is plateaued after five consecutive completed epochs without a strict
+improvement in validation mean Dice over Cyst, Tumor, and Stone. A tie does
+not reset the count. Use the best validation checkpoint as the candidate for
+run selection. At the plateau, use the Stone detection rate from the epoch
+that triggered the plateau to decide whether to try another run.
+
+Stone detection rate is the fraction of validation images with Stone pixels
+in the ground-truth mask on which the model predicts at least one Stone
+pixel after inverse letterboxing. Overlap is not required for this metric.
+Report the numerator and denominator, Stone Dice under the standard
+missing-class rule, Stone Dice on the subset with at least 20 px² of
+ground-truth Stone, and the total number of predicted Stone pixels on Normal
+validation images. Compute all four metrics at original resolution.
+
+If the run plateaus and Stone detection is below 0.5, try the following in
+order. Keep the same seed and change only one item per follow-up:
+
+1. Loosen the class weight clip bounds.
+2. Set the lesion-centred crop probability to 0.9.
+3. Add a Stone Tversky or focal loss term.
+4. Increase the full-frame validation resolution.
+
+Allow at most two extra runs for the same baseline and cohort. If Stone
+detection remains below 0.5 after that budget, report it as a limitation.
+Record each change before running it. Select among completed runs using
+validation mean Dice. In a tie, prefer the earlier run. A missing detection
+denominator is unavailable evidence and cannot trigger a follow-up.
+
+## Amendment for the V1 follow-up
+
+This amendment replaces the earlier follow-up sequence for the V1 comparison.
+Use the frozen split and seed 42. Keep each experiment in its own run folder.
+
+- **E1** runs up to 80 epochs with patience 15 and lesion crop probability 0.9.
+- **E2** grid-searches additive background, Cyst, Tumor, and Stone logit offsets
+  on validation to maximize mean lesion Dice. Apply it to whichever of V1 and
+  E1 has higher validation mean Dice. Background fixes the relative offset origin.
+- **E3** compares the classifier's predicted class channel with background only.
+  Report validation results using the classifier prediction and the reference
+  class as an oracle. The oracle result is diagnostic only.
+
+Select the model and deployed decoding by validation mean lesion Dice alone.
+Keep the earlier candidate on a tie. Freeze the selected policy before opening
+the locked final test. The V1 test result remains the first result in the record.
+<!-- END PHASE4 RULES -->
 
 ```powershell
 .venv-annotate/Scripts/python.exe -m src.kidney_ct train_segmentation --config configs/config.yaml
@@ -530,18 +484,3 @@ schedule stays the same. CPU equality is verified with the same PyTorch version,
 device and thread count. Per-epoch wall times appear in the logs and are
 excluded from the deterministic history CSV. Exact equality across different
 hardware or software versions is not asserted.
-
-## Third-party licences
-
-- **BiomedParse v1 weights** by Zhao, Gu, Yang and colleagues, Microsoft Research.
-  The [model weights](https://huggingface.co/microsoft/BiomedParse) are licensed
-  under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-  and distributed behind Microsoft’s research and development terms.
-  The [source repository](https://github.com/microsoft/BiomedParse/tree/db5c10782dab2377db4f68bbc03f71c54572e51b)
-  uses Apache-2.0. Cite Zhao et al., *A foundation model for joint segmentation,
-  detection and recognition of biomedical objects across nine modalities*,
-  Nature Methods 22, 166–176 (2025), [doi:10.1038/s41592-024-02499-w](https://doi.org/10.1038/s41592-024-02499-w).
-  This trial adapts inference to local assets and records the source commit,
-  model checksum, and weights licence. See [the GPU handoff guide](AUTO_TRIAL_GPU.md).
-- **SAM ViT-B** by Kirillov and colleagues, Meta AI Research, is distributed
-  under Apache-2.0. [Repository and checkpoint documentation](https://github.com/facebookresearch/segment-anything).
