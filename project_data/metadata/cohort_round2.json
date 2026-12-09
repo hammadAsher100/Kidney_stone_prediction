@@ -1,0 +1,14 @@
+{
+  "allowed_splits": [
+    "train"
+  ],
+  "cap": 4,
+  "counts": {
+    "Cyst": 342,
+    "Normal": 342,
+    "Stone": 342,
+    "Tumor": 342
+  },
+  "sampling": "duplicate-group round robin with minimum maximum NCC",
+  "seed": 2027
+}

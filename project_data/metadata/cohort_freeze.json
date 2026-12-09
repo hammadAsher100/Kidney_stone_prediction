@@ -5,8 +5,8 @@
     "reason": "no human annotators available",
     "retired_count": 30
   },
-  "frozen_at": "2026-12-08T00:15:37+05:00",
-  "git_commit": "c9feede34bfab3ac5bee53fcc279d9416b76c848",
+  "frozen_at": "2026-12-09T15:26:55+05:00",
+  "git_commit": "f9c1efe3b8b73a161e0633c03ca54b07bbb9712c",
   "git_dirty": true,
   "masks": {
     "aggregate_sha256": "38a81ab0d8afb36bd7073e819573f216879c7c835c2978885853842eed30ddfd",
@@ -116,5 +116,11 @@
   "round1_test_rows": 105,
   "round1_test_sha256": "4b5640d1bd12dd2bcb0f6bae84098613773296094315e81f5ca0a16c2c18ea88",
   "test_rows": 105,
-  "test_rows_sha256": "4b5640d1bd12dd2bcb0f6bae84098613773296094315e81f5ca0a16c2c18ea88"
+  "test_rows_sha256": "4b5640d1bd12dd2bcb0f6bae84098613773296094315e81f5ca0a16c2c18ea88",
+  "train_expansion": {
+    "previous_freeze_sha256": "c34cbdfcf3f125fa3eca439aabe0d3e6b65517e8824d2060c4cfcfb5fa3718b3",
+    "reason": "train-set expansion",
+    "round2_sha256": "472514ffbd78032066535dd21073a69af5b9eb8cac20361968ba52eabe8da5fa",
+    "rows": 1368
+  }
 }
