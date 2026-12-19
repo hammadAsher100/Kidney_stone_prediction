@@ -21,7 +21,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600}hr{border:0;borde
 <button id="save">Save progress</button><button class="primary" id="submit">Export review</button></header>
 <main><section>
 <nav><button id="prev">Previous</button><select id="pick" aria-label="Frame"></select><button id="next">Next</button>
-<span id="count"></span><span style="flex:1"></span><select id="zoom" aria-label="Zoom"><option value="0">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></nav>
+<span id="count"></span><button id="pending">Next pending</button><span style="flex:1"></span><select id="zoom" aria-label="Zoom"><option value="0">Fit</option><option value="1">100%</option><option value="2">200%</option><option value="4">400%</option></select></nav>
 <div id="view"><canvas id="ct" aria-label="CT image"></canvas></div>
 <div class="row"><button id="point">New center</button><button id="box">Box</button><button id="polygon">Boundary</button><button id="undo">Undo</button><button id="hide">Hide marks</button></div>
 <p id="hint"></p><small id="position"></small><div id="message" role="alert"></div>
@@ -122,6 +122,29 @@ canvas.onclick=e=>{
  if(mode==="polygon")r.lesions[active].polygon.push([x,y]);
  update();
 };
+$("pending").onclick=()=>{
+ for(let offset=1;offset<=frames.length;offset++){
+  const n=(i+offset)%frames.length;
+  if(cases[frames[n].id].status==="pending")return openFrame(n);
+ }
+ say("All frames have a response.");
+};
+function simpleBoundary(poly){
+ const n=poly.length, cross=([x,y],[u,v],[a,b])=>(u-x)*(b-y)-(v-y)*(a-x);
+ if(n<3||n>1024||new Set(poly.map(String)).size!==n)return false;
+ let area=0;
+ for(let j=0;j<n;j++){
+  const a=poly[j],b=poly[(j+1)%n];
+  area+=cross([0,0],a,b);
+  for(let k=0;k<j-1;k++){
+   if(!k&&j===n-1)continue;
+   const c=poly[k],d=poly[k+1];
+   if([0,1].some(t=>Math.max(a[t],b[t])<Math.min(c[t],d[t])||Math.max(c[t],d[t])<Math.min(a[t],b[t])))continue;
+   if(cross(a,b,c)*cross(a,b,d)<=0&&cross(c,d,a)*cross(c,d,b)<=0)return false;
+  }
+ }
+ return area!==0;
+}
 function download(final){
  const obj={packet,schema,cases,final,independent:$("independent").checked};
  for(const k of ["reviewer","role","date"])obj[k]=$(k).value.trim();
@@ -129,16 +152,20 @@ function download(final){
   if(!obj.reviewer||!obj.role||!obj.date||!obj.independent)return say("Complete the review record and independent reading declaration.");
   if(Object.values(cases).every(r=>r.status==="pending"))return say("No readings recorded.");
   for(const [code,r] of Object.entries(cases)){
-   const fail=t=>say(code+" · "+t);
+   const fail=t=>{if(code!==frames[i].id)openFrame(frames.findIndex(f=>f.id===code));say(code+" · "+t)};
    if(r.status==="present"&&!r.lesions.length)return fail("Add a center.");
    if((r.status==="uncertain"||r.ambiguous)&&!r.notes.trim())return fail("Explain uncertainty.");
    if(r.status==="pending"&&(r.notes||r.ambiguous))return fail("Resolve unfinished notes.");
+   if(new Set(r.lesions.map(l=>String(l.point))).size!==r.lesions.length)return fail("Remove the duplicate center.");
    for(const l of r.lesions){
-    if(l.polygon.length&&l.polygon.length<3)return fail("Finish or undo the boundary.");
+    if(l.box&&(l.box[0]>=l.box[2]||l.box[1]>=l.box[3]))return fail("Redraw the box with two opposite corners.");
+    if(l.polygon.length&&!simpleBoundary(l.polygon))return fail("Finish or redraw the boundary without repeated points or crossing edges.");
     if(l.box&&[l.point,...l.polygon].some(([x,y])=>x<l.box[0]||x>l.box[2]||y<l.box[1]||y>l.box[3]))return fail("Box must contain the center and boundary.");
     if(l.polygon.length){const path=new Path2D();l.polygon.forEach(p=>path.lineTo(...p));path.closePath();if(!ctx.isPointInPath(path,...l.point))return fail("Boundary must contain the center.")}
    }
   }
+  const remaining=Object.values(cases).filter(r=>r.status==="pending").length;
+  if(remaining&&!confirm(remaining+" unread. Export a partial review? Cancel to continue reading."))return;
  }
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:"application/json"}));a.download=final?"review.json":"progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false;say("Check your downloads before closing.");
 }
@@ -146,7 +173,11 @@ $("save").onclick=()=>download(false);$("submit").onclick=()=>download(true);
 $("file").onchange=async e=>{
  try{
  const obj=JSON.parse(await e.target.files[0].text());
- if(obj.packet!==packet||obj.schema!==schema||Object.keys(obj.cases).length!==frames.length||frames.some(f=>obj.cases[f.id].sha256!==f.sha256))throw Error();
+ if(obj.packet!==packet||obj.schema!==schema||Object.keys(obj.cases).length!==frames.length||frames.some(f=>{
+  const r=obj.cases[f.id];
+  return r.sha256!==f.sha256||r.width!==f.width||r.height!==f.height||!Array.isArray(r.lesions)||
+   !["present","absent","uncertain","pending"].includes(r.status);
+ }))throw Error();
  if(dirty&&!confirm("Replace unsaved work?"))return;
  cases=obj.cases;for(const k of ["reviewer","role","date"])$(k).value=obj[k];
  $("independent").checked=obj.independent;dirty=false;openFrame(0);

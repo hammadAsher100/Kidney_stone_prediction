@@ -1,0 +1,37 @@
+PRIVATE RESEARCH REVIEW   |   START HERE
+
+Extract both files to a private folder. Open CystReview.html in Chrome or
+Edge on a desktop. No installation, sign-in or internet is needed. If you
+see any previous answers on first opening, stop and contact the sender.
+Review independently before seeing any predictions or other readers' work.
+
+1. Examine the entire frame, including both renal regions where visible.
+   Use Fit, 100%, 200% or 400% and scroll. Assess only what this single
+   image supports. There are no adjacent slices or calibrated CT values.
+   Choose Present for a visible renal cyst, Absent for a confident negative,
+   or Uncertain if visibility or interpretation is unclear. Explain uncertainty
+   in Notes. Flag difficult cases for adjudication. Leave unread frames Pending.
+2. If Present, choose New center and click the center of one lesion.
+   Select Box and click opposite corners enclosing it when confident.
+   For a clear margin select Boundary and click around it, staying inside
+   the box. It closes automatically. Do not repeat the first point or cross
+   the outline. Skip unsupported boxes or contours. Never guess.
+3. Repeat New center for every additional lesion. Use Active location to
+   select a mark. Undo the last edit or Remove a location and redraw.
+   Hide marks to check the original. Next pending finds unread frames.
+4. Use Save progress often and before closing. Confirm progress.json is in
+   Downloads. There is no autosave. Reopen the same HTML, choose Resume JSON
+   and select your latest progress file. Keep all copies private.
+
+BEFORE RETURNING
+[ ] Check the recorded count. Aim for 42 of 42. Leave unread frames pending.
+[ ] Check all locations and notes. Include no patient identifiers.
+[ ] Enter your real name or accountable ID, professional role and review date.
+    Attest to independent reading only if true. Otherwise contact the sender.
+[ ] Save progress, then choose Export review. Resolve any highlighted issues.
+    Confirm review.json was downloaded. A progress file is not a submission.
+[ ] Reply to the sender through the same approved private transfer channel.
+    Attach only the latest review.json. If no secure return channel was
+    supplied, request one before sending. Do not post files to GitHub.
+[ ] Keep a private progress copy until receipt is confirmed, then follow
+    the agreed retention policy.

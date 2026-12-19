@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import cv2
 import numpy as np
@@ -95,7 +96,7 @@ def audit():
     return records
 
 
-def build():
+def reader_html():
     data = []
     for code,m in audit().items():
         path = PACK/"blind"/(code+".jpg")
@@ -103,9 +104,29 @@ def build():
         data.append(dict(id=code,width=m["width"],height=m["height"],sha256=m["sha256"],
                          src="data:image/jpeg;base64,"+base64.b64encode(path.read_bytes()).decode()))
     source = Path(__file__).with_name("reference_reader.html").read_text(encoding="utf8")
+    return source.replace("__FRAMES__",json.dumps(data)).replace("__PACK__",KEY_SHA)
+
+
+def build():
     target = PACK/"CystReview.html"
-    target.write_text(source.replace("__FRAMES__",json.dumps(data)).replace("__PACK__",KEY_SHA),encoding="utf8")
-    print(target,len(data),"frames")
+    target.write_text(reader_html(),encoding="utf8")
+    print(target,"42 frames")
+
+
+def package():
+    html = reader_html()
+    guide = (ROOT/"REVIEWER_START.txt").read_text(encoding="utf8")
+    target = PACK/"IndependentReview-v2.zip"
+    with tempfile.TemporaryDirectory(dir=PACK) as d:
+        archive = Path(d)/target.name
+        with ZipFile(archive,"x") as z:
+            for name,text in [("READ_ME.txt",guide),("CystReview.html",html)]:
+                z.writestr(ZipInfo(name),text.encode("utf8"),compress_type=ZIP_DEFLATED)
+        if target.exists():
+            require(digest(target)==digest(archive),"Existing package differs. Preserve it before rebuilding.")
+        else:
+            archive.rename(target)
+    print(target,digest(target))
 
 
 def point(p,w,h):
@@ -237,11 +258,14 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     commands = parser.add_subparsers(dest="action",required=True)
     commands.add_parser("build")
+    commands.add_parser("package")
     submit = commands.add_parser("import")
     submit.add_argument("file",type=Path)
     submit.add_argument("version")
     args = parser.parse_args()
     if args.action=="build":
         build()
+    elif args.action=="package":
+        package()
     else:
         ingest(args.file,args.version)

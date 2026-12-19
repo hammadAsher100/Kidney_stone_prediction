@@ -51,6 +51,20 @@ def main():
         page.fill("#role","software test")
         page.fill("#date","2026-01-01")
         page.check("#independent")
+        page.select_option("#zoom","1")
+        page.click("#point")
+        click(90,100)
+        page.click("#submit")
+        expect(page.locator("#message")).to_contain_text("duplicate center")
+        page.click("#undo")
+        page.click("#point")
+        click(210,210)
+        with page.expect_download() as multiple:
+            page.click("#submit")
+        multi = json.loads(multiple.value.path().read_bytes())["cases"]["R001"]
+        assert len(multi["lesions"])==2 and validate_case(multi,frame) is None
+        page.click("#remove")
+        assert not page.evaluate("simpleBoundary([[0,0],[6,6],[6,0],[0,6]])")
         with page.expect_download() as final:
             page.click("#submit")
         obj = json.loads(final.value.path().read_bytes())
