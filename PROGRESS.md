@@ -57,3 +57,9 @@ All 180 tests passed. After an initial upload timeout, browser verification pass
 All saved heatmap peaks failed to reach box IoU 0.1 on 117 of 200 training Cysts. Four group-held-out MSER rankers increased images with any accurate box from 12 to 31 at IoU 0.5, but only nine ranked first. Cyst Dice on 129 less-similar frames was 0.0509 versus 0.0597 for the heatmap and 0.1333 for E0. Combining three regions increased false positives. Eleven of 17 comparable linked pairs had reference Dice below 0.1. Saved a review queue without changing labels.
 
 Retained deployed E0 and kept validation and sealed test data out of candidate selection. All 187 tests and both browser checks passed. See [Cyst search](CYST_SEARCH.md) for failure attribution, matched proposal budgets, controls, uncertainty and reproduction.
+
+### Cyst supervision and ranking intervention
+
+Reproduced four original heads exactly. Downweighting discordant training examples yielded positive-frame Dice 0.10151 versus 0.10415 for a group-matched placebo, with a paired difference interval spanning zero. Interleaving proposals covered 21 of 203 reference components through rank five at IoU 0.5 but retained only eight first hits. Context ranking increased Normal foreground. Retained E0 and kept the sealed test partition closed.
+
+Prepared a 42-frame blind review archive with eight separately reserved cases. No independent responses were available and no labels changed. All 191 tests and browser checks passed. See [Cyst supervision](SUPERVISION.md) for case-level evidence, controls, limitations and reproduction.
