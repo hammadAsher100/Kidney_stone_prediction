@@ -37,3 +37,7 @@ Two fixed reflection rules were evaluated first on 108 Cysts connected to round-
 ### Tumor transfer mechanisms
 
 On the frozen fallback triggers, A covered 16,989 reference pixels before and after reflection on validation. In the four transfer triggers A had only 1,019 overlapping pixels and 10,446 false pixels. Reflection removed the only overlap (tumor_02276, raw Dice 0.65488) and kept 612 false pixels. Two transfer cases ranked no reference pixels in the top reference-sized area, one ranked 69% but remained below the decision boundary. Mask resize round-trip Dice exceeded 0.986 in both cohorts. The checks reproduced earlier fallback FP totals. The small number of triggered groups and shared automated sources do not establish overfitting or independent reference quality. See outputs/spatial_study/tumor.csv.
+
+### Shift veto on Cyst component removal
+
+The remote-only rule removed a high-overlap prediction (Dice 0.744). A follow-up veto preserved an entire candidate if either of two additional shifted views supported it. This preserved every existing detection, but removed only 18 pixels from one false component on 92 transfer cases and none in the original group cohort. No rule met the gate in both training cohorts, so the validation Cyst set was not used for further decisions. Three unit tests passed. Reproduction and quantitative limits are recorded in GENERALIZATION.md.

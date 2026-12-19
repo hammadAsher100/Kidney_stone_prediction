@@ -34,6 +34,13 @@ def decode(old,mirror,mode):
     return np.isin(ids,np.unique(ids[near & old]))
 
 
+def guard(old, remote, support):
+    """Veto removal for the entire component if any aligned view supports it."""
+    ids,_ = ndi.label(old,np.ones((3,3)))
+    keep = np.unique(ids[old & support])
+    return remote | np.isin(ids,keep)
+
+
 def interval(rows):
     blocks = defaultdict(lambda:np.zeros(6))
     for r in rows:
