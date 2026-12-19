@@ -69,3 +69,14 @@ Prepared a 42-frame blind review archive with eight separately reserved cases. N
 All 42 frames remain pending. The offline reader supports centers, boxes, optional boundaries, uncertainty flags and reviewer provenance. Versioned submissions separate the 34 historical and eight reserve records. Historical comparison requires a matching external confirmation record. No medical reviews, corrected labels or new model scores were produced. Retained E0 and did not train or access the sealed test partition.
 
 All 205 tests passed, along with synthetic browser review and deployed application checks. See [review handoff](REVIEW_HANDOFF.md) for the private reviewer package, coordinator protocol, scoring and limitations.
+
+### Independent acquisition and external feasibility
+
+The [v2 handoff](REVIEW_HANDOFF.md) is ready for private delivery. All 42 cases are still pending. No qualified submissions or confirmed corrections exist. The 34 historical cases remain separate from the eight reserved cases. The sealed test partition stayed closed.
+
+- b858866 checks source and blind bytes, original mask provenance, pending identities, duplicate JSON keys and geometry.
+- e7c8cea packages the offline reader and return checklist. All 42 original frames rendered offline. Only synthetic fixtures exercised editing and submission.
+- d7e2e8d checked five public KiTS23 training masks and corresponding scan headers. One case supplied 71 cyst-positive slices. See [external assessment and conditional transfer protocol](EXTERNAL_REFERENCES.md).
+- 1105a31 separates first-choice errors from missing top-three candidates for confirmed historical positives with complete extents.
+
+All 216 automated tests passed. Browser checks passed for the reader, upload, inference, overlays, downloads, charts, mobile navigation and eight examples. No new training or deployment. E0 remains at historical mean Dice 0.30565 against automatic masks. This measures reference agreement without independent medical validation.
