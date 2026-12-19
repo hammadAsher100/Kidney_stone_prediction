@@ -27,3 +27,9 @@ Fixed-scale four-view alignment improved 14 and worsened 3 of 92 training Cysts 
 The pinned BiomedParse CPU kidney prompt ran on all 64 abnormal validation images. On Cyst frames 9713 of 9783 false foreground pixels were disconnected from the reference. On Stone frames 400 of 454 were disconnected. No abnormal mask vanished during 512-grid resizing. Hard intersection with this uncertain proxy would retain only 1/5 Cyst and 7/14 Stone detections. The figure and per-case diagnostic records are under outputs/localization_study. See LOCALIZATION_STUDY.md for methods and limitations. No labels were rewritten.
 
 All 170 tests passed. Browser checks passed for upload, inference, overlays, JSON and PNG downloads, validation metrics download, all pages, eight examples, three gallery views and mobile layout. All model comparisons used CPU. No push or change to E0, classifier, GPU checkpoints or test partition.
+
+### Spatial component experiments and repository protection
+
+Reconciled against proposals_branch d31b9be and the nine commits through 57f8b7c. The private pre-change source snapshot under outputs/preservation/57f8b7c was verified byte for byte. Narrow ignore rules cover new case artifacts without changing tracked data.
+
+Two fixed reflection rules were evaluated first on 108 Cysts connected to round-one groups and 92 outside those groups. Strict reflection lost 8 and 3 detections respectively. The remote-only rule kept unsupported regions near a supported one and abstained without any anchor. It reduced false regions from 132 to 104 and 240 to 200 but lost one and two detections. Neither passed the training gate. No validation Cysts were scored for these two rules. Two regression tests passed.
