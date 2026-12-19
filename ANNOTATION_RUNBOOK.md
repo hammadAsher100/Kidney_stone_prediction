@@ -24,7 +24,7 @@ abnormal image, draw one rectangle per lesion in LabelMe and save it under
 label. Register the prompt before proposing:
 
     python -m src.kidney_ct review_annotation prompted --config configs/config.yaml --image images/Cyst/cyst_00524.jpg --actor annotator_1
-    .venv-annotate\Scripts\python.exe -m src.kidney_ct propose_masks --config configs/config.yaml --image images/Cyst/cyst_00524.jpg
+    .venv\Scripts\python.exe -m src.kidney_ct propose_masks --config configs/config.yaml --image images/Cyst/cyst_00524.jpg
 
 The example image is illustrative; substitute a row from the cohort CSV. SAM
 timing logs report device, hardware, seconds per image, and mean seconds per
@@ -97,7 +97,7 @@ were difficult to see.
 ### Prepare AI annotation batches
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct make_ai_batches --config configs/config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct make_ai_batches --config configs/config.yaml
 ```
 
 The command writes local ZIPs and `batches_index.csv` to
@@ -115,7 +115,7 @@ LabelMe schema is a format example. Its image path is a placeholder.
 Check a returned ZIP without changing project data:
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct import_external_proposals --config configs/config.yaml --archive returned.zip --batch batch_01_test_cyst --proposal-tool-override "Proposer Name" --dry-run
+.venv/Scripts/python.exe -m src.kidney_ct import_external_proposals --config configs/config.yaml --archive returned.zip --batch batch_01_test_cyst --proposal-tool-override "Proposer Name" --dry-run
 ```
 
 After review, omit `--dry-run` to import the top LabelMe polygon for each
@@ -130,7 +130,7 @@ approves them.
 ### Automatic annotation trial
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct prepare_auto_trial --config configs/config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct prepare_auto_trial --config configs/config.yaml
 ```
 
 The trial samples ten TRAIN cohort rows per abnormal class with the project seed.
@@ -161,7 +161,7 @@ It never marks a proposal approved or replaces a human correction or approved
 mask. Compare eligible proposals with recorded human masks using:
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct compare_proposals --config configs/config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct compare_proposals --config configs/config.yaml
 ```
 
 This writes `outputs/reports/proposal_quality.csv`. The small-lesion report is

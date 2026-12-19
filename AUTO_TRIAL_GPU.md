@@ -49,7 +49,7 @@ time was measured.
 
        $env:HF_TOKEN = Read-Host "Hugging Face read token" -MaskInput
        try {
-           .venv-auto/Scripts/python.exe -B -m src.kidney_ct.biomedparse_v1 --output outputs/annotation_checkpoints/biomedparse_v1.pt
+           .venv/Scripts/python.exe -B -m src.kidney_ct.biomedparse_v1 --output outputs/annotation_checkpoints/biomedparse_v1.pt
        } finally {
            Remove-Item Env:HF_TOKEN -ErrorAction SilentlyContinue
        }

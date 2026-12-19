@@ -7,7 +7,12 @@ the repository root. Phase 1 was tested on Windows with the pinned dependencies
 in requirements.txt. The dependency installation command is needed only for a
 fresh environment.
 
-    python -m pip install -r requirements.txt
+From PowerShell, create the shared environment once, then activate it before
+running the commands below. Git is required for Segment Anything.
+
+    if (!(Test-Path .venv)) { python -m venv .venv }
+    .\.venv\Scripts\Activate.ps1
+    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
     python -m src.kidney_ct phase1 --config configs/config.yaml
     python -m pytest
 
@@ -158,7 +163,7 @@ train-only cohort from the repository root. Run the model stage in the
 offline `KidneyCT-Ubuntu` environment with the local checkpoint and tokenizer.
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct annotate_batch --config configs/config.yaml --prepare
+.venv/Scripts/python.exe -m src.kidney_ct annotate_batch --config configs/config.yaml --prepare
 wsl.exe -d KidneyCT-Ubuntu -u root --cd (Get-Location).Path --exec /usr/bin/env CUDA_VISIBLE_DEVICES= HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 /opt/kidney-ct-biomedparse/venv/bin/python -B -m src.kidney_ct annotate_batch --config configs/config.yaml
 ```
 
@@ -382,8 +387,8 @@ the locked final test. The V1 test result remains the first result in the record
 <!-- END PHASE4 RULES -->
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct train_segmentation --config configs/config.yaml
-.venv-annotate/Scripts/python.exe -m src.kidney_ct evaluate_segmentation --config configs/config.yaml --checkpoint <best_checkpoint.pt> --final
+.venv/Scripts/python.exe -m src.kidney_ct train_segmentation --config configs/config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct evaluate_segmentation --config configs/config.yaml --checkpoint <best_checkpoint.pt> --final
 ```
 
 Training uses eligible masks from the selected annotation rounds and all-zero
@@ -427,10 +432,10 @@ WSL environment. E1 uses `outputs/segmentation/e1_config.yaml`. Then use the
 saved E1 checkpoint and the historical V1 checkpoint for validation selection.
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct train_segmentation --config outputs/segmentation/e1_config.yaml
-.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_experiments select --config configs/config.yaml --v1 <v1-checkpoint> --e1 <e1-checkpoint>
-.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_experiments test --config configs/config.yaml --final
-.venv-annotate/Scripts/python.exe -m src.kidney_ct.segmentation_submission --config configs/config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct train_segmentation --config outputs/segmentation/e1_config.yaml
+.venv/Scripts/python.exe -m src.kidney_ct.segmentation_experiments select --config configs/config.yaml --v1 <v1-checkpoint> --e1 <e1-checkpoint>
+.venv/Scripts/python.exe -m src.kidney_ct.segmentation_experiments test --config configs/config.yaml --final
+.venv/Scripts/python.exe -m src.kidney_ct.segmentation_submission --config configs/config.yaml
 ```
 
 Selection records the validation grid, classifier-conditioned and reference
@@ -449,7 +454,7 @@ using random tensors with `segmentation_cpu_timing --config configs/config.yaml`
 For an isolated learnability check, run:
 
 ```powershell
-.venv-annotate/Scripts/python.exe -m src.kidney_ct segmentation_overfit --config configs/config.yaml --synthetic
+.venv/Scripts/python.exe -m src.kidney_ct segmentation_overfit --config configs/config.yaml --synthetic
 ```
 
 This fits one fixed batch of eight generated phantoms with augmentation disabled
