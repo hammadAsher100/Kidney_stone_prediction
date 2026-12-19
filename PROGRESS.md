@@ -13,3 +13,7 @@ A different hypothesis was to preserve every nonempty E0 Tumor mask and rescue o
 ### Transfer check for the selective Tumor fallback
 
 The fixed rule was replayed on 18 moderate-tier training slices in 13 connected groups, excluding the high-tier A segmentation pool and original round-one training groups. All routed to Tumor. Four triggered rescue, none gained overlap and one added 612 false pixels. Both methods scored Tumor Dice 0.44621 and detected 10/18. The classifier may have seen these training images. This check is neither a patient-independent holdout nor a substitute for external validation. Keep E0. The check verified unique paths and reconciled false-pixel changes against the totals in outputs/localization_study/transfer.json.
+
+### Sampling grid ablation
+
+The 768 results motivated a fixed-scale test. Average E0 logits after inverse alignment of four translations spaced 16 pixels apart, with no wraparound. Cyst Dice rose to 0.13361 and detection to 6/19. Stone Dice fell to 0.39715 and small Stone Dice to 0.34536. The joint mean was 0.30611 with a paired 95% change interval from -0.00944 to +0.00833. No deployment. Original-view predictions matched E0. Two synthetic alignment tests and seven related tests passed. See outputs/localization_study/phase.json and phase.csv.
