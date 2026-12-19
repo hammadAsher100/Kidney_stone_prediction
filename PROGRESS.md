@@ -45,3 +45,9 @@ The remote-only rule removed a high-overlap prediction (Dice 0.744). A follow-up
 ### Generalization verification
 
 Retained E0 (SHA256 34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0). The full suite passed 173 tests. Browser verification passed CT upload, classification, overlays, JSON and PNG exports, all pages, responsive navigation and eight validation examples in three views. No new Cyst candidate qualified for validation. The sealed partition was not used. See [Generalization checks](GENERALIZATION.md).
+
+### Predicted-region segmentation research
+
+Trained Cyst heatmap and native Stone proposal specialists. On the fixed 79-image classifier-routed replay, mean Dice was 0.30565 for E0, 0.33653 for the Cyst arm and 0.29351 for the Stone arm. Cyst detections rose from 5 to 8 of 19, but three groups accounted for 92.4% of the gain. Both Cyst localization strategies underperformed E0 on less similar development images. Stone precision regressed. Retained E0 with no deployment changes. Metrics use unverified automatic masks. No sealed test data or new GPU resources were used.
+
+All 180 tests passed. After an initial upload timeout, browser verification passed inference, overlays, JSON and PNG downloads, charts, all pages, mobile navigation and eight examples in three modes. See [two-stage experiments](TWO_STAGE.md) for the protocol, results, sensitivity checks and reproduction commands.
