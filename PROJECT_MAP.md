@@ -143,7 +143,7 @@ The abnormal totals match every abnormal row in `image_mask_manifest.csv`. Addin
 Run the app from the repository root in PowerShell.
 
 ```powershell
-.\.venv-annotate\Scripts\python.exe -m streamlit run app/streamlit_app.py
+.\.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py
 ```
 
 ## Largest folders
@@ -155,7 +155,7 @@ Largest repository-root directories in the inventory.
 | [outputs/](./outputs/) | 12,493 | 9,819,079,448 |
 | [project_data/](./project_data/) | 14,310 | 1,988,432,624 |
 | [Dataset/](./Dataset/) | 12,447 | 1,688,641,536 |
-| [.venv-annotate/](./.venv-annotate/) | 3,626 | 226,438,280 |
+| Local Python environment (excluded from inventory) | - | - |
 | [src/](./src/) | 97 | 1,565,576 |
 | [tests/](./tests/) | 40 | 729,088 |
 

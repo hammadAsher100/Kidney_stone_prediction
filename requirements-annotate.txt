@@ -1,8 +1,0 @@
--r requirements.txt
-labelme==5.8.1
-osam==0.2.3
-onnxruntime==1.23.2
-opencv-python-headless==4.12.0.88
-torch==2.11.0
-torchvision==0.26.0
-segment-anything @ git+https://github.com/facebookresearch/segment-anything.git@dca509fe793f601edb92606367a655c15ac00fdf
