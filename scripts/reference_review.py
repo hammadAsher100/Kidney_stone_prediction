@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT/"outputs/cyst_reference_pack"
 KEY_SHA = "6d6efc24b70fdc5fb601825129b35f3bc770136cd32052e479eadbeb7add8434"
 SCHEMA = "cyst-review-2"
+ORIGINALS_SHA = "a79ef559a5664755439e4a4b233997897f0954ba17c7408e454af44da16cbbc5"
 
 
 def digest(path):
@@ -30,6 +31,20 @@ def rows(path):
 def require(test,reason):
     if not test:
         raise ValueError(reason)
+
+
+def parse_record(raw):
+    def unique(pairs):
+        result = dict(pairs)
+        require(len(result)==len(pairs),"Duplicate JSON field")
+        return result
+
+    def invalid(value):
+        raise ValueError("Invalid JSON number")
+
+    record = json.loads(raw,object_pairs_hook=unique,parse_constant=invalid)
+    require(type(record) is dict,"Expected JSON object")
+    return record
 
 
 def key():
@@ -59,8 +74,19 @@ def audit():
     groups = {links[n] for n in reserve}
     require(len(records)==42 and len(groups)==len(reserve)==8 and not groups & blocked,"Group overlap")
     require(len({r["sha256"] for r in records.values()})==42,"Duplicate frame")
-    for r in records.values():
+    manifest = {r["image"]:r for r in cohort}
+    originals = {code:[manifest[r["image"]]["mask_sha256"],manifest[r["image"]]["annotation_method"]]
+                 for code,r in records.items() if r["role"]=="historical"}
+    require(sha256(json.dumps(originals,sort_keys=True).encode()).hexdigest()==ORIGINALS_SHA,
+            "Original mask manifest or provenance changed")
+    for code,r in records.items():
         require(training.get(r["image"])==r["group"],"Training split changed")
+        require(digest(ROOT/"project_data"/r["image"])==r["sha256"]==
+                digest(PACK/"blind"/(code+".jpg")),"Source or blind frame changed")
+        if r["role"]=="historical":
+            row = manifest[r["image"]]
+            require(row["image_sha256"]==r["sha256"] and
+                    digest(ROOT/row["mask_path"])==row["mask_sha256"],"Original reference changed")
     for p in rows(base/"balanced_500_duplicate_audit.csv"):
         for a,b in (("first","second"),("second","first")):
             if p[a] in reserve:
@@ -105,8 +131,15 @@ def simple(poly):
     return True
 
 
-def validate_case(r,m):
+def validate_frame(r,m):
+    fields = {"sha256","width","height","lesions","status","ambiguous","notes"}
+    require(type(r) is dict and fields<=r.keys(),"Missing case fields")
+    require(type(r["width"]) is int and type(r["height"]) is int,"Invalid frame dimensions")
     require(r["sha256"]==m["sha256"] and (r["width"],r["height"])==(m["width"],m["height"]),"Frame changed")
+
+
+def validate_case(r,m):
+    validate_frame(r,m)
     lesions = r["lesions"]
     require(type(lesions)==list and r["status"] in ("present","absent","uncertain")
             and bool(lesions)==(r["status"]=="present"),"Check status and lesions")
@@ -115,14 +148,20 @@ def validate_case(r,m):
     w,h = m["width"],m["height"]
     mask = np.zeros((h,w),np.uint8)
     complete = r["status"]!="uncertain"
+    centers = set()
     for lesion in lesions:
+        require(type(lesion) is dict and "point" in lesion and
+                lesion.keys()<={"point","box","polygon"},"Invalid lesion fields")
         x,y = point(lesion["point"],w,h)
+        require((x,y) not in centers,"Repeated lesion center")
+        centers.add((x,y))
         box = lesion.get("box")
         poly = lesion.get("polygon",[])
         if box is not None:
             require(type(box)==list and len(box)==4,"Invalid box")
             l,t = point(box[:2],w,h)
             u,v = point(box[2:],w,h)
+            require(l<u and t<v,"Box needs two distinct corners with width and height")
             require(l<=x<=u and t<=y<=v,"Center outside box")
         require(type(poly)==list and len(poly)<=1024,"Invalid polygon")
         if not poly:
@@ -148,14 +187,18 @@ def ingest(path,version):
     records = audit()
     dest = version_path(version)
     require(not dest.exists(),"Version exists")
-    obj = json.loads(path.read_bytes())
+    raw = path.read_bytes()
+    obj = parse_record(raw)
+    require(set(obj)=={"schema","packet","final","reviewer","role","date","independent","cases"},
+            "Unexpected submission fields")
     require(obj.get("final") is True,"Progress files are not submissions")
     require(obj["schema"]==SCHEMA and obj["packet"]==KEY_SHA,"Packet mismatch")
     for k in ("reviewer","role","date"):
         require(isinstance(obj[k],str) and obj[k].strip(),"Missing "+k)
-    require(date.fromisoformat(obj["date"])<=date.today(),"Future review date")
+    reviewed = date.fromisoformat(obj["date"])
+    require(reviewed.isoformat()==obj["date"] and reviewed<=date.today(),"Invalid review date")
     require(obj["independent"] is True,"Independent reading not attested")
-    require(set(obj["cases"])==set(records),"Unexpected case list")
+    require(type(obj["cases"]) is dict and set(obj["cases"])==set(records),"Unexpected case list")
     dest.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         stage = Path(tmp)/version
@@ -167,8 +210,9 @@ def ingest(path,version):
                 if m["role"]!=part:
                     continue
                 r = obj["cases"][code]
+                validate_frame(r,m)
                 if r["status"]=="pending":
-                    require(not r["lesions"] and not r["notes"] and not r["ambiguous"],"Unfinished case "+code)
+                    require(r["lesions"]==[] and r["notes"]=="" and r["ambiguous"] is False,"Unfinished case "+code)
                     continue
                 try:
                     mask = validate_case(r,m)
@@ -181,7 +225,7 @@ def ingest(path,version):
                     item["mask_sha256"] = digest(png)
                 responses[code] = item
             payload = dict(version=version,partition=part,verification="submitted",responses=responses,
-                           submitted_sha256=digest(path),**{k:obj[k] for k in
+                           submitted_sha256=sha256(raw).hexdigest(),**{k:obj[k] for k in
                            ("schema","packet","reviewer","role","date","independent")})
             (directory/"annotations.json").write_text(json.dumps(payload,indent=2),encoding="utf8")
         require(any(r["status"]!="pending" for r in obj["cases"].values()),"No reviews")

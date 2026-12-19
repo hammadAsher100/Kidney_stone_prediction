@@ -7,12 +7,45 @@ LESION = dict(point=[4,4],box=[2,2,6,6],polygon=[[2,2],[6,2],[6,6],[2,6]])
 CASE = dict(**META,status="present",lesions=[LESION],ambiguous=False,notes="")
 
 
+@pytest.mark.parametrize("raw",['{"cases":{"A":1,"A":2}}','{"x":NaN}', '[]'])
+def test_strict_submission(raw):
+    with pytest.raises(ValueError):
+        rr.parse_record(raw)
+
+
+@pytest.mark.parametrize("lesions",[[LESION,LESION],[None],[dict(point=[4,4],box=[4,2,4,6])],
+                                    [dict(point=[4,4],polgyon=[])]])
+def test_unsupported_geometry(lesions):
+    with pytest.raises(ValueError):
+        rr.validate_case(CASE|dict(lesions=lesions),META)
+
+
+def test_partial_submission_validates_pending_identity(tmp_path,monkeypatch):
+    monkeypatch.setattr(rr,"PACK",tmp_path)
+    monkeypatch.setattr(rr,"audit",lambda:{"A":META,"B":META|dict(role="reserve")})
+    path = tmp_path/"fixture.json"
+    pending = CASE|dict(status="pending",lesions=[])
+    data = dict(schema=rr.SCHEMA,packet=rr.KEY_SHA,final=True,independent=True,
+                reviewer="fixture",role="test",date="2025-01-01",cases={"A":CASE,"B":pending})
+    for bad in (dict(sha256="edited"),dict(width=10.0),dict(lesions=None),dict(ambiguous=0)):
+        data["cases"]["B"] = pending|bad
+        path.write_text(json.dumps(data))
+        with pytest.raises(ValueError):
+            rr.ingest(path,"v1")
+        assert not rr.version_path("v1").exists()
+    data["cases"]["B"] = pending
+    path.write_text(json.dumps(data))
+    rr.ingest(path,"v1")
+    payload = json.loads((rr.version_path("v1")/"reserve/annotations.json").read_bytes())
+    assert payload["responses"]=={} and payload["submitted_sha256"]==rr.digest(path)
+
+
 def test_no_implied_masks():
     assert rr.validate_case(CASE,META).sum()==25
     for k in ("point","box"):
-        lesion = dict(point=[4,4])
+        lesion = dict(point=[8,8])
         if k=="box":
-            lesion["box"]=[2,2,6,6]
+            lesion["box"]=[7,7,9,9]
         assert rr.validate_case(CASE|dict(lesions=[LESION,lesion]),META) is None
     assert not rr.validate_case(CASE|dict(status="absent",lesions=[]),META).any()
     assert rr.validate_case(CASE|dict(status="uncertain",lesions=[],notes="test"),META) is None

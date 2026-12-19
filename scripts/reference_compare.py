@@ -104,8 +104,9 @@ def compare(version,confirmation):
     key = rr.audit()
     folder = rr.version_path(version)/"historical"
     path = folder/"annotations.json"
-    payload = json.loads(path.read_bytes())
-    confirm(payload,confirmation,rr.digest(path))
+    raw = path.read_bytes()
+    payload = rr.parse_record(raw)
+    confirm(payload,confirmation,rr.sha256(raw).hexdigest())
     rr.require(payload["version"]==version and payload["responses"],"No historical reviews for this version")
     manifest = {r["image"]:r for r in rr.rows(rr.ROOT/"outputs/balanced_500/balanced_500_manifest.csv")}
     old = {r["name"]:r for r in json.loads((rr.ROOT/"outputs/cyst_regions/cases.json").read_bytes())}
@@ -155,4 +156,4 @@ if __name__=="__main__":
     parser.add_argument("version")
     parser.add_argument("confirmation",type=Path)
     args = parser.parse_args()
-    print(compare(args.version,json.loads(args.confirmation.read_bytes()))["overall"])
+    print(compare(args.version,rr.parse_record(args.confirmation.read_bytes()))["overall"])
