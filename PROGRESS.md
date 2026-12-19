@@ -63,3 +63,9 @@ Retained deployed E0 and kept validation and sealed test data out of candidate s
 Reproduced four original heads exactly. Downweighting discordant training examples yielded positive-frame Dice 0.10151 versus 0.10415 for a group-matched placebo, with a paired difference interval spanning zero. Interleaving proposals covered 21 of 203 reference components through rank five at IoU 0.5 but retained only eight first hits. Context ranking increased Normal foreground. Retained E0 and kept the sealed test partition closed.
 
 Prepared a 42-frame blind review archive with eight separately reserved cases. No independent responses were available and no labels changed. All 191 tests and browser checks passed. See [Cyst supervision](SUPERVISION.md) for case-level evidence, controls, limitations and reproduction.
+
+### Independent reference review handoff
+
+All 42 frames remain pending. The offline reader supports centers, boxes, optional boundaries, uncertainty flags and reviewer provenance. Versioned submissions separate the 34 historical and eight reserve records. Historical comparison requires a matching external confirmation record. No medical reviews, corrected labels or new model scores were produced. Retained E0 and did not train or access the sealed test partition.
+
+All 205 tests passed, along with synthetic browser review and deployed application checks. See [review handoff](REVIEW_HANDOFF.md) for the private reviewer package, coordinator protocol, scoring and limitations.
