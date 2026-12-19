@@ -43,6 +43,8 @@ def theme() -> None:
               vertical-align:middle; margin-right:.35rem;}
     </style>
     """)
+    from .workspace_style import workspace_style
+    workspace_style()
 
 
 def brand(name: str, green: list[int]) -> tuple[BytesIO, BytesIO]:

@@ -123,36 +123,11 @@ def handle_input(ctx: Context, filename: str, content: bytes) -> None:
 
 
 def render(ctx: Context) -> None:
-    with st.container(border=True, key="card_hero"):
-        heading("CT image analysis", "Analyze a kidney CT slice",
-                "Upload a slice or choose a test sample to see the model’s prediction.")
-        st.caption("The upload check measures similarity to the training data. A non-kidney CT may still pass.")
-        st.html('<a class="ct-action" href="#ct-image-input">Choose a CT image</a>')
-        source = st.pills("Image source", ["Upload image", "Load a sample from the test split"],
-                          default="Upload image", key="ct_source")
+    from .sample_picker import picker
+    chosen = picker(ctx, ["jpg", "jpeg", "png"])
     st.caption(DISCLAIMER)
     if ctx.segmentation.get("use_ai_masks_without_review"):
         st.caption(AI_MASK_BANNER)
-    chosen = None
-    st.html('<div id="ct-image-input" style="scroll-margin-top:75px"></div>')
-    if source == "Upload image":
-        limits = ctx.settings["upload"]
-        size = limits["max_bytes"] / (1024 ** 2)
-        st.caption(f"JPG, JPEG or PNG · application limit {size:g} MiB · minimum "
-                   f"{limits['min_width']} × {limits['min_height']} pixels")
-        uploaded = st.file_uploader("Upload a CT slice", type=["jpg", "jpeg", "png"], key="ct_upload")
-        if uploaded is not None:
-            chosen = uploaded.name, uploaded.getvalue()
-    elif source:
-        samples = {r["relative_path"]: r["class"] for r in ctx.retained_test()}
-        sample = st.selectbox("Test sample", list(samples), index=None,
-                              format_func=lambda p: f"{p.rsplit('/', 1)[-1]} · {samples[p]}")
-        if sample:
-            try:
-                path = ctx.data / sample
-                chosen = path.name, path.read_bytes()
-            except OSError:
-                st.error("The selected test image is unavailable.")
     if chosen:
         handle_input(ctx, *chosen)
     else:

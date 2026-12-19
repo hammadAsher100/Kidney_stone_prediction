@@ -10,32 +10,12 @@ import streamlit as st
 from .components import heading
 from .context import csv_rows, json_data
 
-CLASSES = ("Normal", "Cyst", "Tumor", "Stone")
-
-
-def select_cases(rows, split):
-    valid = {r["relative_path"]:r for r in split if r["split"]=="val" and r["is_duplicate_excluded"]=="false"}
-    selected = []
-    for label in CLASSES:
-        groups = set()
-        for row in sorted(rows,key=lambda r:r["image"]):
-            item = valid.get(row["image"])
-            if (not item or item["class"]!=label or row["category"]!=label
-                    or row["group"]!=item["group_id"] or row["group"] in groups):
-                continue
-            groups.add(row["group"])
-            selected.append(row)
-            if len(groups)==2:
-                break
-        if len(groups)!=2:
-            raise ValueError("Two verified validation groups are needed per class.")
-    return selected
+from .sample_picker import CLASSES, select_cases, samples
 
 
 def render(ctx):
-    heading("Development subset", "Test examples", "Two validation slices per class. The test archive remains sealed.")
-    st.subheader("Validation examples")
-    st.caption("Predictions come from the saved E0 replay. Automated reference contours are unverified.")
+    heading("Validation examples", "Compare CT samples",
+            "Two slices per class. Switch views to compare the saved E0 predictions with unverified automatic references.")
     root = ctx.workspace/"outputs/final_research"
     probe = json_data(ctx.workspace/"outputs/gpu/cuda_probe.json").get("sha256",{})
     split = ctx.data/"metadata/splits.csv"
@@ -45,6 +25,8 @@ def render(ctx):
                 or sha256(split.read_bytes()).hexdigest()!=probe.get("split")):
             raise ValueError("Replay mismatch")
         cases = select_cases(json.loads((root/"val.json").read_text()), csv_rows(split))
+        if [r["image"] for r in cases]!=[r["image"] for r,_ in samples(ctx)]:
+            raise ValueError("Gallery does not match the analyzer")
         images = []
         for row in cases:
             path = root/"val"/row["category"]/(Path(row["image"]).stem+".npz")
@@ -59,6 +41,14 @@ def render(ctx):
         st.info("The verified validation gallery is unavailable. Rebuild the local replay.")
         return
     mode = st.radio("View", ["Original CT","Prediction","Reference"], horizontal=True)
+    if mode!="Original CT":
+        st.caption("Amber outlines show predicted regions." if mode=="Prediction" else
+                   "Teal outlines show automatic reference regions.")
+    with st.container(key="ct_gallery"):
+        render_grid(cases,images,mode)
+
+
+def render_grid(cases,images,mode):
     for start in (0,4):
         for i,col in enumerate(st.columns(4), start):
             row = cases[i]
@@ -71,9 +61,14 @@ def render(ctx):
                 pixels[region & ~binary_erosion(region,iterations=2)] = (
                     (48,232,191) if mode=="Reference" else (255,179,63))
                 image = Image.fromarray(pixels)
-            with col.container(border=True):
+            with col.container(key=f"slice_{i}"):
                 st.markdown(f"**{row['category']} · {i%2+1}**")
                 st.image(ImageOps.pad(image,(480,400),color="black"),width="stretch")
-                st.caption(f"Predicted {row['label']} · {int((mask>0).sum()):,} "
-                           f"{'reference' if mode=='Reference' else 'predicted'} pixels")
-                st.caption(Path(row["image"]).name)
+                if mode=="Original CT":
+                    st.caption(f"{image.width} × {image.height} px · {Path(row['image']).stem}")
+                else:
+                    count = int((mask>0).sum())
+                    description = "reference" if mode=="Reference" else "predicted"
+                    st.caption(f"{count:,} {description} pixels")
+                    if mode=="Prediction":
+                        st.caption(f"Model class · {row['label']}")
