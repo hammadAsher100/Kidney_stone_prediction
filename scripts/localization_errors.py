@@ -9,8 +9,10 @@ from scipy import ndimage as ndi
 
 if __package__:
     from .localization_cases import OUT, NAMES, validation
+    from .localization_score import consensus
 else:
     from localization_cases import OUT, NAMES, validation
+    from localization_score import consensus
 
 
 def error_parts(truth, pred, kidney):
@@ -29,6 +31,7 @@ def error_parts(truth, pred, kidney):
                 outside_fp=int((excess & ~kidney).sum()) if kidney.any() else None,
                 reference_inside=int((truth & kidney).sum()) if kidney.any() else None,
                 predicted_inside=int((pred & kidney).sum()) if kidney.any() else None,
+                retained_hit=bool((pred & truth & kidney).any()) if kidney.any() else None,
                 kidney_pixels=int(kidney.sum()))
 
 
@@ -41,7 +44,12 @@ def main():
         stem = Path(case["image"]).stem
         with Image.open(OUT/"kidney_proxy"/(stem+".png")) as mask:
             proxy = np.asarray(mask)>0
-        for arm,p in ([("E0",a),("A",b)] if k==2 else [("E0",a)]):
+        arms = {"E0":a}
+        if k==2:
+            arms["A"] = b
+            with np.load(OUT/"predictions"/(stem+".npz")) as z:
+                arms["StableA"] = consensus(z["rescue"],z["mirror"]) if "rescue" in z else a
+        for arm,p in arms.items():
             row = error_parts(y==k,p==k,proxy)
             resized = Image.fromarray(y).resize(
                 tuple(max(1,round(x*512/max(y.shape))) for x in y.shape[::-1]),Image.Resampling.NEAREST)
@@ -60,6 +68,8 @@ def main():
         stats[category+"_"+arm] = dict(
             outcomes={k:sum(r["outcome"]==k for r in subset) for k in ("empty","miss","partial","overlap")},
             available=len(known), ref_outside=sum(not r["reference_inside"] for r in known),
+            before_hits=sum(r["dice"]>0 for r in known),
+            gated_hits=sum(r["retained_hit"] for r in known),
             misses_inside=sum(r["outcome"]=="miss" and r["predicted_inside"]>0 for r in known),
             misses_outside=sum(r["outcome"]=="miss" and r["predicted_inside"]==0 for r in known),
             lost=sum(not r["resized_pixels"] for r in subset),

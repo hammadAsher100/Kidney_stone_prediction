@@ -21,3 +21,9 @@ The 768 results motivated a fixed-scale test. Average E0 logits after inverse al
 ### Cyst alignment transfer check
 
 Fixed-scale four-view alignment improved 14 and worsened 3 of 92 training Cysts outside the original round-one connected groups. All 92 had distinct group IDs. E0 Dice was 0.03673 versus 0.04025, with 16 versus 17 detections, 56325 versus 56502 false pixels and 240 versus 227 false components. The paired 95% change interval was +0.00061 to +0.00739 using 10,000 group draws and seed 42. Every native-view mask matched the saved E0 prediction. This supports a small alignment effect but leaves 75 of 92 references undetected. No change to deployment.
+
+### Localization diagnostics and verification
+
+The pinned BiomedParse CPU kidney prompt ran on all 64 abnormal validation images. On Cyst frames 9713 of 9783 false foreground pixels were disconnected from the reference. On Stone frames 400 of 454 were disconnected. No abnormal mask vanished during 512-grid resizing. Hard intersection with this uncertain proxy would retain only 1/5 Cyst and 7/14 Stone detections. The figure and per-case diagnostic records are under outputs/localization_study. See LOCALIZATION_STUDY.md for methods and limitations. No labels were rewritten.
+
+All 170 tests passed. Browser checks passed for upload, inference, overlays, JSON and PNG downloads, validation metrics download, all pages, eight examples, three gallery views and mobile layout. All model comparisons used CPU. No push or change to E0, classifier, GPU checkpoints or test partition.

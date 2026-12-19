@@ -21,3 +21,9 @@ def test_empty_prompt_is_unknown():
     row = error_parts(y,empty,empty)
     assert row["outcome"] == "empty" and row["reference_inside"] is None
     assert error_parts(y,~y,y)["outcome"] == "miss"
+
+
+def test_prompt_can_remove_real_overlap_with_the_reference():
+    y = np.eye(5,dtype=bool)
+    row = error_parts(y,y,~y)
+    assert row["dice"] == 1 and row["retained_hit"] is False
