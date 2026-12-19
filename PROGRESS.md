@@ -41,3 +41,7 @@ On the frozen fallback triggers, A covered 16,989 reference pixels before and af
 ### Shift veto on Cyst component removal
 
 The remote-only rule removed a high-overlap prediction (Dice 0.744). A follow-up veto preserved an entire candidate if either of two additional shifted views supported it. This preserved every existing detection, but removed only 18 pixels from one false component on 92 transfer cases and none in the original group cohort. No rule met the gate in both training cohorts, so the validation Cyst set was not used for further decisions. Three unit tests passed. Reproduction and quantitative limits are recorded in GENERALIZATION.md.
+
+### Generalization verification
+
+Retained E0 (SHA256 34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0). The full suite passed 173 tests. Browser verification passed CT upload, classification, overlays, JSON and PNG exports, all pages, responsive navigation and eight validation examples in three views. No new Cyst candidate qualified for validation. The sealed partition was not used. See [Generalization checks](GENERALIZATION.md).
