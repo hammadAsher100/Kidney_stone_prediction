@@ -17,3 +17,7 @@ The fixed rule was replayed on 18 moderate-tier training slices in 13 connected 
 ### Sampling grid ablation
 
 The 768 results motivated a fixed-scale test. Average E0 logits after inverse alignment of four translations spaced 16 pixels apart, with no wraparound. Cyst Dice rose to 0.13361 and detection to 6/19. Stone Dice fell to 0.39715 and small Stone Dice to 0.34536. The joint mean was 0.30611 with a paired 95% change interval from -0.00944 to +0.00833. No deployment. Original-view predictions matched E0. Two synthetic alignment tests and seven related tests passed. See outputs/localization_study/phase.json and phase.csv.
+
+### Cyst alignment transfer check
+
+Fixed-scale four-view alignment improved 14 and worsened 3 of 92 training Cysts outside the original round-one connected groups. All 92 had distinct group IDs. E0 Dice was 0.03673 versus 0.04025, with 16 versus 17 detections, 56325 versus 56502 false pixels and 240 versus 227 false components. The paired 95% change interval was +0.00061 to +0.00739 using 10,000 group draws and seed 42. Every native-view mask matched the saved E0 prediction. This supports a small alignment effect but leaves 75 of 92 references undetected. No change to deployment.
