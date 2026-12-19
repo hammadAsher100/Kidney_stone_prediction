@@ -40,6 +40,8 @@ def release(path,version):
             seen.add(code)
             if row["status"]!="pending":
                 meta = key[code]
+                if row["sha256"]!=meta["sha256"]:
+                    raise ValueError("Review packet changed")
                 data[meta["role"]][code] = validate(row,meta)
     if not any(data.values()):
         raise ValueError("No supplied reviews")

@@ -29,3 +29,24 @@ def test_point_release_requires_real_fields_and_matching_coordinates():
                    dict(points_json="[]"),dict(height="22"),dict(points_json="[[true,2]]")]:
         with pytest.raises(ValueError):
             validate(entry|change,meta)
+
+
+def test_release_separates_reserved_responses_and_rejects_stale_csv(tmp_path,monkeypatch):
+    import json
+    from scripts import cyst_release
+    monkeypatch.setattr(cyst_release,"OUT",tmp_path)
+    meta = dict(width=4,height=4,image="synthetic",sha256="new",role="reserve")
+    (tmp_path/"key.json").write_text(json.dumps({"R001":meta}))
+    csv = tmp_path/"synthetic.csv"
+    line = ("id,width,height,reviewer_or_role,date,status,points_json,notes,sha256\n"
+            "R001,4,4,test,2026-01-01,uncertain,[],test,old\n")
+    csv.write_text(line)
+    with pytest.raises(ValueError):
+        cyst_release.release(csv,"v1")
+    csv.write_text(line.replace("old","new"))
+    cyst_release.release(csv,"v1")
+    folder = tmp_path/"releases/v1"
+    assert "R001" in json.loads((folder/"reserve.json").read_text())["responses"]
+    assert not json.loads((folder/"historical.json").read_text())["responses"]
+    with pytest.raises(FileExistsError):
+        cyst_release.release(csv,"v1")
