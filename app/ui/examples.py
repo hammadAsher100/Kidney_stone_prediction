@@ -20,6 +20,11 @@ def example_key(row: dict[str, str]) -> tuple[bool, str]:
 
 
 def render(ctx: Context) -> None:
+    from .validation_gallery import render as gallery
+    gallery(ctx)
+
+
+def _legacy_archive(ctx: Context) -> None:
     heading("Held-out cases", "Test examples", "Review the saved predictions and reference outlines.")
     explanations = csv_rows(ctx.artifact("explanations"))
     try:
