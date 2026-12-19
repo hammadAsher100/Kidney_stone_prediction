@@ -16,6 +16,8 @@ pandas==2.3.3
 plotly==5.24.1
 
 # Annotation and reference review
+nibabel==5.3.2
+requests==2.34.2
 labelme==5.8.1
 osam==0.2.3
 onnxruntime==1.23.2
