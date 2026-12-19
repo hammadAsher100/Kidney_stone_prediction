@@ -1,6 +1,18 @@
 import numpy as np
 import pytest
-from scripts.reference_compare import agreement,confirm,measure,rr
+from scripts.reference_compare import agreement,confirm,measure,rr,localization
+
+
+def test_frozen_ranking_diagnosis_requires_complete_extent():
+    item = dict(top1=0,top3=0,proposals=[[0,0,2,2],[4,4,8,8],[10,10,12,12]])
+    lesion = dict(point=[5,5], box=[4,4,7,7])
+    result = localization(item,[lesion])
+    assert result["original_outcome"]=="proposal_miss"
+    assert result["reviewed_outcome"]=="ranking_miss"
+    assert result["reviewed_heat_top3"]==1
+    assert localization(item,[])=={}
+    assert localization(item,[lesion,dict(point=[9,9])])=={}
+    assert localization(item,[dict(box=[0,0,1,1])])["reviewed_outcome"]=="first_hit"
 
 
 def case(status="present",ambiguous=False,lesions=None):

@@ -70,13 +70,36 @@ def dice(a,b):
     return 2*int(np.logical_and(a,b).sum())/total if total else None
 
 
+def localization(item, lesions):
+    """Frame-level diagnostic only. Partial geometry cannot establish a proposal miss."""
+    boxes = [extent(t) for t in lesions]
+    if not boxes or None in boxes:
+        return {}
+    rr.require(len(item["proposals"])==3,"Expected three frozen proposals")
+    scores = [max(iou(p,b) for b in boxes) for p in item["proposals"]]
+
+    def outcome(first,best):
+        return "first_hit" if first>=.1 else "ranking_miss" if best>=.1 else "proposal_miss"
+
+    return dict(original_heat_top1=item["top1"],original_heat_top3=item["top3"],
+                reviewed_heat_top1=scores[0],reviewed_heat_top3=max(scores),
+                original_outcome=outcome(item["top1"],item["top3"]),
+                reviewed_outcome=outcome(scores[0],max(scores)))
+
+
 def agreement(cases):
     valid = [r for r in cases if "presence_agreement" in r]
     matches = [m for r in valid for m in r["matches"]]
     boxes = [m["iou"] for m in matches if m["iou"] is not None]
     masks = [r["dice"] for r in valid if r.get("dice") is not None]
     total = sum(r["box_count"] for r in valid)
-    return dict(submitted=len(cases),uncertain=sum(r["status"]=="uncertain" for r in cases),
+    transitions = {}
+    for r in valid:
+        if "reviewed_outcome" in r:
+            pair = r["original_outcome"]+" -> "+r["reviewed_outcome"]
+            transitions[pair] = transitions.get(pair,0)+1
+    return dict(localization_transitions=transitions,
+                submitted=len(cases),uncertain=sum(r["status"]=="uncertain" for r in cases),
                 ambiguous=sum(r["ambiguous"] for r in cases),scored=len(valid),
                 presence_agreement=sum(r["presence_agreement"] for r in valid)/len(valid) if valid else None,
                 missing=sum(r["missing"] for r in valid),unmatched=sum(r["unmatched"] for r in valid),
@@ -109,7 +132,8 @@ def compare(version,confirmation):
     confirm(payload,confirmation,rr.sha256(raw).hexdigest())
     rr.require(payload["version"]==version and payload["responses"],"No historical reviews for this version")
     manifest = {r["image"]:r for r in rr.rows(rr.ROOT/"outputs/balanced_500/balanced_500_manifest.csv")}
-    old = {r["name"]:r for r in json.loads((rr.ROOT/"outputs/cyst_regions/cases.json").read_bytes())}
+    archive = (rr.ROOT/"outputs/cyst_regions/cases.json").read_bytes()
+    old = {r["name"]:r for r in json.loads(archive)}
     cases = {}
     for code,r in payload["responses"].items():
         m = key[code]
@@ -132,9 +156,7 @@ def compare(version,confirmation):
         # Fixed out-of-fold detector predictions, read only after the external confirmation.
         if m["image"] in old and "presence_agreement" in result:
             item = old[m["image"]]
-            target = [extent(t) for t in r["lesions"] if extent(t)]
-            result["original_heat_top1"] = item["top1"]
-            result["reviewed_heat_top1"] = max((iou(item["proposals"][0],t) for t in target),default=None)
+            result.update(localization(item,r["lesions"]))
             if mask is not None:
                 with np.load(rr.ROOT/"outputs/final_research"/item["cache"]) as z:
                     rr.require(np.array_equal(z["truth"]==1,auto),"Archived reference changed")
@@ -143,6 +165,7 @@ def compare(version,confirmation):
         cases[code] = result
     all_rows = list(cases.values())
     report = dict(version=version,confirmation=confirmation,overall=agreement(all_rows),
+                  detector_archive_sha256=rr.sha256(archive).hexdigest(),
                   pending=34-len(cases),cases=cases,
                   by_source={k:agreement([r for r in all_rows if r["source"]==k])
                              for k in sorted({r["source"] for r in all_rows})})
