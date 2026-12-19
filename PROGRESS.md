@@ -33,3 +33,7 @@ All 170 tests passed. Browser checks passed for upload, inference, overlays, JSO
 Reconciled against proposals_branch d31b9be and the nine commits through 57f8b7c. The private pre-change source snapshot under outputs/preservation/57f8b7c was verified byte for byte. Narrow ignore rules cover new case artifacts without changing tracked data.
 
 Two fixed reflection rules were evaluated first on 108 Cysts connected to round-one groups and 92 outside those groups. Strict reflection lost 8 and 3 detections respectively. The remote-only rule kept unsupported regions near a supported one and abstained without any anchor. It reduced false regions from 132 to 104 and 240 to 200 but lost one and two detections. Neither passed the training gate. No validation Cysts were scored for these two rules. Two regression tests passed.
+
+### Tumor transfer mechanisms
+
+On the frozen fallback triggers, A covered 16,989 reference pixels before and after reflection on validation. In the four transfer triggers A had only 1,019 overlapping pixels and 10,446 false pixels. Reflection removed the only overlap (tumor_02276, raw Dice 0.65488) and kept 612 false pixels. Two transfer cases ranked no reference pixels in the top reference-sized area, one ranked 69% but remained below the decision boundary. Mask resize round-trip Dice exceeded 0.986 in both cohorts. The checks reproduced earlier fallback FP totals. The small number of triggered groups and shared automated sources do not establish overfitting or independent reference quality. See outputs/spatial_study/tumor.csv.
