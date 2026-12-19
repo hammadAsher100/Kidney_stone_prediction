@@ -1,12 +1,20 @@
 /Dataset/
 /dataset_raw/
 /project_data/images/
+# Keep new private case artifacts local. Already tracked files remain tracked.
+/project_data/annotations/**/*.json
+/project_data/proposals/**/*.json
+/project_data/masks/**/*.png
+/project_data/overlays/**/*.png
+/project_data/annotations.zip
+/project_data/overlays.zip
 /project_data/metadata/descriptor_cache.npy
 /project_data/metadata/pair_similarity.csv.gz
 /outputs/
 *.pt
 *.pth
 *.safetensors
+*.ckpt
 .venv*/
 __pycache__/
 .pytest_cache/
