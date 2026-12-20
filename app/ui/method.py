@@ -23,10 +23,10 @@ def render(ctx: Context) -> None:
         st.write("EXIF orientation correction and RGB conversion.")
         size = prep["image_size"]
         if prep.get("spatial_transform") == "letterbox":
-            st.write(f"Bilinear resize preserving aspect ratio, then pad to {size} Ã— {size} "
+            st.write(f"Bilinear resize preserving aspect ratio, then pad to {size} x {size} "
                      f"with intensity {prep['padding_value']}.")
         else:
-            st.write(f"Bilinear short-side resize to {prep['resize_size']} and a {size} Ã— {size} center crop.")
+            st.write(f"Bilinear short-side resize to {prep['resize_size']} and a {size} x {size} center crop.")
         st.write(f"Channel mean {prep['mean']} and standard deviation {prep['std']}.")
         if config:
             labels = {"architecture": "Architecture", "pretrained_weights_enum": "Weights",

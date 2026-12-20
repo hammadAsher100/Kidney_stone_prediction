@@ -53,8 +53,8 @@ def picker(ctx, extensions):
                 "Upload a CT slice", type=extensions, key=f"ct_upload_{revision}",
                 label_visibility="collapsed", on_change=upload_changed,
             )
-            st.caption(f"Up to {limits['max_bytes'] / 1048576:g} MiB Ã‚Â· Minimum "
-                       f"{limits['min_width']} Ãƒâ€” {limits['min_height']} px")
+            st.caption(f"Up to {limits['max_bytes'] / 1048576:g} MiB | Minimum "
+                       f"{limits['min_width']} x {limits['min_height']} px")
     st.subheader("Sample images")
     try:
         frames = samples(ctx)
@@ -71,6 +71,6 @@ def picker(ctx, extensions):
     index = st.session_state.get("ct_chosen_index")
     if index is not None:
         row, content = frames[index]
-        st.caption(f"Selected sample Ã‚Â· {sample_name(row, index)}")
+        st.caption(f"Selected sample | {sample_name(row, index)}")
         return row["file"], content
     return None
