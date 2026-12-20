@@ -25,6 +25,22 @@ This is an automated technical review and exact-image import. It is not a medica
 
 The count of 600 Stone training images is a cohort count, not a claim that all 600 masks are expert-verified. Existing pseudo-labels remain for 231 Stone training images. The 369 KSSD-derived references are external annotations with unverified provenance in this project.
 
+## E0 fine-tuning experiment on Colab T4
+
+To test whether the new references help, two fixed-budget fine-tunes started from the deployed E0 checkpoint (`34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0`). Each arm used 600 optimizer updates, batch size 4, AdamW at `1e-5`, weight decay `1e-4`, and the same confidence-tier weights. The full-frame arm used 512-pixel inputs. The crop arm used 256-pixel lesion-centered crops, with Stone crops taken at native image resolution to preserve tiny masks. Frozen classifier predictions and the existing class-conditioned decoder offsets were held fixed. The model was not selected by validation performance.
+
+| Model | Cyst Dice | Tumor Dice | Stone Dice | Macro Dice | Stone sensitivity | Stone precision | Small Stone Dice |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E0 | 0.1263 | 0.3738 | 0.4094 | 0.3032 | 0.636 | 0.587 | 0.3515 |
+| E0 + full-frame | 0.1629 | 0.3725 | 0.3893 | 0.3082 | 0.636 | 0.475 | 0.3329 |
+| E0 + lesion crops | 0.1282 | 0.3725 | 0.3796 | 0.2934 | 0.682 | 0.318 | 0.3242 |
+
+These are mean Dice values on 19 Cyst, 22 Tumor and 22 Stone positive validation cases, against the frozen automatic validation masks. The full-frame arm added 353 Stone false-positive pixels and 33 false-positive components compared with E0; the crop arm added 1,162 false-positive pixels and 38 components. Neither produced Stone false-positive pixels on the 15 Normal validation cases. Crop training raised Stone detection sensitivity by one validation case but lowered pixel precision and mean Dice. Small Stone Dice also fell in both arms.
+
+The full-frame macro Dice change was +0.0050, with a 95% paired group-bootstrap interval of -0.0094 to +0.0222. The crop arm changed macro Dice by -0.0097, interval -0.0281 to +0.0084. Both intervals include zero. Cyst Dice rose in the full-frame arm, but the Cyst cohort has only 19 validation cases and these references have been reused in previous project experiments. Manifest group IDs are not verified patient IDs. The results do not support replacing E0 or claiming improved generalization.
+
+The held-out final test set remained sealed. E0 remains deployed. Colab output, checkpoints, per-image CSVs and the paired bootstrap summary are local under `target_600/stone_study/kssd_e0_experiment/`; they were not added to GitHub. The external masks and metrics still measure agreement with reference annotations, not independent medical ground truth.
+
 ## Reproduction
 
 Keep the archive in an ignored local folder. The Kaggle metadata currently reports its license as `Unknown`; the KSSD paper says the original dataset authors permitted use/modification/redistribution with attribution. Do not publish the archive or derived masks until the applicable license is confirmed.
