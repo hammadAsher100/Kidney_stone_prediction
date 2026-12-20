@@ -156,3 +156,18 @@ def validate_input(image: Image.Image, classifier: Classifier, validator: InputV
     if distance > validator.distance_threshold:
         tier = UploadTier.WARN
     return GateReading(tier, "embedding distance", distance, validator.distance_threshold, validator.hard_cutoff)
+
+
+def validate_appearance(image: Image.Image, options: dict) -> GateReading:
+    """Run limited appearance checks when the private similarity bank is unavailable."""
+    chroma = inter_channel_difference(image)
+    threshold = options["color_threshold"]
+    if chroma > threshold:
+        reading = GateReading(UploadTier.REJECT, "color content", chroma, threshold)
+        raise GateRejection(UploadProblem.COLOR_CONTENT, "Strong color content does not resemble a grayscale CT slice.", reading)
+    minimum = options.get("minimum_dark_border_fraction", 0.0)
+    dark = dark_border_fraction(image)
+    if dark < minimum:
+        reading = GateReading(UploadTier.REJECT, "dark border fraction", dark, minimum)
+        raise GateRejection(UploadProblem.DISTRIBUTION, "The image has little dark background at its border.", reading)
+    return GateReading(UploadTier.WARN, "appearance only", None, 0.0)

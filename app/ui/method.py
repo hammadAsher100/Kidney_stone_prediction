@@ -11,20 +11,11 @@ from .context import Context, csv_rows, json_data
 
 def render(ctx: Context) -> None:
     heading("Methods", "Dataset and method", "Dataset composition, preprocessing and model configuration.")
-    metadata = ctx.data / "metadata"
-    source = Counter(r["class"] for r in csv_rows(metadata / "copy_manifest.csv"))
-    retained = Counter((r["class"], r["split"]) for r in csv_rows(metadata / "splits.csv")
-                       if r["is_duplicate_excluded"] == "false" and r.get("exclusion_reason", "none") == "none")
+    summary = json_data(ctx.workspace / "app/assets/runtime/dataset_summary.json")
     with st.container(border=True, key="card_dataset"):
         st.subheader("Dataset and split")
-        if source and retained:
-            st.dataframe([{"Class": name, "Original": source[name], **{s.title(): retained[name, s]
-                                                                        for s in ("train", "val", "test")}}
-                          for name in CLASSES], hide_index=True, width="stretch")
-            for split, caption in (("train", "Train"), ("val", "Validation"), ("test", "Test")):
-                st.write(f"{caption} · {sum(retained[name, split] for name in CLASSES):,}")
-        else:
-            st.info("Dataset counts are not available yet.")
+        st.dataframe(summary, hide_index=True, width="stretch")
+        st.caption("Retained split counts after duplicate exclusions.")
     with st.container(border=True, key="card_preprocess"):
         st.subheader("Model and preprocessing")
         config = json_data(ctx.model_dir / "training_config.json")
@@ -32,10 +23,10 @@ def render(ctx: Context) -> None:
         st.write("EXIF orientation correction and RGB conversion.")
         size = prep["image_size"]
         if prep.get("spatial_transform") == "letterbox":
-            st.write(f"Bilinear resize preserving aspect ratio, then pad to {size} × {size} "
+            st.write(f"Bilinear resize preserving aspect ratio, then pad to {size} Ã— {size} "
                      f"with intensity {prep['padding_value']}.")
         else:
-            st.write(f"Bilinear short-side resize to {prep['resize_size']} and a {size} × {size} center crop.")
+            st.write(f"Bilinear short-side resize to {prep['resize_size']} and a {size} Ã— {size} center crop.")
         st.write(f"Channel mean {prep['mean']} and standard deviation {prep['std']}.")
         if config:
             labels = {"architecture": "Architecture", "pretrained_weights_enum": "Weights",

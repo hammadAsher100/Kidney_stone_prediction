@@ -20,7 +20,7 @@ from src.kidney_ct.preprocessing import Letterbox
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
                                      decode_upload, load_classifier, load_segmenter, mask_views, mask_logits, predict)
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
-                                            load_input_validator, validate_input)
+                                            load_input_validator, validate_input, validate_appearance)
 from .approximate_overlay import mark_approximate
 from .components import heading, legend, png, stats
 from .context import Context
@@ -89,8 +89,10 @@ def input_validator(classifier_sha: str, bank_sha: str, ctx: Context):
             url = st.secrets.get("INPUT_VALIDATION_BANK_URL")
         except FileNotFoundError:
             url = None
-    if not url or not url.startswith("https://"):
-        raise ValueError("Configure the private input validation bank URL in Streamlit secrets.")
+    if not url:
+        return None
+    if not url.startswith("https://"):
+        raise ValueError("The private input validation bank URL must use HTTPS.")
     try:
         with urlopen(url, timeout=30) as response:
             data = response.read(32 * 1024 * 1024 + 1)
@@ -101,7 +103,7 @@ def input_validator(classifier_sha: str, bank_sha: str, ctx: Context):
     return load_input_validator(ctx.workspace, ctx.settings, data)
 
 
-def _gate(ctx: Context) -> InputValidator:
+def _gate(ctx: Context) -> InputValidator | None:
     return input_validator(ctx.settings["checkpoint_sha256"], ctx.settings["input_validation"]["bank_sha256"], ctx)
 
 
@@ -109,7 +111,8 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
     """Use the same upload validation for both uploaded and local sample bytes."""
     image = decode_upload(filename, content, UploadLimits(**ctx.settings["upload"]))
     classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
-    reading = validate_input(image, classifier, _gate(ctx))
+    gate = _gate(ctx)
+    reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
     localize = None
     policy_path = ctx.settings.get("localization_policy")
     if segmenter is not None and segmenter.class_conditioned and policy_path:
@@ -125,6 +128,10 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
 
 
 def _show_gate(reading: GateReading) -> None:
+    if reading.metric == "appearance only":
+        st.caption("Tier 2 · Appearance checks passed. Training-data similarity could not be checked.")
+        st.warning("This prediction has limited input verification and may be unreliable.")
+        return
     score = "unavailable" if reading.score is None else f"{reading.score:.5f}"
     limits = (f"warning threshold {reading.threshold:.5f} · hard cutoff {reading.hard_threshold:.5f}"
               if reading.hard_threshold is not None else f"threshold {reading.threshold:.5f}")

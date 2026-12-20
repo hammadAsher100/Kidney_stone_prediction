@@ -9,64 +9,20 @@ import streamlit as st
 CLASSES = ("Normal", "Cyst", "Tumor", "Stone")
 
 
-def select_cases(rows, split):
-    valid = {
-        r["relative_path"]: r
-        for r in split
-        if r["split"] == "val" and r["is_duplicate_excluded"] == "false"
-    }
-    selected = []
-    for label in CLASSES:
-        groups = set()
-        for row in sorted(rows, key=lambda r: r["image"]):
-            item = valid.get(row["image"])
-            if (
-                not item
-                or item["class"] != label
-                or row["category"] != label
-                or row["group"] != item["group_id"]
-                or row["group"] in groups
-            ):
-                continue
-            groups.add(row["group"])
-            selected.append(row)
-            if len(groups) == 2:
-                break
-        if len(groups) != 2:
-            raise ValueError("Two verified validation groups are needed per class.")
-    return selected
-
-
-@st.cache_data(show_spinner=False)
-def inventory(manifest: bytes, split: bytes):
-    import csv
-    from io import StringIO
-
-    records = json.loads(manifest)
-    rows = csv.DictReader(StringIO(split.decode("utf-8-sig")))
-    selected = select_cases(records, rows)
-    if len(records) != 8 or len({r["image_sha256"] for r in selected}) != 8:
-        raise ValueError("Expected eight distinct samples")
-    return selected
-
-
 def samples(ctx):
-    records = inventory(
-        Path(__file__).with_name("sample_cases.json").read_bytes(),
-        (ctx.data / "metadata/splits.csv").read_bytes(),
-    )
+    """Load the attributed, bundled public demonstration frames."""
+    root = ctx.workspace / "app/assets/samples"
+    records = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+    if len(records) != 8 or any(sum(r["category"] == c for r in records) != 2 for c in CLASSES):
+        raise ValueError("Expected two samples per class.")
     frames = []
     for row in records:
-        path = ctx.data / row["image"]
+        path = root / row["file"]
         content = path.read_bytes()
-        if sha256(content).hexdigest() != row["image_sha256"]:
-            raise ValueError("Sample image changed")
+        if sha256(content).hexdigest() != row["sha256"]:
+            raise ValueError("Sample image changed.")
         frames.append((row, content))
     return frames
-
-
-
-DEMO_INDICES = (0, 2, 4, 5, 6, 7)
 
 
 def choose(index):
@@ -97,8 +53,8 @@ def picker(ctx, extensions):
                 "Upload a CT slice", type=extensions, key=f"ct_upload_{revision}",
                 label_visibility="collapsed", on_change=upload_changed,
             )
-            st.caption(f"Up to {limits['max_bytes'] / 1048576:g} MiB · Minimum "
-                       f"{limits['min_width']} × {limits['min_height']} px")
+            st.caption(f"Up to {limits['max_bytes'] / 1048576:g} MiB Ã‚Â· Minimum "
+                       f"{limits['min_width']} Ãƒâ€” {limits['min_height']} px")
     st.subheader("Sample images")
     try:
         frames = samples(ctx)
@@ -106,7 +62,7 @@ def picker(ctx, extensions):
         st.info("Samples are unavailable. You can still upload a CT slice.")
         return (uploaded.name, uploaded.getvalue()) if uploaded is not None else None
     with st.container(key="ct_sample_buttons"):
-        for cols, indices in [(st.columns(3), DEMO_INDICES[:3]), (st.columns(3), DEMO_INDICES[3:])]:
+        for cols, indices in [(st.columns(4), range(4)), (st.columns(4), range(4, 8))]:
             for col, i in zip(cols, indices):
                 col.button(sample_name(frames[i][0], i), key=f"sample_button_{i}",
                            width="stretch", on_click=choose, args=(i,))
@@ -115,6 +71,6 @@ def picker(ctx, extensions):
     index = st.session_state.get("ct_chosen_index")
     if index is not None:
         row, content = frames[index]
-        st.caption(f"Selected sample · {sample_name(row, index)}")
-        return Path(row["image"]).name, content
+        st.caption(f"Selected sample Ã‚Â· {sample_name(row, index)}")
+        return row["file"], content
     return None
