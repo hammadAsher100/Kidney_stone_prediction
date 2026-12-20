@@ -3,7 +3,14 @@
 !/.gitignore
 !/README.md
 !/requirements.txt
+!/docs/
+/docs/*
+!/docs/generate_pipeline.py
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/pipeline.gif
 !/.streamlit/
+/.streamlit/secrets.toml
 !/app/
 !/src/
 /.local_archive/
