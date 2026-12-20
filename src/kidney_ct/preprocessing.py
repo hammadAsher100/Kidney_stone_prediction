@@ -1,7 +1,9 @@
 """Share checkpoint preprocessing between evaluation and application inference."""
 
+from functools import partial
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageOps
 import torch
 from torchvision import transforms
@@ -58,6 +60,10 @@ def evaluation_transform(parameters: dict) -> transforms.Compose:
     mode = parameters.get("spatial_transform", "resize_crop")
     if parameters.get("interpolation") != "bilinear":
         raise ValueError("Unsupported checkpoint image interpolation.")
+    channels = parameters.get("channels", len(parameters["mean"]))
+    if channels not in (1, 3):
+        raise ValueError("Unsupported checkpoint input channel count.")
+    convert = transforms.Lambda(partial(convert_image_mode, mode="L" if channels == 1 else "RGB"))
     side = parameters["image_size"]
     if mode == "letterbox":
         spatial = [Letterbox(side, parameters["padding_value"])]
@@ -68,12 +74,23 @@ def evaluation_transform(parameters: dict) -> transforms.Compose:
         ]
     else:
         raise ValueError(f"Unsupported checkpoint spatial transform: {mode}.")
-    return transforms.Compose([*spatial, transforms.ToTensor(), transforms.Normalize(parameters["mean"], parameters["std"])])
+    return transforms.Compose([convert, *spatial, transforms.ToTensor(),
+                               transforms.Normalize(parameters["mean"], parameters["std"])])
+
+
+def convert_image_mode(image: Image.Image, mode: str) -> Image.Image:
+    """Convert to the trained 8-bit input domain while preserving native geometry."""
+    if image.mode == "I" or image.mode.startswith("I;16"):
+        # Pillow's direct 16-bit-to-RGB conversion clips values above 255.
+        # Use the fixed unsigned PNG range so equivalent 8-bit and 16-bit slices agree.
+        pixels = np.clip(np.asarray(image), 0, 65535).astype(np.uint32)
+        image = Image.fromarray(((pixels + 128) // 257).astype(np.uint8))
+    return image.convert(mode)
 
 
 def app_tensor(image: Image.Image, preprocessing: dict) -> torch.Tensor:
-    """Decode orientation and color the same way as the classifier dataset."""
-    return evaluation_transform(preprocessing)(ImageOps.exif_transpose(image).convert("RGB"))
+    """Use evaluation preprocessing for both the classifier and its embedding gate."""
+    return evaluation_transform(preprocessing)(ImageOps.exif_transpose(image))
 
 
 def load_app_checkpoint(workspace: Path, settings: dict) -> dict:
@@ -82,3 +99,7 @@ def load_app_checkpoint(workspace: Path, settings: dict) -> dict:
     if digest(path) != settings["checkpoint_sha256"]:
         raise ValueError(f"App checkpoint SHA-256 mismatch: {path}.")
     return torch.load(path, map_location="cpu", weights_only=True)
+
+
+def restore_mask(labels: torch.Tensor, box: Letterbox, size: tuple[int, int]) -> Image.Image:
+    return box.inverse_mask(Image.fromarray(labels.cpu().numpy().astype(np.uint8)), size)

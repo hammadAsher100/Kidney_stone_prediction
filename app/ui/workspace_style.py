@@ -92,5 +92,12 @@ def workspace_style():
       .ct-library span {font-size:.76rem}
       .stApp .st-key-ct_gallery [class*="st-key-slice_"] {padding:8px}
     }
+    .stApp .st-key-ct_native_nav {background:white;border:1px solid #d6e2e4;border-radius:16px;padding:10px 16px;gap:12px;align-items:center}
+    .st-key-ct_native_nav [data-testid="stPageLink"] a {border-radius:9px;padding:8px 10px;color:#145653}
+    .st-key-ct_native_nav [data-testid="stPageLink"] a:hover {background:#e3f3ef}
+    @media(max-width:850px){.stApp .st-key-ct_native_nav {gap:4px;flex-wrap:wrap}}
+    .st-key-ct_sample_buttons button {min-height:42px;border-radius:10px}
+    .st-key-ct_sample_buttons button::before {content:none!important}
+    .st-key-ct_sample_buttons button p::before,.st-key-ct_sample_buttons button p::after {content:none!important}
     </style>
     """)
