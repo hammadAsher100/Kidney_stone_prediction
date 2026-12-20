@@ -1,0 +1,46 @@
+{
+  "architecture": "resnet18",
+  "pretrained": true,
+  "pretrained_weights_enum": "torchvision.models.ResNet18_Weights.IMAGENET1K_V1",
+  "pretrained_weights_url": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "pretrained_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "loss": "class-weighted cross entropy",
+  "optimizer": "AdamW",
+  "learning_rate_initial": 0.0003,
+  "weight_decay": 0.0001,
+  "scheduler": "ReduceLROnPlateau(mode=max, monitor=validation macro-F1)",
+  "scheduler_patience": 1,
+  "scheduler_factor": 0.5,
+  "batch_size": 32,
+  "image_size": 192,
+  "epochs_configured": 4,
+  "early_stopping_metric": "validation macro-F1",
+  "early_stopping_patience": 3,
+  "train_class_counts_post_dedup": {
+    "Normal": 3502,
+    "Cyst": 2299,
+    "Tumor": 1598,
+    "Stone": 952
+  },
+  "class_weights_formula": "n_train / (n_classes * class_count)",
+  "class_weights_train_only": [
+    0.5961593389511108,
+    0.9081122279167175,
+    1.3064768314361572,
+    2.193014621734619
+  ],
+  "class_weights_used_by_class": {
+    "Normal": 0.5961593389511108,
+    "Cyst": 0.9081122279167175,
+    "Tumor": 1.3064768314361572,
+    "Stone": 2.193014621734619
+  },
+  "parameter_count": 11178564,
+  "mixed_precision": false,
+  "device": "cpu",
+  "seed": 42,
+  "split_sha256": "3456f402e0330871063d6004ad0d8390bacd4495d47f11e3859606da8be6d63a",
+  "image_mask_manifest_sha256": "ec138d296981508917740d557e941b57c706eb6e9b55e8771aa9e192ef5a1d04",
+  "annotation_rounds_used": [],
+  "checkpoint_sha256": "7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1"
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "Class": "Normal",
+    "Original": 5077,
+    "Train": 3502,
+    "Val": 750,
+    "Test": 750
+  },
+  {
+    "Class": "Cyst",
+    "Original": 3709,
+    "Train": 2299,
+    "Val": 493,
+    "Test": 492
+  },
+  {
+    "Class": "Tumor",
+    "Original": 2283,
+    "Train": 1598,
+    "Val": 343,
+    "Test": 342
+  },
+  {
+    "Class": "Stone",
+    "Original": 1377,
+    "Train": 952,
+    "Val": 204,
+    "Test": 204
+  }
+]

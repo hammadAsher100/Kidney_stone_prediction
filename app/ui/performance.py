@@ -1,49 +1,39 @@
-"""Display archived model performance without running inference."""
+"""Show recorded classification and segmentation metrics."""
+from pathlib import Path
+import json
 
+import plotly.graph_objects as go
 import streamlit as st
 
-from .components import heading, saved_figure
-from .context import Context, json_data
+from .components import heading
+from .context import Context
 
 
 def render(ctx: Context) -> None:
-    heading("Evaluation", "Model performance", "Saved results from the selected checkpoint and held-out split.")
-    model, figures = ctx.model_dir, ctx.artifact("figures")
-    metrics = json_data(model / "test_metrics.json")
-    if metrics:
-        with st.container(border=True, key="card_classification"):
-            st.subheader("Classification test results")
-            st.metric("Macro-F1", f"{metrics['macro_f1']:.4f}")
-            st.dataframe([{"Class": label, "Precision": m["precision"], "Recall": m["recall"],
-                           "F1": m["f1"], "Support": m["image_count"]}
-                          for label, m in metrics["per_class"].items()], hide_index=True, width="stretch")
-    else:
-        st.info("Classification test results are not available yet.")
-    left, right = st.columns(2, gap="medium")
-    with left:
-        saved_figure(ctx.artifact("class_counts_figure"), "Class counts", "Original dataset")
-    with right:
-        saved_figure(figures / f"{model.name}_confusion_matrix.png", "Confusion matrix", "Test labels and predictions")
-    saved_figure(figures / f"{model.name}_loss_accuracy.png", "Learning curves", "Training and validation loss and accuracy")
-    with st.container(border=True, key="card_segmentation"):
-        st.subheader("Segmentation test results")
-        try:
-            segmentation = ctx.segmentation_report()
-        except ValueError as error:
-            st.warning(str(error))
-            segmentation = {}
-        if segmentation.get("use_ai_masks_without_review"):
-            st.caption("Dice and IoU measure agreement with AI-generated reference masks without human review.")
-        scores = segmentation.get("per_class", {})
-        if scores:
-            st.dataframe([{"Class": label, "Dice": m.get("dice"), "IoU": m.get("iou")} for label, m in scores.items()],
+    heading("Evaluation", "Model performance", "Recorded classification and segmentation results.")
+    metrics = json.loads((ctx.model_dir / "test_metrics.json").read_text(encoding="utf8"))
+    with st.container(border=True):
+        st.subheader("Classification test results")
+        a, b = st.columns(2)
+        a.metric("Classification accuracy", f"{metrics['accuracy']:.2%}")
+        b.metric("Macro F1", f"{metrics['macro_f1']:.2%}")
+        st.dataframe([{"Class": k, "Precision": v["precision"], "Recall": v["recall"],
+                       "F1": v["f1"], "Support": v["image_count"]}
+                      for k,v in metrics["per_class"].items()], hide_index=True, width="stretch")
+        chart = go.Figure(go.Bar(x=[v["f1"] for v in metrics["per_class"].values()],
+                                  y=list(metrics["per_class"]), orientation="h"))
+        chart.update_layout(title="Per-class F1", xaxis_range=[0,1], height=300)
+        st.plotly_chart(chart, width="stretch")
+    path = ctx.workspace / "app/assets/runtime/segmentation_metrics.json"
+    replay = json.loads(path.read_text(encoding="utf8"))
+    if replay["checkpoint"] == ctx.segmentation["checkpoint_sha256"]:
+        with st.container(border=True):
+            st.subheader("Segmentation performance")
+            st.caption("Validation overlap with AI-generated reference masks.")
+            average = replay["deployed"]["average"]
+            a, b = st.columns(2)
+            a.metric("Mean Dice", f"{average['dice']:.2%}")
+            b.metric("Mean IoU", f"{average['iou']:.2%}")
+            st.dataframe([{"Class": k, "Dice": v["dice"], "IoU": v["iou"]}
+                          for k,v in replay["deployed"]["per_class"].items()],
                          hide_index=True, width="stretch")
-        else:
-            st.info("Per-class Dice and IoU are not available yet.")
-        average = segmentation.get("average", {})
-        for key, label in (("dice", "Average Dice"), ("iou", "Average IoU")):
-            value = average.get(key)
-            st.write(f"{label} · {value:.4f}" if value is not None else f"{label} · Not available yet.")
-        for key, label in (("false_abnormal_images", "Normal test images with abnormal pixels"),
-                           ("false_abnormal_pixels", "False abnormal pixels on Normal test images")):
-            st.write(f"{label} · {segmentation.get(key, 'Not available yet.')}")

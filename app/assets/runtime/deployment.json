@@ -1,0 +1,27 @@
+{
+  "calibration_split": "val",
+  "checkpoint": "outputs/segmentation/20261208T073431022404/best_checkpoint.pt",
+  "checkpoint_sha256": "34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0",
+  "chosen_experiment": "E3",
+  "class_conditioned": true,
+  "classifier_sha256": "7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1",
+  "data": {
+    "cohort_freeze_sha256": "c34cbdfcf3f125fa3eca439aabe0d3e6b65517e8824d2060c4cfcfb5fa3718b3",
+    "decision_rules_commit": "a4aa3a802f3d32ac83cbecfea054626911d0014a",
+    "image_mask_manifest_sha256": "7a15facca71905af0d8944613d8d65046c8d0b5e1a1a5e5873bee863a08c7eab",
+    "split_sha256": "3456f402e0330871063d6004ad0d8390bacd4495d47f11e3859606da8be6d63a"
+  },
+  "offsets": [
+    0.0,
+    2.0,
+    -2.0,
+    2.0
+  ],
+  "seed": 42,
+  "selection_split": "val",
+  "sources": {
+    "E1": "34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0",
+    "V1": "23d92446066a7a9e5beaf12043a51bfc987934860e0d171679ce8d0bda1ba0bf"
+  },
+  "validation_mean_dice": 0.30565421283910627
+}

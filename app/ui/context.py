@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import yaml
+from src.kidney_ct.annotation_colors import DISPLAY_COLORS
 from src.kidney_ct.segmentation_artifacts import load_final_report
 
 
@@ -20,9 +21,10 @@ class Context:
     def load(cls, path: Path) -> "Context":
         config = yaml.safe_load(path.read_text(encoding="utf-8"))
         workspace = (path.parent / config["paths"]["workspace"]).resolve()
-        segmentation = {**config["segmentation"], "use_ai_masks_without_review":
-                        config["annotation"].get("use_ai_masks_without_review", False)}
-        return cls(workspace, workspace / config["paths"]["project_data"], config["app"], segmentation)
+        segmentation = {**config["segmentation"], "train_on_unreviewed_masks":
+                        config["annotation"].get("train_on_unreviewed_masks", False)}
+        app = {**config["app"], "colors": {name: list(rgb) for name, rgb in DISPLAY_COLORS.items()}}
+        return cls(workspace, workspace / config["paths"]["project_data"], app, segmentation)
 
     @property
     def model_dir(self) -> Path:

@@ -1,0 +1,50 @@
+[
+  {
+    "category": "Normal",
+    "image": "images/Normal/normal_00433.jpg",
+    "group": "group_00427",
+    "image_sha256": "97a81ea3313d3a06949f673f686b74abf0fbd92fc0aee2e202e7896709416a50"
+  },
+  {
+    "category": "Normal",
+    "image": "images/Normal/normal_00459.jpg",
+    "group": "group_00449",
+    "image_sha256": "04354f52d855258e27a385fa64e402d397c3d0f607b815cde1e39ebea8e06337"
+  },
+  {
+    "category": "Cyst",
+    "image": "images/Cyst/cyst_00137.jpg",
+    "group": "group_05214",
+    "image_sha256": "78d44ec13d730cec3de1471cefa94f0b32bb9166d02af973bdccff2501167c4a"
+  },
+  {
+    "category": "Cyst",
+    "image": "images/Cyst/cyst_00220.jpg",
+    "group": "group_05296",
+    "image_sha256": "3ea3c72be2ddd11cc648096346f7b0754f713b752d08dd8f5a924efcbf712a07"
+  },
+  {
+    "category": "Tumor",
+    "image": "images/Tumor/tumor_00011.jpg",
+    "group": "group_08797",
+    "image_sha256": "658bd1add108b1863fa199da08cfd2d9cfbea737584da6efe7c8af2183dcd6f4"
+  },
+  {
+    "category": "Tumor",
+    "image": "images/Tumor/tumor_00146.jpg",
+    "group": "group_08931",
+    "image_sha256": "d75d41e2b271fbdaf7b0d0926cf588d93703a47bfe882859a115f9fd889504d3"
+  },
+  {
+    "category": "Stone",
+    "image": "images/Stone/stone_00017.jpg",
+    "group": "group_11086",
+    "image_sha256": "cb8926e41aa215c8ef260fe3b7f0833ff074d1b01ed602d205ae62047b1de9f8"
+  },
+  {
+    "category": "Stone",
+    "image": "images/Stone/stone_00070.jpg",
+    "group": "group_11136",
+    "image_sha256": "82151628e0d174eb3da196ce557f65242c943f11332f1eb104b5ed01a199c273"
+  }
+]

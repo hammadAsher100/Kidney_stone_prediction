@@ -11,7 +11,7 @@ gatherUsageStats = false
 
 [server]
 headless = true
-address = "127.0.0.1"
+port = 8501
 maxUploadSize = 10 # Transport ceiling. App-level validation also reads app.upload.max_bytes.
 
 [client]

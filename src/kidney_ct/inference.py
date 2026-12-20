@@ -16,18 +16,19 @@ import torch
 from torch import nn
 from torchvision.models import resnet18
 
-from .classification import SmallCNN
+from .networks import SmallCNN
 from .config import CLASSES
 from .files import digest
-from .preprocessing import Letterbox, app_tensor, evaluation_transform, load_app_checkpoint
+from .preprocessing import Letterbox, app_tensor, convert_image_mode, evaluation_transform, load_app_checkpoint
 from .segmentation_artifacts import refuse_partial
 
 LOG = logging.getLogger(__name__)
 MASK_CLASSES = {1: "Cyst", 2: "Tumor", 3: "Stone"}
+UPLOAD_EXTENSIONS = ("jpg", "jpeg", "jfif", "png")
 
 
 class UploadProblem(str, Enum):
-    WRONG_TYPE = "Upload a JPG, JPEG, or PNG file."
+    WRONG_TYPE = "Upload a JPEG (JPG, JPEG, JFIF) or PNG file."
     TOO_LARGE = "This image exceeds the configured upload size or pixel limit."
     EMPTY = "This upload is empty."
     UNREADABLE = "This file could not be decoded as a valid image."
@@ -53,9 +54,7 @@ class UploadLimits:
 
 def decode_upload(filename: str, content: bytes, limits: UploadLimits) -> Image.Image:
     """Verify the encoded format before decoding an orientation-corrected RGB frame."""
-    formats = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG"}
-    expected = formats.get(Path(filename).suffix.lower())
-    if expected is None:
+    if Path(filename).suffix.lower().lstrip(".") not in UPLOAD_EXTENSIONS:
         raise UploadError(UploadProblem.WRONG_TYPE)
     if not content:
         raise UploadError(UploadProblem.EMPTY)
@@ -65,13 +64,13 @@ def decode_upload(filename: str, content: bytes, limits: UploadLimits) -> Image.
         with Image.open(BytesIO(content)) as image:
             if getattr(image, "n_frames", 1) != 1 or getattr(image, "is_animated", False):
                 raise UploadError(UploadProblem.MULTI_FRAME)
-            if image.format != expected:
+            if image.format not in {"JPEG", "PNG"}:
                 raise UploadError(UploadProblem.WRONG_TYPE)
             if image.width * image.height > limits.max_pixels:
                 raise UploadError(UploadProblem.TOO_LARGE)
             image.verify()
         with Image.open(BytesIO(content)) as image:
-            rgb = ImageOps.exif_transpose(image).convert("RGB")
+            rgb = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
     except UploadError:
         raise
     except Image.DecompressionBombError as exc:
@@ -108,6 +107,8 @@ class Prediction:
     mask_area: float | None = None
     region: str | None = None
     dominant_class: str | None = None
+    approximate: bool = False
+    evidence: np.ndarray | None = None
 
     @property
     def empty_mask(self) -> bool:
@@ -169,7 +170,7 @@ def read_segmentation_deployment(path: Path, checkpoint_sha256: str, classifier_
 
 
 def load_unet(path: Path, *, synthetic: bool = False) -> Segmenter:
-    from .segmentation import UNet
+    from .networks import UNet
 
     refuse_partial(path)
     payload = torch.load(path, map_location="cpu", weights_only=True)
@@ -186,11 +187,7 @@ def load_unet(path: Path, *, synthetic: bool = False) -> Segmenter:
 
 def segmenter_tensor(image: Image.Image, params: dict) -> torch.Tensor:
     """Share the grayscale preprocessing used by the segmentation dataset."""
-    if params.get("channels", 3) == 1:
-        from .segmentation import image_tensor
-
-        return image_tensor(image, params)
-    return evaluation_transform(params)(image.convert("RGB"))
+    return evaluation_transform(params)(image)
 
 
 @torch.inference_mode()
@@ -220,7 +217,7 @@ def decode_logits(logits: torch.Tensor, offsets: tuple[float, float, float, floa
 @torch.inference_mode()
 def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | None = None) -> Image.Image:
     """Predict class IDs and restore them to the original pixel grid."""
-    from .segmentation import restore_mask
+    from .preprocessing import restore_mask
 
     image = ImageOps.exif_transpose(image)
     params = segmenter.preprocessing
@@ -232,18 +229,24 @@ def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | No
 
 
 @torch.inference_mode()
-def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | None = None) -> Prediction:
+def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | None = None, *,
+            localize: Callable[[Image.Image, Segmenter, str], tuple[Image.Image | None, bool]] | None = None) -> Prediction:
     """Run the segmenter only for abnormal predictions and invert its mask geometry."""
     started = perf_counter()
-    image = ImageOps.exif_transpose(image).convert("RGB")
+    image = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
     logits = classifier.model(app_tensor(image, classifier.preprocessing).unsqueeze(0))
     if logits.shape != (1, 4) or not torch.isfinite(logits).all():
         raise ValueError("Classifier returned invalid scores.")
     scores = dict(zip(CLASSES, logits.softmax(dim=1)[0].cpu().tolist()))
     category = max(scores, key=scores.__getitem__)
     mask = area = region = dominant = None
+    approximate = False
     if category != "Normal" and segmenter is not None:
-        mask = predict_mask(image, segmenter, category=category)
+        if localize is None:
+            mask = predict_mask(image, segmenter, category=category)
+        else:
+            mask, approximate = localize(image, segmenter, category)
+    if mask is not None:
         pixels = np.asarray(mask)
         ys, xs = np.nonzero(pixels)
         area = len(xs) / pixels.size
@@ -254,11 +257,13 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
             region = f"{vertical} {horizontal} of the image"
     elapsed = perf_counter() - started
     LOG.info("Inference class=%s elapsed_seconds=%.3f", category, elapsed)
-    return Prediction(category, scores, elapsed, mask, area, region, dominant)
+    return Prediction(category, scores, elapsed, mask, area, region, dominant, approximate)
 
 
-def mask_views(image: Image.Image, mask: Image.Image, colors: dict) -> tuple[Image.Image, Image.Image]:
+def mask_views(image: Image.Image, mask: Image.Image, colors: dict, opacity: float = 0.38) -> tuple[Image.Image, Image.Image]:
     """Color each pixel by its mask ID and trace the inner edge of each region."""
+    if not 0 <= opacity <= 1:
+        raise ValueError("Overlay opacity must be between 0 and 1.")
     labels = np.asarray(mask)
     overlay = np.asarray(image.convert("RGB")).copy()
     colored = np.zeros_like(overlay)
@@ -266,7 +271,7 @@ def mask_views(image: Image.Image, mask: Image.Image, colors: dict) -> tuple[Ima
         inside = labels == value
         rgb = np.array(colors[category], dtype=float)
         colored[inside] = rgb
-        overlay[inside] = np.rint(.62 * overlay[inside] + .38 * rgb).astype(np.uint8)
+        overlay[inside] = np.rint((1-opacity) * overlay[inside] + opacity * rgb).astype(np.uint8)
         pad = np.pad(inside, 1)
         interior = pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
         overlay[inside & ~interior] = rgb

@@ -1,0 +1,218 @@
+{
+  "validation_images": 79,
+  "checkpoint": "34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0",
+  "reference": "unreviewed AI masks",
+  "classifier_confusion": [
+    [
+      15,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      19,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      23,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      21
+    ]
+  ],
+  "classifier_recall": {
+    "Normal": 1.0,
+    "Cyst": 1.0,
+    "Tumor": 1.0,
+    "Stone": 0.9545454545454546
+  },
+  "classifier_ece_10_bins": 0.009794961048077934,
+  "raw": {
+    "per_class": {
+      "Cyst": {
+        "images_scored": 30,
+        "dice": 0.06629816956306672,
+        "iou": 0.053283457383428746,
+        "pixel_precision": 0.05124938755512004,
+        "pixel_recall": 0.08001835985312117,
+        "component_precision": 0.05454545454545454,
+        "false_components": 52,
+        "overlap_detection": 0.15789473684210525
+      },
+      "Tumor": {
+        "images_scored": 32,
+        "dice": 0.2715177453107649,
+        "iou": 0.23526654853224716,
+        "pixel_precision": 0.5780885088277067,
+        "pixel_recall": 0.5237318430941844,
+        "component_precision": 0.24,
+        "false_components": 38,
+        "overlap_detection": 0.4782608695652174
+      },
+      "Stone": {
+        "images_scored": 35,
+        "dice": 0.21724341838825764,
+        "iou": 0.17104223641898839,
+        "pixel_precision": 0.48893166506256014,
+        "pixel_recall": 0.3670520231213873,
+        "component_precision": 0.37142857142857144,
+        "false_components": 22,
+        "overlap_detection": 0.5454545454545454
+      }
+    },
+    "average": {
+      "dice": 0.18501977775402975,
+      "iou": 0.15319741411155477
+    },
+    "stone_scoring": {
+      "all_stones": {
+        "images_scored": 35,
+        "dice": 0.21724341838825764,
+        "iou": 0.17104223641898839,
+        "pixel_precision": 0.48893166506256014,
+        "pixel_recall": 0.3670520231213873,
+        "component_precision": 0.37142857142857144,
+        "false_components": 22,
+        "overlap_detection": 0.5454545454545454
+      },
+      "minimum_original_gt_area_px2": 20,
+      "stones_at_or_above_minimum_area": {
+        "images_scored": 13,
+        "dice": 0.3709261628328055,
+        "iou": 0.29924813373557185
+      }
+    },
+    "false_abnormal_images": 2,
+    "false_abnormal_pixels": 2271,
+    "small_stone_dice": 0.30905328075139393,
+    "small_stone_images": 9
+  },
+  "deployed": {
+    "per_class": {
+      "Cyst": {
+        "images_scored": 20,
+        "dice": 0.11995714945895432,
+        "iou": 0.09668457749745903,
+        "pixel_precision": 0.069169404035664,
+        "pixel_recall": 0.11276009791921665,
+        "component_precision": 0.08928571428571429,
+        "false_components": 51,
+        "overlap_detection": 0.2631578947368421
+      },
+      "Tumor": {
+        "images_scored": 23,
+        "dice": 0.38758015078033736,
+        "iou": 0.3405566387120807,
+        "pixel_precision": 0.6755272897129101,
+        "pixel_recall": 0.5060944751321725,
+        "component_precision": 0.5,
+        "false_components": 11,
+        "overlap_detection": 0.4782608695652174
+      },
+      "Stone": {
+        "images_scored": 22,
+        "dice": 0.4094253382780271,
+        "iou": 0.3304760556375793,
+        "pixel_precision": 0.5868971792538672,
+        "pixel_recall": 0.46604046242774566,
+        "component_precision": 0.625,
+        "false_components": 9,
+        "overlap_detection": 0.6363636363636364
+      }
+    },
+    "average": {
+      "dice": 0.30565421283910627,
+      "iou": 0.255905757282373
+    },
+    "stone_scoring": {
+      "all_stones": {
+        "images_scored": 22,
+        "dice": 0.4094253382780271,
+        "iou": 0.3304760556375793,
+        "pixel_precision": 0.5868971792538672,
+        "pixel_recall": 0.46604046242774566,
+        "component_precision": 0.625,
+        "false_components": 9,
+        "overlap_detection": 0.6363636363636364
+      },
+      "minimum_original_gt_area_px2": 20,
+      "stones_at_or_above_minimum_area": {
+        "images_scored": 13,
+        "dice": 0.4495563830803665,
+        "iou": 0.3671445501102056
+      }
+    },
+    "false_abnormal_images": 0,
+    "false_abnormal_pixels": 0,
+    "small_stone_dice": 0.3514582735635367,
+    "small_stone_images": 9
+  },
+  "stone_flip": {
+    "per_class": {
+      "Cyst": {
+        "images_scored": 20,
+        "dice": 0.11995714945895432,
+        "iou": 0.09668457749745903,
+        "pixel_precision": 0.069169404035664,
+        "pixel_recall": 0.11276009791921665,
+        "component_precision": 0.08928571428571429,
+        "false_components": 51,
+        "overlap_detection": 0.2631578947368421
+      },
+      "Tumor": {
+        "images_scored": 23,
+        "dice": 0.38758015078033736,
+        "iou": 0.3405566387120807,
+        "pixel_precision": 0.6755272897129101,
+        "pixel_recall": 0.5060944751321725,
+        "component_precision": 0.5,
+        "false_components": 11,
+        "overlap_detection": 0.4782608695652174
+      },
+      "Stone": {
+        "images_scored": 22,
+        "dice": 0.4052255480487987,
+        "iou": 0.3253368357867733,
+        "pixel_precision": 0.5889464594127807,
+        "pixel_recall": 0.49277456647398843,
+        "component_precision": 0.625,
+        "false_components": 9,
+        "overlap_detection": 0.6363636363636364
+      }
+    },
+    "average": {
+      "dice": 0.3042542827626968,
+      "iou": 0.254192683998771
+    },
+    "stone_scoring": {
+      "all_stones": {
+        "images_scored": 22,
+        "dice": 0.4052255480487987,
+        "iou": 0.3253368357867733,
+        "pixel_precision": 0.5889464594127807,
+        "pixel_recall": 0.49277456647398843,
+        "component_precision": 0.625,
+        "false_components": 9,
+        "overlap_detection": 0.6363636363636364
+      },
+      "minimum_original_gt_area_px2": 20,
+      "stones_at_or_above_minimum_area": {
+        "images_scored": 13,
+        "dice": 0.4570789970992105,
+        "iou": 0.3780095006624541
+      }
+    },
+    "false_abnormal_images": 0,
+    "false_abnormal_pixels": 0,
+    "small_stone_dice": 0.33032612164264824,
+    "small_stone_images": 9
+  }
+}

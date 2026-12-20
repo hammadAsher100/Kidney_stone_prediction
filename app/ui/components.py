@@ -3,12 +3,13 @@
 from html import escape
 from io import BytesIO
 from pathlib import Path
+from functools import lru_cache
 
 from PIL import Image
 import streamlit as st
 
 
-DISCLAIMER = "Model prediction, not a medical diagnosis. Student project, not validated for clinical use."
+DISCLAIMER = "Research model output. Not for clinical diagnosis."
 
 
 def heading(eyebrow: str, title: str, description: str) -> None:
@@ -17,10 +18,21 @@ def heading(eyebrow: str, title: str, description: str) -> None:
     st.caption(description)
 
 
+@lru_cache(maxsize=16)
+def lucide(name: str) -> str:
+    """Render a bundled Lucide 0.468.0 asset at navigation size."""
+    if not name.replace("-", "").isalnum():
+        raise ValueError("Invalid icon")
+    svg = (Path(__file__).resolve().parents[1]/"assets/lucide"/f"{name}.svg").read_text(encoding="utf8")
+    svg = svg[svg.index("<svg"):].replace('width="24"', 'width="18"').replace('height="24"', 'height="18"')
+    return " ".join(svg.replace("<svg", '<svg aria-hidden="true" focusable="false"',1).split())
+
+
 def stats(values: list[tuple[str, str, str, str]]) -> None:
     fragments = []
     for icon, label, value, caption in values:
-        icon, label, value, caption = map(escape, (icon, label, value, caption))
+        icon = lucide(icon)
+        label, value, caption = map(escape, (label, value, caption))
         fragments.append(f'<div class="ct-card"><div class="ct-icon" aria-hidden="true">{icon}</div>'
                          f'<div class="ct-label">{label}</div><div class="ct-value">{value}</div>'
                          f'<div class="ct-caption">{caption}</div></div>')
