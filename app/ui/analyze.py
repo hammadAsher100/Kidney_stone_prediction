@@ -21,7 +21,7 @@ from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError,
                                      decode_upload, load_classifier, load_segmenter, mask_views, mask_logits, predict)
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
                                             load_input_validator, validate_input, validate_appearance)
-from .approximate_overlay import mark_approximate
+from .approximate_overlay import mark_approximate, visibility_mask
 from .components import heading, legend, png, stats
 from .context import Context
 
@@ -130,7 +130,6 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
 def _show_gate(reading: GateReading) -> None:
     if reading.metric == "appearance only":
         st.caption("Tier 2 · Appearance checks passed. Training-data similarity could not be checked.")
-        st.warning("This prediction has limited input verification and may be unreliable.")
         return
     score = "unavailable" if reading.score is None else f"{reading.score:.5f}"
     limits = (f"warning threshold {reading.threshold:.5f} · hard cutoff {reading.hard_threshold:.5f}"
@@ -179,13 +178,21 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
     if score < ctx.settings["low_score_threshold"]:
         st.warning("Low model score. Treat this prediction with caution.")
     images = [("Original", image)]
+    enlarged_for_display = False
     if has_region:
         opacity = st.slider("Segmentation overlay opacity", 0.1, 0.9, 0.48, 0.04, key="ct_overlay_opacity")
         magnification = st.slider("Lesion-region magnification", 1.0, 4.0, 2.0, 0.25, key="ct_region_magnification")
         colored, highlighted = mask_views(image, result.mask, ctx.settings["colors"], opacity=opacity)
         if result.approximate:
             mark_approximate(highlighted, result.mask, ctx.settings["colors"][result.category])
-        labels = np.asarray(result.mask)
+        display_mask, enlarged_for_display = visibility_mask(result.mask)
+        if enlarged_for_display:
+            display_colored, display_highlighted = mask_views(image, display_mask, ctx.settings["colors"], opacity=opacity)
+            if result.approximate:
+                mark_approximate(display_highlighted, display_mask, ctx.settings["colors"][result.category])
+        else:
+            display_colored, display_highlighted = colored, highlighted
+        labels = np.asarray(display_mask)
         ys, xs = np.nonzero(labels)
         zoom = None
         if len(xs):
@@ -194,19 +201,19 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             center_x, center_y = (int(xs.min()+xs.max())//2, int(ys.min()+ys.max())//2)
             x0, x1 = max(0,center_x-half_width), min(image.width,center_x+half_width+1)
             y0, y1 = max(0,center_y-half_height), min(image.height,center_y+half_height+1)
-            zoom = highlighted.crop((x0,y0,x1,y1))
-        images.extend([("Generated mask", colored), ("Highlighted image", highlighted)])
+            zoom = display_highlighted.crop((x0,y0,x1,y1))
+        images.extend([("Generated mask", display_colored), ("Highlighted image", display_highlighted)])
         if zoom is not None: images.append(("Lesion region · display zoom",zoom))
     elif getattr(result, "evidence", None) is not None:
         evidence = getattr(result, "evidence", None)
         candidate = candidate_mask(image, evidence, result.category)
         if candidate is not None:
-            candidate_colored, candidate_overlay = mask_views(image, candidate, ctx.settings["colors"])
+            display_candidate, enlarged_for_display = visibility_mask(candidate)
+            candidate_colored, candidate_overlay = mask_views(image, display_candidate, ctx.settings["colors"])
             images.extend([("Candidate mask · exploratory", candidate_colored),
                            ("Candidate overlay · exploratory", candidate_overlay)])
             st.caption(f"The candidate shows the strongest connected relative evidence region. "
-                       f"Peak pixel score: {float(np.max(evidence)):.3f}. "
-                       "It can be incorrect and does not establish a lesion boundary.")
+                       f"Peak pixel score: {float(np.max(evidence)):.3f}.")
         else:
             st.info("The evidence map is uniform. No candidate region is available.")
     elif result.empty_mask:
@@ -220,6 +227,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
                 st.info("No region could be localized.")
             else:
                 st.image(rendered, width="stretch")
+    if enlarged_for_display:
+        st.caption("Small regions are enlarged for visibility in this view. Downloaded masks retain their original pixels.")
 
     with st.container(border=True, key="card_scores"):
         st.subheader("Class scores")
