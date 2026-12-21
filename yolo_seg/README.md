@@ -4,6 +4,18 @@
 
 The reproducible, patient-separated RCC-AID subset builder is documented in [RCC_AID_EXTERNAL_DATASET.md](RCC_AID_EXTERNAL_DATASET.md). It uses selected source volumes and voxel masks as a separate external cohort; it does not modify the project dataset or deployed model. The source includes Cyst and Tumor/Mass masks, but no Stone masks. This external data has not yet been shown to improve project validation performance.
 
+## Balanced 500-image-per-class training cohort
+
+`build_balanced_500_cohort.py` assembles a new, local-only cohort from source-attributed masks. It preserves original sources and writes indexed masks, LabelMe polygons, YOLO labels, overlays, hashes, and a per-image provenance manifest. To reproduce it with the RCC-AID and KSSD local inputs:
+
+```powershell
+.venv\Scripts\python.exe yolo_seg/build_balanced_500_cohort.py --out .local_archive/balanced_500_v1/curated_v3
+```
+
+The current build contains exactly 500 training images with an empty lesion mask for Normal, 500 Cyst-positive images, 500 Tumor-positive images, and 500 Stone-positive images. Cyst/Tumor masks come from 789 unique RCC-AID slices spanning 24 training patients; 211 slices contain both labels and count toward both class targets. Therefore the cohort has 1,789 unique training images, not 2,000. The Stone set uses 500 exact-pixel-match KSSD2025 masks. The frozen project validation set remains separate with 78 images.
+
+The automated checks verified image/mask geometry, hashes, mask IDs, no duplicate decoded training images, and LabelMe polygon raster Dice of at least 0.90. These are technical consistency checks. They do not make the masks perfect or medically verified. RCC-AID uses source masks reported as model-initialized and human-corrected; KSSD2025's local license metadata is unknown. Keep both datasets and derived files out of Git and confirm KSSD terms before redistribution. This cohort has not yet been used to train or select a model.
+
 This standalone workflow converts LabelMe polygons, trains a nano Ultralytics instance segmenter, exports model proposals and checks annotations. It leaves the Streamlit app and original data unchanged.
 
 ## Install

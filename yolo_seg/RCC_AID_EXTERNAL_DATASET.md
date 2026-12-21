@@ -27,9 +27,13 @@ The script compares exported external slices only with eligible frozen project t
 
 The CSV, source NIfTI volumes, masks, slice images, and local provenance output live under the ignored `.local_archive/rcc_aid/` directory. Do not commit the data. `provenance.json` records hashes and counts for the local build.
 
-## Next justified use
+## Balanced cohort assembled from source references
 
-This source is a promising source of additional Cyst/Tumor supervision, not evidence that Dice will improve. Before mixing it into a training run, use a controlled experiment with patient-level source splits, fixed preprocessing, and the current E0 baseline. Report Cyst and Tumor separately and retain the six-patient external validation set as a small external check. Do not use it to train Stone, and do not select or deploy a model based on this subset alone.
+`build_balanced_500_cohort.py` now assembles a local training cohort with 500 Normal images and empty masks, 500 Cyst-positive images, 500 Tumor-positive images, and 500 Stone-positive images. The Cyst/Tumor references come from 789 unique RCC-AID training slices across 24 source patients; 211 slices contain both labels and count toward both class targets. The Stone references come from 500 exact-pixel matches to KSSD2025 masks. The cohort has 1,789 unique training images because Cyst/Tumor-positive slices can carry both masks. It also keeps the existing 78-image frozen project validation set under `val/`.
+
+The build writes LabelMe polygons, indexed masks, YOLO labels, overlays, and a per-image provenance manifest under the ignored `.local_archive/balanced_500_v1/curated_v3/` path. A final local audit verified file hashes, mask IDs, source split membership, zero duplicate decoded images, and polygon-to-mask Dice of at least 0.90 (minimum observed 0.909). These are geometry and provenance checks, not medical verification. No model has been trained or selected from this cohort. The KSSD Kaggle license metadata remains unknown, so keep data and derivatives local pending confirmation of use terms.
+
+The next justified step is a controlled training comparison with the existing E0 checkpoint and fixed validation conditions. Keep the six-patient RCC-AID external validation partition separate for an external check, and do not use it for training or checkpoint selection. Do not use this source to train Stone or select/deploy a model based on this subset alone.
 
 ## Reproduction
 
