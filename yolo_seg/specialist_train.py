@@ -150,14 +150,34 @@ def draw_batch(cohort: Cohort, class_id: int, batch_size: int) -> tuple[torch.Te
 
 
 def loss_fn(logits: torch.Tensor, truth: torch.Tensor, sample_weights: torch.Tensor,
-            foreground_weight: float) -> torch.Tensor:
+            foreground_weight: float, *, boundary_weight: float = 1.0) -> torch.Tensor:
+    """Weighted Dice/CE with optional lower trust on a narrow pseudo-mask edge band.
+
+    boundary_weight=1 reproduces the original objective. Values below one reduce
+    edge-pixel contribution while keeping the interior and all pixels in the Dice
+    denominator represented. This models boundary uncertainty; it cannot repair a
+    missing lesion or a lesion placed in the wrong location.
+    """
+    if not 0.0 < boundary_weight <= 1.0:
+        raise ValueError("boundary_weight must be in (0, 1]")
     logits = logits.float()
     weights = logits.new_tensor([1.0, foreground_weight])
-    ce = F.cross_entropy(logits, truth, weight=weights, reduction="none").mean((1, 2))
+    pixel_loss = F.cross_entropy(logits, truth, weight=weights, reduction="none")
+    if boundary_weight < 1.0:
+        foreground = (truth == 1).float().unsqueeze(1)
+        dilated = F.max_pool2d(foreground, kernel_size=3, stride=1, padding=1)
+        eroded = 1.0 - F.max_pool2d(1.0 - foreground, kernel_size=3, stride=1, padding=1)
+        boundary = (dilated - eroded).clamp_(0.0, 1.0)[:, 0]
+        pixel_weights = 1.0 - (1.0 - boundary_weight) * boundary
+        ce = (pixel_loss * pixel_weights).sum((1, 2)) / pixel_weights.sum((1, 2)).clamp_min(1.0)
+    else:
+        pixel_weights = torch.ones_like(pixel_loss)
+        ce = pixel_loss.mean((1, 2))
     prob = logits.softmax(1)[:, 1]
     actual = truth == 1
-    tp = (prob * actual).sum((1, 2))
-    dice = 1.0 - (2 * tp + 1.0) / (prob.sum((1, 2)) + actual.sum((1, 2)) + 1.0)
+    tp = (prob * actual * pixel_weights).sum((1, 2))
+    dice = 1.0 - (2 * tp + 1.0) / ((prob * pixel_weights).sum((1, 2)) +
+                                    (actual * pixel_weights).sum((1, 2)) + 1.0)
     per_sample = ce + dice
     return (per_sample * sample_weights).sum() / sample_weights.sum().clamp_min(1e-6)
 
@@ -169,7 +189,8 @@ def save_atomic(path: Path, payload: dict) -> None:
 
 
 def train_branch(cohort: Cohort, target: str, e0_payload: dict, out: Path,
-                 updates: int, batch_size: int, side: int, seed: int, device: torch.device) -> Path:
+                 updates: int, batch_size: int, side: int, seed: int, device: torch.device,
+                 boundary_weight: float) -> Path:
     class_id = CLASS_IDS[target]
     branch_dir = out / target.lower()
     branch_dir.mkdir(parents=True, exist_ok=True)
@@ -191,7 +212,8 @@ def train_branch(cohort: Cohort, target: str, e0_payload: dict, out: Path,
     start = 0
     if state_file.is_file():
         state = torch.load(state_file, map_location=device, weights_only=False)
-        if state["target"] != target or state["total_updates"] != updates:
+        if (state["target"] != target or state["total_updates"] != updates or
+                state.get("boundary_weight", 1.0) != boundary_weight):
             raise ValueError("Existing resume state belongs to a different experiment")
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
@@ -207,7 +229,8 @@ def train_branch(cohort: Cohort, target: str, e0_payload: dict, out: Path,
         optimizer.zero_grad(set_to_none=True)
         with torch.autocast(device_type=device.type, dtype=torch.float16, enabled=device.type == "cuda"):
             logits = model(x)
-            loss = loss_fn(logits, y, sample_weights, foreground_weight)
+            loss = loss_fn(logits, y, sample_weights, foreground_weight,
+                           boundary_weight=boundary_weight)
         scaler.scale(loss).backward()
         scaler.unscale_(optimizer)
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -221,6 +244,7 @@ def train_branch(cohort: Cohort, target: str, e0_payload: dict, out: Path,
             save_atomic(state_file, {"target": target, "total_updates": updates, "step": step + 1,
                                      "model": model.state_dict(), "optimizer": optimizer.state_dict(),
                                      "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(),
+                                     "boundary_weight": boundary_weight,
                                      "history": history, "seed": seed})
             print(f"{target}: update {step+1}/{updates}, loss={history[-1]['loss']:.5f}", flush=True)
     payload = {"architecture": "project_unet_binary", "source_checkpoint": "deployed_E0",
@@ -229,7 +253,8 @@ def train_branch(cohort: Cohort, target: str, e0_payload: dict, out: Path,
                "image_size": side, "updates": updates, "batch_size": batch_size,
                "optimizer": "AdamW", "body_lr": 1e-5, "head_lr": 3e-5,
                "weight_decay": 1e-4, "scheduler": "CosineAnnealingLR",
-               "loss": "confidence-weighted cross-entropy plus foreground Dice",
+               "loss": "confidence-weighted cross-entropy plus foreground Dice with boundary-band weighting",
+               "boundary_weight": boundary_weight,
                "confidence_tiers": CLASS_WEIGHTS, "state_dict": model.cpu().state_dict(), "history": history,
                "seed": seed, "medical_verification": False}
     save_atomic(final, payload)
@@ -363,13 +388,16 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=4)
     parser.add_argument("--image-size", type=int, default=512)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--boundary-weight", type=float, default=0.5,
+                        help="Relative loss weight for a 3x3 pseudo-mask boundary band (1 disables weighting)")
     parser.add_argument("--device", default="cuda")
     args = parser.parse_args()
     if args.out.exists() and any(args.out.iterdir()):
         print(f"Resuming or reusing existing output directory: {args.out}", flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.updates < 1 or args.batch_size < 2 or args.batch_size % 2 or args.image_size != 512:
-        parser.error("Use positive updates, an even batch size, and the E0 512-pixel input size")
+    if (args.updates < 1 or args.batch_size < 2 or args.batch_size % 2 or args.image_size != 512 or
+            not 0 < args.boundary_weight <= 1):
+        parser.error("Use positive updates, even batch size, E0 512-pixel input, and boundary weight in (0,1]")
     device = torch.device(args.device)
     if device.type != "cuda" or not torch.cuda.is_available():
         raise RuntimeError("This experiment requires the requested Colab CUDA GPU")
@@ -388,12 +416,14 @@ def main() -> None:
               "classifier_frozen": True, "input_size": args.image_size, "updates_each": args.updates,
               "batch_size": args.batch_size, "optimizer": "AdamW, weight_decay=1e-4",
               "scheduler": "CosineAnnealingLR", "lr_body": 1e-5, "lr_head": 3e-5,
+              "loss": "confidence-weighted CE + weighted Dice; 3x3 boundary band weight " + str(args.boundary_weight),
               "reference_limit": "automatic and source-derived masks; not independent medical ground truth",
               "branches": {}}
     for target in ("Cyst", "Tumor", "Stone"):
         start = time.time()
         checkpoint = train_branch(cohort, target, e0_payload, args.out, args.updates,
-                                  args.batch_size, args.image_size, args.seed, device)
+                                  args.batch_size, args.image_size, args.seed, device,
+                                  args.boundary_weight)
         payload = torch.load(checkpoint, map_location=device, weights_only=False)
         model = make_branch(e0_payload, CLASS_IDS[target], device)
         model.load_state_dict(payload["state_dict"])

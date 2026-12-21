@@ -183,3 +183,7 @@ A separate Colab T4 run fine-tuned binary Cyst, Tumor and Stone U-Nets from the 
 The Cyst branch had higher pixel precision (0.169 vs 0.069) and fewer false-positive pixels (3,769 vs 9,918), but lower detection sensitivity (0.211 vs 0.263). Tumor and Stone Dice were below E0. Group-bootstrap 95% intervals for class Dice change were Cyst [-0.0114, 0.0487], Tumor [-0.2942, 0.0039], and Stone [-0.0712, 0.0526]; all include zero. Manifest group IDs are not confirmed patient IDs. The small validation set uses source-derived and automatic masks, not independent medical reference annotations. These candidates are not deployed; E0 and the existing classifier remain active.
 
 The trainer and verified local run artifacts are `specialist_train.py`, `specialist_export.py`, and `target_600/specialist_training/run_v1/`. Checkpoints and input bundles are excluded from Git.
+
+### Boundary uncertainty loss ablation
+
+Following work on uncertain medical-mask boundaries, `specialist_train.py` now supports a narrow 3x3 boundary band with configurable reduced loss weight. This is an ablation, not a reproduction of a full uncertainty-learning method. On the same 78-image frozen validation split, using weight 0.5 gave Cyst/Tumor/Stone Dice 0.1378/0.2464/0.4007 versus E0 0.1263/0.3738/0.4094. All group-bootstrap intervals included zero; Tumor and Stone regressed, and Cyst sensitivity fell. E0 remains deployed. Full method and limitations: [BOUNDARY_UNCERTAINTY_STUDY.md](BOUNDARY_UNCERTAINTY_STUDY.md).
