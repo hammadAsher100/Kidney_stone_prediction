@@ -170,3 +170,16 @@ The derived cohort is at `target_600/stone_study/kssd2025_v1/cohort_verified/` w
 KSSD2025 reports prefiltering with threshold/connected components followed by manual refinement in collaboration with radiology and urology specialists. This project has not independently checked reviewer credentials or the clinical correctness of individual polygons. The Kaggle license metadata is listed as Unknown, while the paper reports permission from the original image authors subject to attribution. Keep the raw archive and derived data local until the applicable use terms are confirmed. No Stone model was trained or selected from these references in this step; they are a separately versioned candidate supervision source, not a demonstrated Dice improvement. E0 remains deployed, and the sealed test partition remains untouched.
 
 The follow-up Colab T4 experiment fine-tuned E0 for 600 updates in each of two arms: 512-pixel full frames and 256-pixel lesion-centered crops (native-resolution crops for Stone). Validation macro Dice was 0.3032 for E0, 0.3082 for full-frame fine-tuning, and 0.2934 for crop fine-tuning. The full-frame paired group-bootstrap interval for macro Dice change was -0.0094 to 0.0222; the crop interval was -0.0281 to 0.0084. Both include zero. Stone Dice and precision were lower in both arms, so E0 remains deployed. The detailed table, false-positive counts, training budget, and limitations are in [KSSD2025_REVIEW.md](KSSD2025_REVIEW.md). Checkpoints and per-image outputs remain local under `target_600/stone_study/kssd_e0_experiment/`.
+
+### Three class-specific U-Net branches
+
+A separate Colab T4 run fine-tuned binary Cyst, Tumor and Stone U-Nets from the deployed E0 weights. The classifier remained frozen and routed validation images to the matching branch. Each branch received 600 AdamW updates at 512 pixels, with confidence-tier sample weighting and cosine decay. The 2,400-image train split and 78-image frozen validation split were hash-checked; no sealed test images were included.
+
+| Routed result | Cyst Dice | Tumor Dice | Stone Dice |
+| --- | ---: | ---: | ---: |
+| E0 | 0.1263 | 0.3738 | 0.4094 |
+| Three-branch candidates | 0.1412 | 0.2485 | 0.4033 |
+
+The Cyst branch had higher pixel precision (0.169 vs 0.069) and fewer false-positive pixels (3,769 vs 9,918), but lower detection sensitivity (0.211 vs 0.263). Tumor and Stone Dice were below E0. Group-bootstrap 95% intervals for class Dice change were Cyst [-0.0114, 0.0487], Tumor [-0.2942, 0.0039], and Stone [-0.0712, 0.0526]; all include zero. Manifest group IDs are not confirmed patient IDs. The small validation set uses source-derived and automatic masks, not independent medical reference annotations. These candidates are not deployed; E0 and the existing classifier remain active.
+
+The trainer and verified local run artifacts are `specialist_train.py`, `specialist_export.py`, and `target_600/specialist_training/run_v1/`. Checkpoints and input bundles are excluded from Git.
