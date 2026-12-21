@@ -78,8 +78,8 @@ class Cohort:
             raise ValueError("Duplicate decoded image hashes in cohort")
         self.train = [r for r in self.rows if r["split"] == "train"]
         self.val = [r for r in self.rows if r["split"] == "val"]
-        if len(self.train) != 1789 or len(self.val) != 78:
-            raise ValueError(f"Expected 1,789 train and 78 frozen validation rows, received {len(self.train)}/{len(self.val)}")
+        if len(self.train) < 1789 or len(self.val) != 78:
+            raise ValueError(f"Expected at least 1,789 train and exactly 78 frozen validation rows, received {len(self.train)}/{len(self.val)}")
         self.root = root.resolve()
         for row in self.rows:
             if row["class"] not in CLASS_IDS or row.get("confidence_tier") not in CLASS_WEIGHTS:
@@ -91,11 +91,18 @@ class Cohort:
         self.positive_rows = {name: [] for name in CLASSES[1:]}
         self.negative_rows = {name: [] for name in CLASSES[1:]}
         for row in self.train:
+            annotated = set(filter(None, row.get("annotated_classes", "").split(";")))
+            if not annotated:
+                raise ValueError(f"Missing partial-label coverage metadata for {row['source']}")
             with Image.open(self.root / row["mask"]) as source:
                 labels = np.asarray(source.convert("L"))
             if not set(np.unique(labels).tolist()).issubset({0, 1, 2, 3}):
                 raise ValueError(f"Invalid mask IDs in {row['source']}")
             for name in CLASSES[1:]:
+                # A missing source class is an unknown target, not an empty-mask
+                # negative. Train only where the source explicitly covers it.
+                if name not in annotated:
+                    continue
                 pool = self.positive_rows if np.any(labels == CLASS_IDS[name]) else self.negative_rows
                 pool[name].append(row)
         counts = {name: len(self.positive_rows[name]) for name in CLASSES[1:]}
@@ -354,6 +361,9 @@ def evaluate_branch(cohort: Cohort, target: str, model: nn.Module, clf: nn.Modul
     class_id = CLASS_IDS[target]
     rows = []
     for row in cohort.val:
+        annotated = set(filter(None, row.get("annotated_classes", "").split(";")))
+        if target not in annotated:
+            continue
         branch_pred, pred_class = predict_for_row(cohort, row, model, clf, classifier_transform,
                                                   target, offsets, side, device, False)
         baseline_pred, _ = predict_for_row(cohort, row, baseline, clf, classifier_transform,

@@ -273,7 +273,7 @@ def download_member(url: str, size: int, member: str, destination: Path) -> dict
     return {"bytes": info.file_size, "sha256": sha256(destination), "zip_crc32": f"{info.CRC:08x}"}
 
 
-def export_slices(rows: list[dict[str, str]], output: Path) -> dict[str, dict[str, int]]:
+def export_slices(rows: list[dict[str, str]], output: Path, *, input_root: Path | None = None) -> dict[str, dict[str, int]]:
     """Export kidney-containing axial slices with project-compatible class IDs.
 
     RCC-AID values are 0 background, 1 kidney, 2 mass, 3 cyst. The project
@@ -287,12 +287,14 @@ def export_slices(rows: list[dict[str, str]], output: Path) -> dict[str, dict[st
     except ImportError as exc:
         raise RuntimeError("Install nibabel, numpy, and Pillow to export 2D slices") from exc
     manifest_rows = []
+    input_root = (input_root or output).resolve()
+    output = output.resolve()
     counts = {split: {"slices": 0, "cyst_positive": 0, "tumor_positive": 0,
                       "cyst_pixels": 0, "tumor_pixels": 0}
               for split in ("train", "external_validation")}
     for scan_index, row in enumerate(rows, 1):
-        image_path = output / row["image_path"]
-        mask_path = output / row["mask_path"]
+        image_path = input_root / row["image_path"]
+        mask_path = input_root / row["mask_path"]
         image_nii = nib.as_closest_canonical(nib.load(str(image_path)))
         mask_nii = nib.as_closest_canonical(nib.load(str(mask_path)))
         if image_nii.shape != mask_nii.shape or not np.allclose(
@@ -312,8 +314,11 @@ def export_slices(rows: list[dict[str, str]], output: Path) -> dict[str, dict[st
         covered = (source_mask > 0).any(axis=(0, 1))
         basename = Path(row["image_member"]).stem.removesuffix(".nii")
         for z in np.flatnonzero(covered):
-            pixels = target[:, :, z]
-            ct = volume[:, :, z]
+            # Canonical NIfTI voxel axes are R, A, S. Render axial slices with
+            # anterior at the top and patient right at display-left, matching
+            # conventional radiological CT. Apply the identical map to labels.
+            pixels = target[::-1, ::-1, z].T
+            ct = volume[::-1, ::-1, z].T
             gray = np.rint(np.clip((ct + 200.0) / 500.0, 0.0, 1.0) * 255.0).astype(np.uint8)
             name = "{}_{}_z{:04d}.png".format(row["patient_id"], basename, int(z))
             image_rel = "slices/{}/images/{}".format(row["split"], name)
@@ -335,7 +340,7 @@ def export_slices(rows: list[dict[str, str]], output: Path) -> dict[str, dict[st
                 "phase": row["phase"], "series_instance_uid": row["series_instance_uid"],
                 "slice_index_ras_superior": int(z), "split": row["split"],
                 "image": image_rel, "mask": mask_rel,
-                "source_image_nii": row["image_path"], "source_mask_nii": row["mask_path"],
+                "source_image_nii": str(image_path), "source_mask_nii": str(mask_path),
                 "source_image_sha256": sha256(image_path), "source_mask_sha256": sha256(mask_path),
                 "image_sha256": sha256(image_out), "mask_sha256": sha256(mask_out),
                 "image_pixels_sha256": hashlib.sha256(
@@ -344,6 +349,7 @@ def export_slices(rows: list[dict[str, str]], output: Path) -> dict[str, dict[st
                     "L:{}:{}:".format(pixels.shape[1], pixels.shape[0]).encode() + pixels.tobytes()).hexdigest(),
                 "mask_ids": "0 background, 1 Cyst, 2 Tumor/Mass; 3 Stone unavailable",
                 "intensity_window_hu": "[-200, 300] fixed linear grayscale",
+                "display_orientation": "axial RAS canonical; transpose and reverse R/A axes; anterior top; patient right display-left",
                 "annotation_provenance": "RCC-AID source; model-initialized and human-corrected per source protocol",
             })
         if scan_index % 5 == 0 or scan_index == len(rows):

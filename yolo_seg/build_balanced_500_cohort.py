@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from common import file_sha256, image_info, write_csv, write_json  # noqa: E402
 from kssd2025_import import mask_from_archive, verified_polygon  # noqa: E402
-from target600_data import csv_rows, polygons_from_mask, write_item  # noqa: E402
+from target600_data import csv_rows, load_reference, polygons_from_mask, write_item  # noqa: E402
 from target600_propose import diverse_order, polygon_agreement  # noqa: E402
 
 TARGET = 500
@@ -39,9 +39,22 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 def verified_rcc_candidates(root: Path) -> dict[str, list[dict]]:
     """Keep only source-labelled slices whose contour export passes round-trip QA."""
     results: dict[str, list[dict]] = {"cyst_only": [], "both": [], "tumor_only": []}
+    # Remove whole RCC patient groups if a slice has a strong perceptual match
+    # across the frozen project train/validation boundary. This is conservative:
+    # a similarity hit is not proof of identity, but should not cross partitions.
+    leakage_path = root / "cross_source_similarity_candidates.csv"
+    excluded_patients: set[str] = set()
+    if leakage_path.is_file():
+        for match in read_csv(leakage_path):
+            if (match["external_split"] != match["project_split"]
+                    and int(match["phash_hamming"]) <= 8
+                    and float(match["normalized_correlation"]) >= 0.70):
+                excluded_patients.add(match["external_patient"])
     rows = read_csv(root / "slice_manifest.csv")
     for row in rows:
         if row["split"] != "train":
+            continue
+        if row["patient_id"] in excluded_patients:
             continue
         image, mask_path = root / row["image"], root / row["mask"]
         if file_sha256(image) != row["image_sha256"] or file_sha256(mask_path) != row["mask_sha256"]:
@@ -79,15 +92,14 @@ def verified_rcc_candidates(root: Path) -> dict[str, list[dict]]:
 
 
 def select_rcc_500(candidates: dict[str, list[dict]]) -> list[dict]:
-    """Select exactly 500 positive slices per class, sharing dual-positive slices."""
+    """Select up to 500 positive slices per class, sharing dual-positive slices."""
     cyst_only = diverse_order(candidates["cyst_only"], SEED)
     both = diverse_order(candidates["both"], SEED + 1)
     tumor_only = diverse_order(candidates["tumor_only"], SEED + 2)
-    n_cyst_only = min(TARGET, len(cyst_only))
-    n_both = TARGET - n_cyst_only
-    n_tumor_only = TARGET - n_both
-    if len(both) < n_both or len(tumor_only) < n_tumor_only:
-        raise ValueError("RCC-AID does not contain enough polygon-valid class-positive slices")
+    n_both = min(len(both), max(0, TARGET - min(TARGET, len(cyst_only))),
+                 max(0, TARGET - min(TARGET, len(tumor_only))))
+    n_cyst_only = min(len(cyst_only), TARGET - n_both)
+    n_tumor_only = min(len(tumor_only), TARGET - n_both)
     selected = cyst_only[:n_cyst_only] + both[:n_both] + tumor_only[:n_tumor_only]
     ids = [row["image"] for row in selected]
     if len(ids) != len(set(ids)):
@@ -96,8 +108,8 @@ def select_rcc_500(candidates: dict[str, list[dict]]) -> list[dict]:
     for row in selected:
         counts["Cyst"] += int(row["has_cyst"])
         counts["Tumor"] += int(row["has_tumor"])
-    if counts["Cyst"] != TARGET or counts["Tumor"] != TARGET:
-        raise ValueError(f"RCC-AID class-positive counts are not balanced: {dict(counts)}")
+    if not counts["Cyst"] or not counts["Tumor"] or counts["Cyst"] > TARGET or counts["Tumor"] > TARGET:
+        raise ValueError(f"Invalid RCC-AID selected positive counts: {dict(counts)}")
     return selected
 
 
@@ -194,7 +206,8 @@ def build(args: argparse.Namespace) -> dict:
             mask = np.zeros((image.height, image.width), dtype=np.uint8)
         add(source_path, row["source"], "Normal", row["group_id"], mask, [],
             "Frozen training class is Normal; empty lesion mask preserved from seed cohort.",
-            "dataset_normal", {"positive_classes": "Normal", "reference_source": "frozen_project_training_class"})
+            "dataset_normal", {"positive_classes": "Normal", "annotated_classes": "Cyst;Tumor;Stone",
+             "reference_source": "frozen_project_training_class"})
 
     for item in rcc:
         mask = item["mask_array"]
@@ -207,10 +220,43 @@ def build(args: argparse.Namespace) -> dict:
         positive = ";".join(name for name, present in (("Cyst", item["has_cyst"]), ("Tumor", item["has_tumor"])) if present)
         add(source_path, item["image"], primary, item["patient_id"], mask, item["polygons"], provenance,
             "rcc_aid_external_reference_unverified", {"positive_classes": positive,
+             "annotated_classes": "Cyst;Tumor",
              "reference_source": "RCC-AID DOI 10.5281/zenodo.20719257",
              "source_mask_sha256": item["mask_sha256"], "source_split": item["split"],
              "source_series_instance_uid": item["series_instance_uid"],
              "intensity_window_hu": "[-200,300]"})
+
+    # Reuse the strongest available project training references to fill any
+    # class-specific gap left after conservative cross-partition RCC exclusion.
+    # Their original confidence and provenance remain explicit in the manifest.
+    rcc_positive = Counter()
+    for item in rcc:
+        rcc_positive["Cyst"] += int(item["has_cyst"])
+        rcc_positive["Tumor"] += int(item["has_tumor"])
+    for class_name in ("Cyst", "Tumor"):
+        needed = TARGET - rcc_positive[class_name]
+        if needed <= 0:
+            continue
+        pool = [row for row in seed_rows if row["split"] == "train" and row["class"] == class_name]
+        class_offset = 1 if class_name == "Cyst" else 2
+        supplement = diverse_order([{"source": row["source"], "group_id": row["group_id"], "row": row}
+                                    for row in pool], SEED + class_offset)[:needed]
+        if len(supplement) < needed:
+            raise ValueError(f"Cannot fill the {class_name} target: need {needed}, found {len(supplement)}")
+        for item in supplement:
+            row = item["row"]
+            image_path = data / row["source"]
+            mask_path = seed / row["mask"]
+            json_path = seed / row["annotation"]
+            mask, polygons, _ = load_reference(image_path, mask_path, json_path, class_name)
+            if not np.any(mask == class_offset):
+                raise ValueError(f"Seed supplement is empty for {class_name}: {row['source']}")
+            add(image_path, row["source"], class_name, row["group_id"], mask, polygons,
+                row["annotation_source"], row["confidence_tier"],
+                {"positive_classes": class_name, "annotated_classes": class_name,
+                 "reference_source": "existing_project_training_annotation",
+                 "source_mask_sha256": file_sha256(mask_path),
+                 "source_annotation_sha256": file_sha256(json_path)})
 
     for item in stone:
         source_path = data / item["source"]
@@ -220,13 +266,13 @@ def build(args: argparse.Namespace) -> dict:
                       "verified by this project.")
         add(source_path, item["source"], "Stone", item["group_id"], item["mask_array"], item["polygons"],
             provenance, "kssd2025_external_reference_unverified",
-            {"positive_classes": "Stone", "reference_source": "KSSD2025; license metadata unknown",
+            {"positive_classes": "Stone", "annotated_classes": "Stone",
+             "reference_source": "KSSD2025; license metadata unknown",
              "source_mask_sha256": item["raw_mask_sha256"],
              "polygon_raster_dice": f"{item['polygon_raster_dice']:.6f}"})
 
     # Preserve the frozen 78-image project validation split in its own folder.
     # These references are not promoted to independent medical ground truth.
-    from target600_data import load_reference
     validation_rows = [row for row in seed_rows if row["split"] == "val"]
     for row in validation_rows:
         image_path = data / row["source"]
@@ -238,7 +284,9 @@ def build(args: argparse.Namespace) -> dict:
         add(image_path, row["source"], row["class"], row["group_id"], mask, polygons,
             "Frozen project validation reference copied from seed cohort; unchanged and unverified.",
             "frozen_validation_reference" if row["class"] != "Normal" else "dataset_normal",
-            {"positive_classes": row["class"], "reference_source": "frozen_project_validation",
+            {"positive_classes": row["class"],
+             "annotated_classes": "Cyst;Tumor;Stone" if row["class"] == "Normal" else row["class"],
+             "reference_source": "frozen_project_validation",
              "split": "val", "source_mask_sha256": file_sha256(mask_path)})
 
     positive = Counter()
@@ -256,7 +304,7 @@ def build(args: argparse.Namespace) -> dict:
         "path: {}\ntrain: train/images\nval: val/images\nnames:\n  0: Normal\n  1: Cyst\n  2: Tumor\n  3: Stone\n".format(out.as_posix()),
         encoding="utf-8")
     write_json(out / "summary.json", {
-        "stage": "balanced source-attributed training cohort v1",
+        "stage": "balanced source-attributed training cohort v4",
         "target_positive_images_per_class": TARGET,
         "unique_training_images": sum(row["split"] == "train" for row in records),
         "training_image_counts_by_class": dict(positive),
@@ -267,6 +315,13 @@ def build(args: argparse.Namespace) -> dict:
         "normal_empty_masks": sum(row["split"] == "train" and row["class"] == "Normal"
                                   and row["instances"] == 0 for row in records),
         "exact_decoded_pixel_duplicates": 0,
+        "rcc_cross_partition_similarity_rule": "Exclude entire RCC patient groups with project train/val cross-split candidates (pHash Hamming <= 8 and normalized correlation >= 0.70).",
+        "partial_label_training_rule": "Each image contributes positive or negative targets only for classes listed in annotated_classes; unspecified classes are ignored.",
+        "existing_project_annotation_supplements": {
+            name: sum(row["split"] == "train" and row["reference_source"] == "existing_project_training_annotation"
+                      and row["positive_classes"] == name for row in records)
+            for name in ("Cyst", "Tumor")
+        },
         "project_test_accessed": False,
         "medical_verification": False,
         "class_quality_note": "These are provenance-supported source masks, not certified perfect or clinically verified labels.",
@@ -286,8 +341,8 @@ def main() -> None:
     parser.add_argument("--kssd-audit", type=Path, default=ROOT / "yolo_seg/target_600/stone_study/kssd_audit/kssd2025_exact_matches.csv")
     parser.add_argument("--kssd-decisions", type=Path, default=ROOT / "yolo_seg/target_600/stone_study/kssd2025_v1/cohort_verified/kssd_import_decisions.csv")
     parser.add_argument("--kssd-archive", type=Path, default=ROOT / ".local_archive/kssd2025_kidney_stone_segmentation.zip")
-    parser.add_argument("--rcc-aid", type=Path, default=ROOT / ".local_archive/rcc_aid/cohort_v1")
-    parser.add_argument("--out", type=Path, default=ROOT / ".local_archive/balanced_500_v1/curated_v3")
+    parser.add_argument("--rcc-aid", type=Path, default=ROOT / ".local_archive/rcc_aid/cohort_v2")
+    parser.add_argument("--out", type=Path, default=ROOT / ".local_archive/balanced_500_v1/curated_v4")
     args = parser.parse_args()
     print(json.dumps(build(args), indent=2))
 
