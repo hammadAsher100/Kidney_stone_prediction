@@ -14,7 +14,21 @@ The reproducible, patient-separated RCC-AID subset builder is documented in [RCC
 
 The current build contains exactly 500 training images with an empty lesion mask for Normal, 500 Cyst-positive images, 500 Tumor-positive images, and 500 Stone-positive images. Cyst/Tumor masks come from 789 unique RCC-AID slices spanning 24 training patients; 211 slices contain both labels and count toward both class targets. Therefore the cohort has 1,789 unique training images, not 2,000. The Stone set uses 500 exact-pixel-match KSSD2025 masks. The frozen project validation set remains separate with 78 images.
 
-The automated checks verified image/mask geometry, hashes, mask IDs, no duplicate decoded training images, and LabelMe polygon raster Dice of at least 0.90. These are technical consistency checks. They do not make the masks perfect or medically verified. RCC-AID uses source masks reported as model-initialized and human-corrected; KSSD2025's local license metadata is unknown. Keep both datasets and derived files out of Git and confirm KSSD terms before redistribution. This cohort has not yet been used to train or select a model.
+The automated checks verified image/mask geometry, hashes, mask IDs, no duplicate decoded training images, and LabelMe polygon raster Dice of at least 0.90. These are technical consistency checks. They do not make the masks perfect or medically verified. RCC-AID uses source masks reported as model-initialized and human-corrected; KSSD2025's local license metadata is unknown. Keep both datasets and derived files out of Git and confirm KSSD terms before redistribution.
+
+### Three E0-initialized specialists on the 500 cohort
+
+On Colab T4, three independent binary U-Net branches were initialized from the deployed E0 and trained for 600 updates each (512-pixel input, batch 4, AdamW, cosine schedule, weighted CE + Dice, boundary-band weight 0.5). The ResNet-18 classifier remained frozen. All branches were evaluated using the same fixed classifier and offsets on the 78-image frozen validation split.
+
+| Class | Positive validation images | E0 mean Dice | Specialist mean Dice | Delta | E0 sensitivity | Specialist sensitivity | E0 pixel precision | Specialist pixel precision | E0 FP pixels | Specialist FP pixels | Group bootstrap 95% CI for Dice delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cyst | 19 | 0.1263 | 0.0000 | -0.1263 | 0.263 | 0.000 | 0.069 | 0.000 | 9,918 | 459 | [-0.2594, -0.0100] |
+| Tumor | 22 | 0.3738 | 0.3563 | -0.0176 | 0.455 | 0.500 | 0.683 | 0.509 | 41,745 | 77,129 | [-0.0614, 0.0152] |
+| Stone | 22 | 0.4094 | 0.3926 | -0.0168 | 0.636 | 0.636 | 0.587 | 0.495 | 454 | 558 | [-0.0566, 0.0290] |
+
+None of the specialists improved mean Dice, so E0 remains deployed. Cyst missed every positive validation case. Tumor detected one additional case but introduced 35,384 more false-positive pixels. Stone sensitivity was unchanged and precision fell. All three branches produced zero false-positive pixels on the 15 Normal validation images. The bootstrap resampled frozen manifest groups; those IDs are not confirmed patient IDs, so these intervals are descriptive uncertainty estimates, not patient-level generalization evidence. Validation masks are automatically generated references, not independent medical ground truth.
+
+Training took about 126 seconds for Cyst, 113 seconds for Tumor, and 113 seconds for Stone, including validation replay. Checkpoints and per-image CSVs are preserved locally under `.local_archive/colab_bridge/three_specialist_results/artifacts/results/`; they are not deployed or committed. The reproducible trainer is `train_three_specialists_500.py`.
 
 This standalone workflow converts LabelMe polygons, trains a nano Ultralytics instance segmenter, exports model proposals and checks annotations. It leaves the Streamlit app and original data unchanged.
 
