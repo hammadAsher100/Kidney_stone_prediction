@@ -1,5 +1,9 @@
 # Kidney CT YOLO segmentation
 
+## External Cyst/Tumor source: RCC-AID
+
+The reproducible, patient-separated RCC-AID subset builder is documented in [RCC_AID_EXTERNAL_DATASET.md](RCC_AID_EXTERNAL_DATASET.md). It uses selected source volumes and voxel masks as a separate external cohort; it does not modify the project dataset or deployed model. The source includes Cyst and Tumor/Mass masks, but no Stone masks. This external data has not yet been shown to improve project validation performance.
+
 This standalone workflow converts LabelMe polygons, trains a nano Ultralytics instance segmenter, exports model proposals and checks annotations. It leaves the Streamlit app and original data unchanged.
 
 ## Install
