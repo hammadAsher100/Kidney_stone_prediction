@@ -24,7 +24,8 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 4. Wrote the architecture and execution proposal. It recommends a ResNet18 router and Cyst, Tumor and Stone specialists. It records that Dice improvements are hypotheses to test.
 5. Kept generated datasets under ignored local project data. Existing user modifications are not staged.
 6. On `hammad_branch`, corrected the fixed classification draw list so all unique sources in each class appear before replacement draws. This avoids omitting a large fraction of the Normal and Cyst sources within an epoch.
-7. Confirmed local PyTorch, Ultralytics, SAM, LabelMe and OpenCV availability. BiomedParse and segmentation-models-pytorch are not installed in the local environment. Colab CLI is installed in WSL and is awaiting renewed Google sign-in.
+7. Confirmed local PyTorch, Ultralytics, SAM, LabelMe and OpenCV availability. BiomedParse and segmentation-models-pytorch are not installed in the local environment. Colab CLI is installed in WSL. Its saved token expired. A separate PowerShell authorization window was opened and is awaiting Google sign-in.
+8. Updated the architecture plan to match the corrected source-first balanced sampler. The plan calls for a changing seed between epochs to rotate the omitted Normal sources.
 
 ## Current execution limits
 
@@ -49,3 +50,4 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 - Verified 12,000 classification draws with 3,000 per class and replacement used only after each class's source list is covered.
 - Verified unique source coverage per balanced classification manifest. Counts are Normal 3,000, Cyst 2,299, Tumor 1,598 and Stone 952, with 701, 1,402 and 2,048 replacement draws for Cyst, Tumor and Stone.
 - Verified the 700-per-class annotation queue contains 2,800 distinct training paths and does not expose test-mask paths.
+- Verified Google CLI access is currently unauthenticated. No Colab runtime was listed and no GPU job was launched.
