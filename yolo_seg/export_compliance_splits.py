@@ -127,23 +127,28 @@ def export(output: Path, seed: int, expose_test_mask_paths: bool) -> dict[str, A
                 "status": "not_yet_annotated",
             })
 
-    # Balanced classification sampling with replacement. The trainer should
-    # apply fresh stochastic transforms on each draw; repeats are not new scans.
+    # Cover every source before replacement. A new exported seed rotates the
+    # 502 Normal images omitted from this 3,000-row epoch manifest.
     classification_rows: list[dict[str, Any]] = []
     for cls in CLASSES:
         candidates = [r for r in active["train"] if r["class"] == cls]
         if not candidates:
             raise ValueError(f"No training examples available for {cls}")
         class_rng = random.Random(seed + CLASSES.index(cls))
-        for draw in range(CLASSIFICATION_SAMPLES_PER_CLASS):
-            source = candidates[class_rng.randrange(len(candidates))]
+        class_rng.shuffle(candidates)
+        unique_cycle = candidates[:CLASSIFICATION_SAMPLES_PER_CLASS]
+        replacement_count = CLASSIFICATION_SAMPLES_PER_CLASS - len(unique_cycle)
+        replacement_sources = [candidates[class_rng.randrange(len(candidates))] for _ in range(replacement_count)]
+        draws = [(source, False) for source in unique_cycle] + [(source, True) for source in replacement_sources]
+        class_rng.shuffle(draws)
+        for draw, (source, repeated) in enumerate(draws):
             classification_rows.append({
                 "image_path": source["image_path"],
                 "class": cls,
                 "split": "train",
                 "draw_index": draw,
                 "source_unique_train_count": len(candidates),
-                "sampling_with_replacement": True,
+                "sampling_with_replacement": repeated,
                 "augmentation_required": True,
             })
 

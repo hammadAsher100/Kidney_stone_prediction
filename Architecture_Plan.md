@@ -1,0 +1,128 @@
+# Kidney CT Analyzer | Architecture and training plan
+
+**Decision for review** — Use four live models. A four-class classifier routes each abnormal CT slice to one specialist. Run the larger annotation models offline during dataset preparation. Keep the existing application and checkpoints active until a candidate passes the comparisons below.
+
+**Status** — Proposal only. This document starts no annotation jobs, GPU sessions, training runs or deployment changes. The intended training environment is a Google Colab GPU. Higher Dice is an objective and remains unmeasured for this design.
+
+## 1. What happens when a user uploads a slice
+
+```mermaid
+flowchart TD
+    I[CT image] --> V{Input checks}
+    V -->|Unsupported| X[Show reason and keep upload available]
+    V -->|Accepted| R[ResNet18 classifier]
+    R -->|Normal| N[Original and class score only]
+    R -->|Cyst| A[A · YOLO11s-seg]
+    R -->|Tumor| B[B · ResNet34 U-Net++]
+    R -->|Stone| C[C · ResNet18 U-Net with localization head]
+    A --> M[Restore predictions to original coordinates]
+    B --> M
+    C --> M
+    M --> D{Accepted foreground?}
+    D -->|Yes| O[Indexed mask, overlay, class key and downloads]
+    D -->|No| E[Class score and no region localized]
+```
+
+The router passes the original resolution image to the selected specialist. Its own 192 × 192 input would lose fine detail. Preserve the existing upload checks, sample controls and navigation. Show the class score separately from segmentation confidence. A missed or incorrect route counts against the end-to-end result.
+
+Each specialist produces foreground for its own class. Map it back to a single-channel, original-size PNG with background **0**, Cyst **1**, Tumor **2** and Stone **3**. Keep the indexed PNG separate from the display colors. Allow multiple disconnected regions. Offer magnified views of tiny regions with the true pixel area intact. If no region passes the frozen rule, leave the mask empty. Use the existing overlay color key and export model IDs, preprocessing, route and scores.
+
+## 2. Model choices and reasons
+
+| Live component | Starting weights | Proposed training and inference | Reason for this choice |
+|---|---|---|---|
+| Router | Current four-class ImageNet-initialized ResNet18 | Keep a frozen control. Fine-tune a copy on balanced draws with the saved 192 px preprocessing. | The saved classifier already performs well. Protect Stone recall when changing class priors. |
+| A · Cyst | COCO-pretrained [YOLO11s-seg](https://docs.ultralytics.com/models/yolo11/) | Single Cyst class, 640 px letterbox. Train jointly on boxes derived from polygons and instance masks. Use the built-in detection and mask losses. | Cyst failures often begin at localization. Instance scores let us measure whether the correct candidate was proposed and ranked. Compare to the previous nano model and E0. |
+| B · Tumor | [U-Net++ with an ImageNet ResNet34 encoder](https://smp.readthedocs.io/en/latest/models.html) | Train a binary output at 512 px with equal parts soft Dice and binary cross-entropy. Mix full slices and contextual crops. Use full slices for the first inference configuration. | Nested skip paths combine coarse context and fine edges. Test whether this reduces disconnected Tumor predictions relative to the prior YOLO result. |
+| C · Stone | Project ResNet18 U-Net, initialized from the saved KSSD crop model in the transfer arm | Add a center heatmap head on shared features. Use one set of weights for a full-frame search and a second pass on padded 256 px crops. Combine mapped probabilities by pixelwise maximum. | Preserve the high-resolution crop strategy while testing whether one network can replace the separate detector. The new localization head starts untrained. |
+
+**Stone model count matters.** The previous YOLO11n detector and crop U-Net are two distinct networks. Serving both alongside the router, A and B would require five networks. Keep that pair as an offline teacher and comparator. C reuses its own encoder and decoder for both passes. Four live models are possible if C passes validation. If it fails, retain the current Stone route and report the shortfall.
+
+For C, initialize the binary mask logits from the background and Stone channels of the compatible four-channel checkpoint. Build localization targets from the centers of connected mask components, with a separate loss for center detection. Mix jittered reference crops, predicted crops and hard negatives during training. At validation and inference use predicted centers only, preserve multiple candidates and log missed centers. Never pass reference boxes at evaluation. Compare the same C architecture initialized from E0 versus KSSD, with identical training draws. Keep KSSD-derived weights and teacher labels in the supplementary arm only. Use the E0 initialization and project-only labels for the primary course comparison.
+
+**Alternatives.** [2D nnU-Net](https://github.com/MIC-DKFZ/nnUNet) is a useful supervised benchmark if the reference pool improves. The original [Swin UNETR](https://arxiv.org/abs/2201.01266) was designed for volumes. These JPEGs lack verified slice order and spacing. Avoid constructing synthetic volumes. Defer Attention U-Net, U-Net3+ and other decoder variants until the localization and reference checks identify a boundary problem. No published ranking establishes the best model for this split.
+
+## 3. Equal exposure with maximum source coverage
+
+Keep the frozen [split exporter](yolo_seg/export_compliance_splits.py) assignments. The 12,446 original images gave 11,929 eligible rows after 517 exclusions. The split has 8,351 training, 1,790 validation and 1,788 test images. Group IDs help isolate related slices. They cannot establish patient independence because patient and scan IDs are unavailable.
+
+| Class | Eligible training sources | Distinct sources per classification epoch | Extra augmented draws | Classification total | Segmentation views |
+|---|---:|---:|---:|---:|---:|
+| Normal | 3,502 | 3,000 | 0 | 3,000 | 700 |
+| Cyst | 2,299 | 2,299 | 701 | 3,000 | 700 |
+| Tumor | 1,598 | 1,598 | 1,402 | 3,000 | 700 |
+| Stone | 952 | 952 | 2,048 | 3,000 | 700 |
+| **Total** | **8,351** | **7,849** | **4,151** | **12,000** | **2,800** |
+
+The current fixed CSV samples with replacement. It contains only 2,037 distinct Normal, 1,674 Cyst, 1,360 Tumor and 919 Stone paths. Replace this sampling step during implementation. Shuffle per class, exhaust a cycle before repeating, rotate the omitted 502 Normal sources into the next epoch and seed transforms by epoch and draw. Use 375 batches of 32 with eight images per class. Start with ordinary cross-entropy to avoid compensating twice for class frequency. Preserve the natural class mix in validation and test.
+
+**Segmentation has two counts.** Aim for 700 distinct eligible image-mask pairs per class. Each epoch uses 700 paired views per class, including augmented views when necessary. Report the unique accepted count, repeats and shortfall independently. For example, 204 accepted Cyst masks would require 496 additional views to reach 700. A source with no usable mask contributes no positive views. Never fill an empty class with guesses.
+
+Use the 700 Normal views as a shared negative pool. Give A, B and C each 700 positive views and 700 Normal views per epoch. Each binary training job is balanced 1:1. Across three jobs this makes 4,200 training presentations, with Normal reused three times. Log the reuse separately from the 2,800-view source schedule. Keep the automatic annotation tools frozen. Any learned proposal model follows the same training split and class budgets. There is no separate quota for training SAM or BiomedParse.
+
+## 4. Automatic annotation and quality control
+
+```mermaid
+flowchart LR
+    T[Frozen train rows] --> H[Check hashes, groups and provenance]
+    H --> P[Reuse eligible existing pairs]
+    H --> Q[Unlabeled training slices]
+    Q --> N[Normal · empty indexed mask]
+    Q --> L[Cyst or Tumor · BiomedParse and proposals]
+    Q --> S[Stone · high-resolution candidates]
+    L --> F[SAM with box and point prompts]
+    S --> F
+    P --> G{Quality checks}
+    F --> G
+    N --> G
+    S --> G
+    L --> G
+    G -->|Pass| W[Versioned JSON, PNG, overlay and manifest]
+    G -->|Ambiguous| U[Exclude and record reason]
+    W --> Z[Paired training augmentations]
+```
+
+1. **Recover existing evidence first.** The current primary training manifest lists 412 Normal, 204 Cyst, 309 Tumor and 359 Stone mask artifacts. The 2,800-row student queue prefers unmasked images and overlaps only 107 of these, all Stone. Build a separate automatic cohort from the entire eligible training pool, giving priority to the best existing pairs. Reconcile other versioned cohorts by source hash and annotation origin. Keep the original files and the student queue intact.
+2. **Protect partitions.** Match original paths, file SHA-256, decoded pixel hashes and frozen duplicate groups before reuse. Check related slices against the existing perceptual hash and normalized cross-correlation records. Exclude conflicts, reserved review groups and unknown memberships. Recompute coverage if additional exclusions reduce the table above. Keep all derived views with their parent. Use only training data to generate or refine training targets.
+3. **Propose regions automatically.** Use the training folder label to choose the prompt. Use [BiomedParse v1](https://github.com/microsoft/BiomedParse) for single-slice Cyst and Tumor candidates. Reuse cached proposals where possible. Compare full slices and contextual crops when localization fails. Kidney prompts supply context without clipping predictions. For Stone, prioritize native resolution. Evaluate KSSD detector and crop predictions separately in the transfer arm. On Normal images create zero masks from the dataset class and record the assumption.
+4. **Refine selectively.** Supply candidate boxes, interior points and nearby negative points to [SAM ViT-B](https://github.com/facebookresearch/segment-anything). Keep the original contour if refinement drifts, merges regions or deletes tiny foreground. SAM prompted from another prediction shares that prediction's localization error. Treat agreement as supporting evidence only. For new project-trained teachers use group-disjoint out-of-fold predictions. A teacher that already trained on a slice cannot generate independent evidence for that slice.
+5. **Filter with class-specific evidence.** Check image dimensions, valid class IDs, polygon topology, mask round-trip fidelity, plausible location, stability under reversible transforms, area and contrast. For Cyst track wrong-location and disconnected regions. For Tumor track truncation and boundary drift. For Stone check each component at original resolution and preserve small regions without a blanket area cutoff. Learn any cutoffs on training groups and freeze them before comparison. Use high confidence at weight 1, moderate at 0.5 in a separate sensitivity run and exclude low confidence. For YOLO use high confidence only until the implementation supports weighting all loss terms consistently. If no reliable proposal survives, record the reason and continue to another source.
+6. **Export without manual steps.** Write [LabelMe](https://github.com/wkentaro/labelme) polygon JSON, indexed PNG, color preview, overlay and one provenance row per source. Include parent hash, group, split, class, generator and checkpoint hashes, prompt, quality measurements, confidence tier and rejection reason. Keep exact raster masks when a tiny component cannot be represented faithfully by a polygon. Flag these cases and exclude them from polygon-dependent training. Never enlarge a target to pass validation.
+7. **Augment after acceptance.** Pair geometric transforms for image and mask, using nearest-neighbor mask interpolation. Start with horizontal flips, rotation up to 7 degrees, scale 0.95–1.05 and mild intensity changes on images only. Use lossless flips and translations for very small Stone masks. Reject transforms that erase a component. Disable vertical flips, mosaic, mixup and hue shifts. These JPEG values have no calibrated Hounsfield scale.
+
+The fully automated path produces **unverified pseudo-labels**. No algorithm can certify perfect boundaries here. The existing annotation log has no named annotator or checker. If the course requires student-created masks, this automated experiment remains separate from that deliverable. No human approval is needed to run the proposed research pipeline.
+
+## 5. Colab execution order after plan approval
+
+| Stage | Proposed GPU work | Evidence saved before moving on |
+|---|---|---|
+| 1. Freeze inputs | Record code revision, dependency versions, hashes, split membership and seeds. Export train and validation only. Verify available GPU and resume storage. | Manifest, source counts, baseline predictions and resource log |
+| 2. Router | Fine-tune a classifier copy for up to four epochs, AdamW at 0.00003, batch 32. Keep the current classifier as control. | Loss, accuracy, macro F1, per-class recall, confusion matrix and calibration |
+| 3. Reference preparation | Process cached and new proposals in resumable batches. Run BiomedParse and SAM sequentially to fit GPU memory. | Per-class coverage, unique counts, rejection logs, quality tiers and previews |
+| 4. Specialists | Check alignment and tiny-subset overfitting first. Start A from pretrained weights with AdamW at 0.0003. Start B and C at 0.0001. Use up to 20 epochs, effective batch 8, mixed precision where stable and gradient accumulation as needed. | Per-epoch curves, best development checkpoint, optimizer state, timing and failure examples |
+| 5. Transfer comparison | Evaluate C initialized from E0 versus KSSD weights with the same labels, seeds and update count. Add KSSD teacher proposals only in a separately identified comparison if allowed by the source terms. | Separate effects of weight transfer and additional labels |
+| 6. Routing and release | Freeze each candidate and run both true-class routing for diagnosis and predicted-class routing for the application. Evaluate CPU inference and memory before packaging. | Paired comparisons, rollback hashes and deployment decision |
+
+Use a T4 if available. Reduce physical batch size first if memory is tight. Preserve effective batch size and resolution. Save optimizer, scheduler, random states, sampler position and latest checkpoint to persistent private storage. Resume from the last completed batch or epoch. Keep credentials and data out of Git. No previous Colab session is assumed active.
+
+## 6. What counts as an improvement
+
+| Recorded evidence | Result | How to use it |
+|---|---|---|
+| [Deployed classifier](app/assets/runtime/classifier/test_metrics.json) | 99.22% accuracy and 98.91% macro F1 on 1,788 prior test images | Historical context only. Compare router candidates on validation. |
+| [E0 with deployed decoding](app/assets/runtime/segmentation_metrics.json) | Cyst 0.1200, Tumor 0.3876, Stone 0.4094, mean Dice 0.3057 on 79 validation images | Automatic reference agreement. Replay on identical images with identical scoring for every comparison. |
+| [Previous specialist and YOLO studies](yolo_seg/README.md) | On a different 78-image comparison, the three binary U-Nets achieved 0.1412, 0.2485 and 0.4033. The best reported YOLO variants reached 0.2341 Cyst and 0.4783 Tumor in separate runs. | Class specialization alone did not reliably improve results. Compare against each available prior checkpoint. |
+| [KSSD Stone experiment](yolo_seg/stone_two_stage_train.py) | Dice 0.9231 and IoU 0.8636 on 131 matched Stone validation images. Zero foreground pixels on 300 sampled Normal images. False-positive components rose from 275 to 876 overall. | Supplementary reference comparison. The images overlap the project dataset. Neither the score nor the absence of Normal errors transfers automatically to C. |
+
+**Selection protocol**
+
+- Freeze group-disjoint development folds within training before fitting new teachers or models. Keep related slices together. Use a clean initialization for fold comparisons if an existing checkpoint saw held-out groups. Log prior exposure and skip any claim of independence for those comparisons. Use the previously inspected validation split as a fixed comparison, with no repeated threshold search. Keep the reserved review cases and sealed segmentation test data outside development.
+- Score original-resolution predictions. For each lesion class average per-image Dice and IoU over images with reference or prediction foreground. Omit empty-empty pairs and score one-sided empty pairs as zero. Report the unweighted mean across the three classes, positive-only Dice, pixel precision and recall, detection sensitivity, false components and Normal false-positive images and pixels. Count Normal errors before display suppression, both for each branch run directly and for the routed system. Report Stone cases of 20 pixels or fewer separately.
+- Measure Cyst candidate recall and first-choice localization, Tumor boundary errors and Stone center recall. Compare correct routing to predicted routing. Record false negatives caused by a Normal classification. A higher overlap score on successfully localized cases alone does not justify deployment.
+- Compare on the same cases using 2,000 paired bootstrap resamples of duplicate groups. Report counts and 95% intervals. Proposed release rule requires improved routed mean Dice with a lower confidence bound above zero for the change, no drop in per-class Dice or sensitivity, no rise in Normal false positives or false components, and no reduction in classifier macro F1 or Stone recall. If evidence is too weak, keep the current deployment. A 0.70 Dice target per lesion class is aspirational.
+- Evaluate final test performance only after configuration freeze and with independent reference provenance stated. If only automatic references exist, label scores as agreement with those references. Never score a teacher against its own outputs as evidence of generalization. Keep the [KSSD study](https://doi.org/10.1109/ACCESS.2025.3610027) separate, document the overlap and confirm applicable terms before distributing derived weights.
+- Before release verify supported and rejected uploads, Normal suppression, three abnormal routes, overlay alignment, tiny-region zoom, downloads, existing samples and navigation. Preserve rollback to the deployed classifier and E0.
+
+## 7. First decision after approval
+
+Start the balanced router comparison independently of segmentation. In parallel, count usable source pairs by class and freeze the first automatic cohort. Prioritize the Cyst localization comparison and the Stone transfer comparison. Provide a per-class results table with distinct sources, augmented views, Dice, IoU, precision, sensitivity, false positives and uncertainty before changing the live application.
