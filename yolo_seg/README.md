@@ -217,3 +217,33 @@ The trainer and verified local run artifacts are `specialist_train.py`, `special
 ### Boundary uncertainty loss ablation
 
 Following work on uncertain medical-mask boundaries, `specialist_train.py` now supports a narrow 3x3 boundary band with configurable reduced loss weight. This is an ablation, not a reproduction of a full uncertainty-learning method. On the same 78-image frozen validation split, using weight 0.5 gave Cyst/Tumor/Stone Dice 0.1378/0.2464/0.4007 versus E0 0.1263/0.3738/0.4094. All group-bootstrap intervals included zero; Tumor and Stone regressed, and Cyst sensitivity fell. E0 remains deployed. Full method and limitations: [BOUNDARY_UNCERTAINTY_STUDY.md](BOUNDARY_UNCERTAINTY_STUDY.md).
+
+### YOLO11n localization + E0-initialized crop U-Net
+
+This experiment tested the proposed two-stage Stone pipeline on exact decoded-pixel matches to KSSD2025. The audit covered all 838 KSSD image pairs against the frozen project manifest. It found 564 unique exact training matches and 131 unique exact validation matches. Another 129 images mapped to the sealed test partition; their KSSD masks were not opened. Fourteen ambiguous exact matches were excluded. No test images, masks, or predictions entered training or selection.
+
+The training set used the 564 matched Stone references plus 564 deterministic frozen Normal training negatives. Validation used all 131 matched Stone references and a deterministic 300-image sample from the frozen Normal validation partition. YOLO11n was initialized from COCO weights and trained for 40 epochs at 640 pixels with conservative grayscale-safe augmentation. The Stone crop U-Net reused the deployed E0 ResNet-18 U-Net weights and received 800 AdamW updates on 256-pixel lesion-centered crops. Tiny connected components were retained in detector boxes and crop targets. E0 was evaluated with its deployed class-conditioned decoding rule, `Stone logit + 2 > background logit`.
+
+| Validation measure | E0 | YOLO11n + crop U-Net |
+| --- | ---: | ---: |
+| Stone-positive images | 131 | 131 |
+| Mean per-image Stone Dice | 0.4163 | 0.9231 |
+| Mean per-image Stone IoU | 0.3387 | 0.8636 |
+| Stone sensitivity | 0.6947 | 1.0000 |
+| Pooled pixel precision | 0.6025 | 0.9139 |
+| False-positive pixels on 300 Normal images | 1,844 | 0 |
+| Normal images with false positives | 69 | 0 |
+| False-positive components, all validation images | 275 | 876 |
+
+The candidate improved Dice on 128 of 131 Stone images, regressed on one, and was unchanged on two. Among the 24 cases with reference masks of at most 20 pixels, mean Dice was 0.9143 for the candidate and 0.6295 for E0. The detector localized 364 of 408 reference components at box IoU >= 0.10. A 2,000-resample group bootstrap estimated the mean Stone Dice change at +0.507, with a 95% interval of [+0.406, +0.604] across 75 manifest groups. These group IDs are not verified patient identifiers. The candidate produced more disconnected false-positive components on Stone-positive images, despite fewer total false-positive pixels and zero false-positive pixels on the sampled Normal cases.
+
+The results measure agreement with KSSD2025 reference masks, not independent medical ground truth. KSSD2025 reports 838 manually annotated axial CT images; its paper reports 97.06% Dice for a modified U-Net under its own five-fold cross-validation protocol, which is not directly comparable to this frozen project split ([IEEE Access paper](https://doi.org/10.1109/ACCESS.2025.3610027)). The separate YOLOv11 + U-Net result of 0.93 Dice / 0.88 IoU cited in planning used SAM-generated masks and a different dataset/protocol ([MED 2025 record](https://eurekamag.com/research/096/101/096101268.php)); it was not used as an expected score or acceptance criterion here. Kaggle lists the KSSD download license as Unknown, so the data, derived cohort, and checkpoints remain local pending license review.
+
+E0 remains deployed. The candidate has not been evaluated on the sealed test partition and should not replace E0 until it is assessed on separate, patient-identified external data. The run-specific metrics, per-image table, detector training history, checkpoint hashes, and eight validation overlays are in the ignored local directory `outputs/stone_two_stage/results/`. Reproduce the split-safe inventory and export with:
+
+```powershell
+.venv\Scripts\python.exe yolo_seg\stone_two_stage.py audit --archive outputs\stone_two_stage\kssd2025_v1.zip --project-data project_data --out outputs\stone_two_stage\audit_v1
+.venv\Scripts\python.exe yolo_seg\stone_two_stage.py export --archive outputs\stone_two_stage\kssd2025_v1.zip --project-data project_data --audit-csv outputs\stone_two_stage\audit_v1\exact_match_audit.csv --out outputs\stone_two_stage\dataset_v2
+```
+
+The Colab T4 trainer is `stone_two_stage_train.py`. The recorded run used the verified E0 checkpoint, YOLO11n weights, 40 detector epochs, 800 U-Net updates, batch size 4, and device 0. No experimental checkpoint was copied into application assets.
