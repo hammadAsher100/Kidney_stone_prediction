@@ -32,6 +32,31 @@ The script that produced `sealed_test_match_mask_not_read` decoded project test 
 
 Phase 1 must finish and be reported before Phase 2. Phase 3 must stop after creating the review overlays. No cyst/tumor retraining may use those pseudo-labels until the user reviews the evidence and authorizes the next step. Keep E0 deployed throughout; any checkpoint replacement requires separate explicit approval.
 
+### Phase 1 completed — raster audit and validation rescoring
+
+**Audit output:** local ignored `outputs/kssd_phase1_v1/`. The code in `yolo_seg/kssd_phase1.py` verifies the frozen split hash before matching and writes each validation KSSD raster as a binary PNG using `>127`.
+
+| Reference/model | Images | Mean Dice | Mean IoU | Pixel precision | Pixel sensitivity | Detection sensitivity |
+|---|---:|---:|---:|---:|---:|---:|
+| E0 vs KSSD validation raster | 131 | 0.4163 | 0.3387 | 0.6188 | 0.3965 | 0.6947 |
+| Saved YOLO11n + crop U-Net vs KSSD validation raster | 131 | 0.9231 | 0.8636 | 0.8858 | 0.9753 | 1.0000 |
+| E0 vs KSSD-only cases (no old mask) | 116 | 0.3934 | 0.3185 | 0.6020 | 0.3797 | 0.7069 |
+| YOLO11n + crop U-Net vs KSSD-only cases | 116 | 0.9244 | 0.8658 | 0.8880 | 0.9753 | 1.0000 |
+| E0 vs KSSD, small Stone GT area <=20 px | 24 | 0.6295 | 0.5310 | 0.6014 | 0.7374 | 0.8333 |
+| YOLO11n + crop U-Net vs KSSD, small Stone GT area <=20 px | 24 | 0.9143 | 0.8509 | 0.8693 | 0.9802 | 1.0000 |
+
+Detection sensitivity counts a positive case only when at least one predicted foreground pixel overlaps the reference.
+
+On the 15 validation images with both existing project masks and KSSD masks, E0 scored Dice 0.4749 against the old masks and 0.5934 against KSSD. The old and KSSD references overlap at mean Dice 0.5531. The saved YOLO/crop system scored 0.5677 against old masks and 0.9132 against KSSD on those same 15 images. The 116 KSSD validation images without an old project mask are reported separately. These changes show reference-source sensitivity; they do not independently validate boundaries.
+
+The paired group bootstrap on the 131 KSSD validation cases (75 frozen duplicate groups, 2,000 resamples, seed 42) gives candidate-minus-E0 mean Dice +0.5069, 95% interval [+0.4099, +0.6085]. The saved model used the fixed detector confidence 0.25, NMS IoU 0.5, 640 detector input, 256 crop input, context scale 2, and foreground probability threshold 0.5 from its saved inference recipe. No test images were inferred or viewed; no test mask was read or used.
+
+The KSSD audit reports 564 unique train rows, 131 validation rows, 129 test image-hash-only matches, and 14 ambiguous KSSD rows. The train and validation matched sets have 103 and 75 filename-derived groups respectively, with zero group overlap. Patient independence is still unknown. The archive hash and split hash match the historical `audit_v1` record. The old review's 55 polygon/geometry rejections have no per-image decision file in available local outputs, so those rejected rows could not be individually recovered or reclassified. The new audit did not apply that polygon gate.
+
+Three saved binary Stone U-Nets were also run full-frame with their fixed two-class argmax decoder: mean Dice 0.2050, 0.2587, and 0.2449 respectively. They did not improve on E0. The crop U-Net alone scored zero under a full-frame decoder; that result is not used to judge its intended pipeline. The actual detector-plus-crop pipeline above was evaluated with the saved detector and crop checkpoint. The candidate is not selected for deployment: its strong score is agreement with KSSD-derived references on one validation cohort, with unresolved patient-level independence and no independent medical review.
+
+The `KSSD2025` validation masks are external annotations and unverified in this project. None of these metrics is clinical accuracy or agreement with independent medical ground truth. E0 remains deployed.
+
 **Status** — The training-view sampler is implemented and source cohort counts are checked. The selected cohort contains 700 Normal, 540 Cyst, 700 Tumor and 700 Stone images. Cyst still needs 160 eligible masks to reach 700 unique sources. Online repeats create training views and do not increase unique annotation coverage. No specialist training run has started with this sampler. The intended training environment is Google Colab GPU.
 
 ## 1. What happens when a user uploads a slice
