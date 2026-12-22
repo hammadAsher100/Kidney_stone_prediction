@@ -30,6 +30,8 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 10. Verified a Colab T4 and installed Ultralytics, SAM, segmentation-models-pytorch and LabelMe. The bundle transfer was interrupted. After the user requested CPU execution, further GPU transfer was stopped.
 11. Ran 30 CPU fine-tuning updates for each E0-initialized binary branch at 256 pixels. Training used the existing mask artifacts and sampled Normal empty masks. The positive training counts were Cyst 204, Tumor 309 and Stone 359.
 12. Replayed the candidates and E0 on the same frozen validation cases at 256 pixels. Dice was averaged on 19 Cyst, 23 Tumor and 22 Stone positive cases. Normal false-positive pixels were counted on the same 15 sorted Normal validation images per branch.
+13. Added a resumable CPU pseudo-label generator that writes indexed PNG masks, LabelMe polygons, overlays and per-image source/pixel hashes. It checks frozen training membership, class and mask integrity, and excludes low-score or inconsistent predictions from accepted tiers.
+14. Generated 700 Normal empty-mask records. Initial abnormal batches accepted 22/25 Tumor proposals using E0, 15/25 Stone proposals using the KSSD YOLO11n/crop U-Net, and 2/23 Cyst proposals using the binary Cyst candidate. A separate E0 Cyst probe accepted 6/25. E0 Cyst generation is currently processing the remaining queue with resumable per-image records.
 
 ### CPU specialist comparison
 
@@ -43,18 +45,18 @@ Cyst improved over E0 on this paired subset, but its Dice remains low. Tumor and
 
 ## Current execution limits
 
-- The 700 annotation rows are tasks. They do not contain 700 accepted masks per class. No new masks were generated in this step.
+- The annotation queue contains 700 tasks per class. Automatic generation has started, but accepted abnormal masks remain far below 700 for each class.
 - Prior scores refer to small development cohorts and automatic references. The KSSD Stone score uses a separate reference source and protocol. It cannot be reported as expected performance on the primary dataset.
 - The sealed test is not used to tune or select models.
 - The architecture is not wired into the live inference path yet. The current app remains on the existing classifier and E0 U-Net.
 
 ## Next milestones
 
-1. Add resumable automatic proposal generation on training-only images. Reuse eligible existing masks first and write source hashes, checkpoint hashes, quality tiers, reasons and per-class counts. Keep BiomedParse and SAM as proposal/refinement tools.
-2. Implement specialist training adapters and a validated three-way inference router. Use lossless mask label IDs and original-resolution restoration.
-3. Run data and tiny-subset checks, then Colab training using fixed update budgets and saved resume state.
-4. Compare against the deployed models on the same development cases. Report class Dice/IoU, detection sensitivity, precision and Normal false positives.
-5. Freeze any candidate before one final test evaluation. Do not deploy unless the evidence clears the acceptance rules in Architecture_Plan.md.
+1. Complete E0 Cyst proposal generation and report accepted counts and quality tiers.
+2. Continue Tumor and Stone proposal generation in resumable CPU batches while the yield remains useful.
+3. Build training manifests from accepted annotations and train a bounded CPU run using paired mask augmentations.
+4. Compare against E0 on fixed development cases. Keep E0 unless candidates meet Architecture_Plan.md's acceptance rules.
+5. Add BiomedParse and SAM only after obtaining the required weights and dependencies without replacing accepted source artifacts.
 
 ## Verification performed
 
@@ -67,3 +69,4 @@ Cyst improved over E0 on this paired subset, but its Dice remains low. Tumor and
 - The user authenticated and confirmed the new Colab environment probe succeeded on a Tesla T4.
 - The Colab bundle upload failure was diagnosed as malformed shell quoting during chunk upload. No remote bundle hash verification completed. GPU transfer is not part of the active CPU run.
 - `cpu_specialist_finetune.py` and `cpu_specialist_compare.py` completed. Checkpoints and paired JSON results are local under ignored `outputs/cpu_specialists_v1/`.
+- `generate_cpu_pseudo_cohort.py` passed initial Normal, Cyst, Tumor and Stone execution. Generated files remain local under ignored `outputs/auto_cpu_pseudo_v1/` and `outputs/auto_cpu_cyst_e0_probe/`.
