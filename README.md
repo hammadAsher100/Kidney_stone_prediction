@@ -216,6 +216,8 @@ The upload limit is 10 MiB, with a minimum size of 128 x 128 pixels and a maximu
 
 ## Data and attribution
 
+This repository is licensed under **GNU AGPL-3.0**; see [`LICENSE`](LICENSE). The Stone detector uses the Ultralytics YOLO11 implementation and its trained model under AGPL-3.0. See [Ultralytics licensing](https://www.ultralytics.com/license) and the [YOLO11 model documentation](https://docs.ultralytics.com/models/yolo11) for component terms and attribution.
+
 The bundled demonstration slices come from [CT KIDNEY DATASET: Normal-Cyst-Tumor and Stone](https://www.kaggle.com/datasets/nazmul0087/ct-kidney-dataset-normal-cyst-tumor-and-stone) by Muhammad Nazmul Islam, distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The images are unchanged apart from their filenames.
 
 The Stone specialist was trained using KSSD2025-derived raster references. The [KSSD2025 publication](https://doi.org/10.1109/ACCESS.2025.3610027) describes threshold-assisted preselection followed by manual refinement and reports permission from the original CT dataset authors to use, modify and redistribute the dataset with attribution. The [Kaggle dataset page](https://www.kaggle.com/datasets/murillobouzon/kssd2025-kidney-stone-segmentation-dataset) is the source used for this experiment. The masks are external references and have not been independently verified by this project. No KSSD image or mask is included in this repository; only the trained model weights and summarized metrics are included.
