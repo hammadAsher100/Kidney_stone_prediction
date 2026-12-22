@@ -57,6 +57,25 @@ Three saved binary Stone U-Nets were also run full-frame with their fixed two-cl
 
 The `KSSD2025` validation masks are external annotations and unverified in this project. None of these metrics is clinical accuracy or agreement with independent medical ground truth. E0 remains deployed.
 
+### Phase 2 completed — KSSD Stone training and matched comparison
+
+**Hardware:** The existing CLI reported no active Colab session. Local Python 3.13.5 had PyTorch `2.11.0+cpu`; no CUDA device was available. The local `D:` volume had about 38.5 GB free. Training therefore used a capped CPU budget.
+
+**Overfit sanity check:** An initial 10-update throughput probe reached 0.7437 mean Dice on ten KSSD training images. At 100 updates, the same ten distinct frozen training groups reached **0.9343** original-resolution mean training Dice. This passed the >=0.90 gate. Mask decoding was binary `>127`; the binary head copied E0 background and Stone channels; image/mask dimensions were checked; loss was weighted two-class cross-entropy plus soft Dice; decoding was uncalibrated argmax. No validation or test data entered this check.
+
+**Controlled CPU arms:** Each arm used 100 AdamW updates, batch 4, learning rate 1e-4, seed 2712, 1:1 KSSD-positive/Normal-negative minibatches, identical source pools, and E0 initialization. Each arm consumed 200 positive and 200 Normal presentations sampled with replacement from 564 KSSD-matched frozen training positives and 1,128 frozen Normal negatives; these short runs did not guarantee that every source was seen. The full-frame arm used a 512-pixel letterbox input. The crop arm used 256-pixel lesion-context crops. No legacy Stone pseudo-labels were in the training manifests. The crop arm used the already saved KSSD-trained YOLO11n detector at its frozen settings for full-image evaluation. This is a short CPU-budget experiment, not a fully converged model search.
+
+| Model, evaluated on full images | Mean Dice | Mean IoU | Precision | Sensitivity | Detection sensitivity | Small Stone Dice (GT <=20 px) | Normal FP pixels/images |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E0 | 0.4163 | 0.3387 | 0.6188 | 0.3965 | 0.6947 | 0.6295 | 21 / 1 of 15 |
+| New full-frame, 100 updates | 0.5536 | 0.4553 | 0.7850 | 0.5350 | 0.8931 | 0.5913 | 28 / 2 of 15 |
+| New crop U-Net + saved detector, 100 updates | 0.8140 | 0.7406 | 0.9327 | 0.7777 | 0.9771 | 0.8757 | 0 / 0 of 15 |
+| Earlier saved 800-update two-stage candidate | 0.9231 | 0.8636 | 0.8858 | 0.9753 | 1.0000 | 0.9143 | 0 / 0 of 15 |
+
+The new full-frame arm's paired group-bootstrap Dice delta versus E0 is +0.1373 (95% CI +0.0816 to +0.1954). The new crop arm's delta versus E0 is +0.3977 (95% CI +0.3221 to +0.4799); versus the new full-frame arm it is +0.2604 (95% CI +0.1904 to +0.3411). Each uses 131 KSSD validation images, 75 frozen duplicate groups, 2,000 resamples and seed 42. These intervals quantify uncertainty over these groups only and do not establish patient-level generalization.
+
+The saved earlier two-stage candidate has the highest KSSD agreement in this validation cohort, but it remains an experimental checkpoint, not a medical reference or deployment replacement. The new 100-update crop arm improves on E0 while remaining below that earlier candidate. Full-frame training lowers small-Stone Dice and raises Normal false positives. E0 stays deployed. All score values are agreements with KSSD masks or automatic old masks, not independent medical verification.
+
 **Status** — The training-view sampler is implemented and source cohort counts are checked. The selected cohort contains 700 Normal, 540 Cyst, 700 Tumor and 700 Stone images. Cyst still needs 160 eligible masks to reach 700 unique sources. Online repeats create training views and do not increase unique annotation coverage. No specialist training run has started with this sampler. The intended training environment is Google Colab GPU.
 
 ## 1. What happens when a user uploads a slice

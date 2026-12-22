@@ -290,7 +290,7 @@ def paired_group_bootstrap_delta(base: list[dict], candidate: list[dict], *, rep
         values = [delta for group_index in selected for delta in grouped[groups[int(group_index)]]]
         samples[index] = np.mean(values)
     return {
-        "mean_dice_delta_candidate_minus_e0": float(np.mean([v for values in grouped.values() for v in values])),
+        "mean_dice_delta_candidate_minus_base": float(np.mean([v for values in grouped.values() for v in values])),
         "ci95_low": float(np.quantile(samples, 0.025)),
         "ci95_high": float(np.quantile(samples, 0.975)),
         "groups": len(groups), "images": len(base), "resamples": repeats,
@@ -341,6 +341,11 @@ def score_checkpoint(project_data: Path, base_checkpoint: Path, model_checkpoint
             loaded.model.load_state_dict(candidate_state, strict=True)
     segmenter = Segmenter(loaded.model, loaded.preprocessing, loaded.name,
                           offsets, bool(deploy["class_conditioned"]))
+    e0_segmenter = None
+    if model_checkpoint != base_checkpoint:
+        e0_loaded = load_unet(base_checkpoint)
+        e0_segmenter = Segmenter(e0_loaded.model, e0_loaded.preprocessing, e0_loaded.name,
+                                 offsets, bool(deploy["class_conditioned"]))
 
     def predict(source_path: Path) -> np.ndarray:
         with Image.open(source_path) as image:
@@ -358,6 +363,7 @@ def score_checkpoint(project_data: Path, base_checkpoint: Path, model_checkpoint
 
     output.mkdir(parents=True)
     per_image: list[dict] = []
+    e0_per_image: list[dict] = []
     paired_old: list[dict] = []
     reference_agreement: list[dict] = []
     kssd_only: list[dict] = []
@@ -369,6 +375,12 @@ def score_checkpoint(project_data: Path, base_checkpoint: Path, model_checkpoint
         kssd_path = audit_dir / kssd_record["mask_path"]
         with Image.open(kssd_path) as mask_image:
             truth_kssd = binarize_kssd_mask(np.asarray(mask_image.convert("L"), dtype=np.uint8))
+        if e0_segmenter is not None:
+            with Image.open(image_path) as source_image:
+                e0_prediction_mask = predict_mask(ImageOps.exif_transpose(source_image).convert("RGB"),
+                                                  e0_segmenter, category="Stone")
+            e0_per_image.append({"source": source, "group_id": row["group_id"],
+                                 **score_binary(truth_kssd, np.asarray(e0_prediction_mask) == 3)})
         prediction = predict(image_path)
         metrics = score_binary(truth_kssd, prediction)
         group = row["group_id"]
@@ -418,6 +430,10 @@ def score_checkpoint(project_data: Path, base_checkpoint: Path, model_checkpoint
         "decoder_offsets_frozen": True,
         "selection_split": deploy["selection_split"],
         "kssd_validation_all": aggregate(per_image),
+        "e0_kssd_validation_same_images": aggregate(e0_per_image) if e0_per_image else None,
+        "paired_group_bootstrap_95pct_delta_vs_e0": (
+            paired_group_bootstrap_delta(e0_per_image, per_image) if e0_per_image else None
+        ),
         "kssd_validation_small_stone_gt_le_20px": aggregate(small),
         "same_images_old_reference": aggregate(paired_old),
         "same_images_kssd_reference": aggregate([row for row in per_image if row["source"] in paired_sources]),
@@ -435,6 +451,8 @@ def score_checkpoint(project_data: Path, base_checkpoint: Path, model_checkpoint
     }
     (output / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     write_csv(output / "per_image_validation.csv", per_image)
+    if e0_per_image:
+        write_csv(output / "per_image_e0.csv", e0_per_image)
     if paired_old:
         write_csv(output / "per_image_old_reference.csv", paired_old)
         write_csv(output / "reference_disagreement.csv", reference_agreement)
@@ -472,7 +490,16 @@ def score_saved_two_stage(project_data: Path, audit_dir: Path, e0_checkpoint: Pa
                              bool(deployment_record["class_conditioned"]))
     segmenter = load_unet(e0_checkpoint)
     crop_payload = torch.load(crop_checkpoint, map_location="cpu", weights_only=True)
-    segmenter.model.load_state_dict(crop_payload["state_dict"], strict=True)
+    crop_state = crop_payload["state_dict"]
+    crop_head = crop_state.get("head.weight")
+    if crop_head is not None and crop_head.shape[0] == 2:
+        from torch import nn
+        segmenter.model.head = nn.Conv2d(segmenter.model.head.in_channels, 2, 1)
+        segmenter.model.load_state_dict(crop_state, strict=True)
+        binary_crop_head = True
+    else:
+        segmenter.model.load_state_dict(crop_state, strict=True)
+        binary_crop_head = False
     detector = YOLO(str(detector_checkpoint))
     detector.to("cpu")
     device = torch.device("cpu")
@@ -508,8 +535,11 @@ def score_saved_two_stage(project_data: Path, audit_dir: Path, e0_checkpoint: Pa
             if box[2] <= box[0] or box[3] <= box[1]:
                 continue
             tensor, left, top, extent = crop_tensor(gray, box)
-            logits = segmenter.model(torch.from_numpy(tensor)[None, None].to(device))[0, [0, 3]]
-            probability = logits.softmax(0)[1].cpu().numpy()
+            logits = segmenter.model(torch.from_numpy(tensor)[None, None].to(device))[0]
+            if binary_crop_head:
+                probability = logits.softmax(0)[1].cpu().numpy()
+            else:
+                probability = logits[[0, 3]].softmax(0)[1].cpu().numpy()
             full = cv2.resize(probability, (extent, extent), interpolation=cv2.INTER_LINEAR)
             sx1, sy1 = max(0, left), max(0, top)
             sx2, sy2 = min(width, left + extent), min(height, top + extent)

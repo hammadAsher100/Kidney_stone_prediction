@@ -47,4 +47,27 @@ Three saved two-channel CPU Stone specialists scored 0.2050, 0.2587, and 0.2449 
 
 **Local artifacts:** generated audit, PNG masks, manifests, predictions, and per-image CSVs are under ignored `outputs/kssd_phase1_v1/`; none are staged. **Tests:** `python -m pytest -q tests/test_kssd_phase1.py` — 4 passed; `py_compile` passed.
 
-**Status:** Phase 1 is complete. E0 remains deployed. Phase 2 has not started. Before Phase 2, check GPU and free space; do not reuse these KSSD validation masks for training or selection beyond the stated validation comparison.
+**Status at Phase 1 close:** Phase 1 is complete and E0 remains deployed. Phase 2 results are recorded below. The Phase 1 KSSD validation masks were used only for the stated validation comparisons, not training.
+
+## Phase 2 — Stone training sanity check and CPU arms
+
+**Code:** `yolo_seg/kssd_phase2_train.py`; the scoring implementation in `yolo_seg/kssd_phase1.py` now supports the saved two-stage path and binary specialist heads. **Tests:** `tests/test_kssd_phase2_train.py` plus Phase 1 tests — 8 passed.
+
+- Colab CLI had no active session. Local Python was 3.13.5 with PyTorch `2.11.0+cpu`; no CUDA. About 38.5 GB was free on D:.
+- Ten distinct KSSD training groups overfit at 100 updates to mean original-resolution train Dice `0.9343` (gate >=0.90 passed). A 10-update speed probe was 0.7437 and was not treated as a failed pipeline gate.
+- New full-frame and crop arms each used 100 AdamW updates, batch 4, lr `1e-4`, seed 2712, equal positive/Normal presentations, and E0 initialization. Each arm sampled 200 Stone and 200 Normal presentations with replacement from 564 KSSD-matched Stone train sources and 1,128 frozen Normal train negatives. Not every unique source was guaranteed to be seen at this short CPU budget. No legacy Stone pseudo-labels were sampled.
+- Full-frame input was 512 px; lesion-context crop input was 256 px. Validation used the exact 131 KSSD images and frozen offsets/thresholds. The crop arm reused the saved YOLO11n detector at confidence 0.25, IoU 0.5, 640 px; its crop probability threshold stayed 0.5.
+- Frozen input hashes: split `3456f402e0330871063d6004ad0d8390bacd4495d47f11e3859606da8be6d63a`; dataset-v3 manifest `1a011024fd483c6a56b88e60ce2c5f680417212865df07905fb3e1bfae834bbe`; E0 `34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0`. New full-frame checkpoint SHA-256 `f7e8c7599e673512ebed284f65e89968164b30a67d6e382733cc74e13c165761`; new crop U-Net checkpoint SHA-256 `b36e17957045cbd768a820f244a348603e2ac064c02b9e84c1c3c79260c0884a`.
+
+| Model | Dice | IoU | Precision | Sensitivity | Overlap detection sensitivity | Small Stone Dice <=20 px | Normal FP pixels / images |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| E0 | 0.4163 | 0.3387 | 0.6188 | 0.3965 | 0.6947 | 0.6295 | 21 / 1 of 15 |
+| New full-frame, 100 updates | 0.5536 | 0.4553 | 0.7850 | 0.5350 | 0.8931 | 0.5913 | 28 / 2 of 15 |
+| New crop U-Net + saved detector, 100 updates | 0.8140 | 0.7406 | 0.9327 | 0.7777 | 0.9771 | 0.8757 | 0 / 0 of 15 |
+| Earlier saved two-stage candidate | 0.9231 | 0.8636 | 0.8858 | 0.9753 | 1.0000 | 0.9143 | 0 / 0 of 15 |
+
+Paired group-bootstrap deltas on 131 KSSD validation images / 75 duplicate groups / 2,000 resamples (seed 42): new full-frame vs E0 `+0.1373` (95% CI `[+0.0816, +0.1954]`); new crop vs E0 `+0.3977` (`[+0.3221, +0.4799]`); new crop vs new full-frame `+0.2604` (`[+0.1904, +0.3411]`). These are confidence intervals over frozen filename-derived groups, not verified patients.
+
+The earlier saved two-stage model remains the strongest KSSD agreement result, but no candidate is deployed. The new full-frame arm regressed on small Stone Dice and Normal false positives; the new crop arm was better than E0 but below the earlier 800-update candidate. These labels are KSSD/automatic references, not independent medical ground truth. Local checkpoints, run configs, manifests, and per-image scores are ignored under `outputs/kssd_phase2_v1/` and were not staged.
+
+**Status:** Phase 2 technical run completed under a limited CPU budget. E0 remains deployed. Phase 3 has not downloaded any data.
