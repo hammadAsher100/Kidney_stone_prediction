@@ -239,7 +239,7 @@ Preflight found approximately 38.4 GB free on D:, while a dataset catalogue esti
 
 Use only the accepted rows in `outputs/recovered_700_v2/manifest.csv` whose source split is `train`. Read source JPGs from the existing local `project_data/images` tree and masks from that immutable recovered cohort. The cohort manifest SHA-256 observed at experiment setup is `5987db12b3f54109a1bbb024c24ba623d8a1f2b5a292463e5eac60893840c926`. Never alter that release or overwrite its artifacts. Do not use any row from the pre-existing frozen validation or sealed test partitions.
 
-Create a new, versioned experiment manifest by deterministically assigning complete filename-derived duplicate groups within each class:
+Create a new, versioned experiment manifest by deterministically assigning complete filename-derived duplicate groups within each class. Among exact-count allocations, maximize the number of groups in each 25-row holdout so it is not needlessly concentrated in a few groups:
 
 | Class | Cohort rows | Train | Validation | Experiment test |
 |---|---:|---:|---:|---:|
