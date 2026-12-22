@@ -247,3 +247,30 @@ E0 remains deployed. The candidate has not been evaluated on the sealed test par
 ```
 
 The Colab T4 trainer is `stone_two_stage_train.py`. The recorded run used the verified E0 checkpoint, YOLO11n weights, 40 detector epochs, 800 U-Net updates, batch size 4, and device 0. No experimental checkpoint was copied into application assets.
+
+### Four-class project compliance export
+
+The Kaggle dataset inventory matches the brief: Normal 5,077, Cyst 3,709, Tumor 2,283, and Stone 1,377 (12,446 total). The repository already has a frozen duplicate-aware 70/15/15 split. It contains 11,929 eligible images after 517 duplicate exclusions:
+
+| Class | Train | Validation | Test |
+| --- | ---: | ---: | ---: |
+| Normal | 3,502 | 750 | 750 |
+| Cyst | 2,299 | 493 | 492 |
+| Tumor | 1,598 | 343 | 342 |
+| Stone | 952 | 204 | 204 |
+
+Do not replace this split without a documented reason. Its group IDs capture duplicate/leakage grouping, not verified patient identity, because patient or scan identifiers are unavailable.
+
+Run the reproducible exporter from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe yolo_seg\export_compliance_splits.py
+```
+
+It writes `split_train.csv`, `split_val.csv`, `split_test.csv`, `student_annotation_queue.csv`, and `dataset_audit.json` under the ignored local directory `project_data/compliance/`. The three split CSVs include image path, mask path, class, and split. Test mask paths are blank by default so they cannot be accidentally consumed during development. Only reveal existing test mask paths after model selection is frozen, with `--include-test-mask-paths`; the script does not read mask contents.
+
+The queue deterministically selects 25 Normal and 50 images per abnormal class from training, preferring images without a stored mask artifact. Annotator, checker, date, lesion presence, ambiguity, LabelMe path, and mask path fields are blank until a real student completes the work. The current annotation metadata lists 1,458 mask artifacts, but its annotator/checker/corrector identity fields are blank for all 1,942 log rows. Logged mask methods include BiomedParse, SAM combinations, threshold/recovery methods, visual-inspection proposals, and zero masks. Those artifacts are not evidence of student-created masks and must not be described as such.
+
+The deployed classifier is already a four-class pretrained ResNet18, not a Normal-only classifier. Its saved test report records accuracy 0.9922 and macro F1 0.9891 on 1,788 test images (Normal 750, Cyst 492, Tumor 342, Stone 204). Training used class-weighted cross-entropy and AdamW; the checkpoint metadata records four output classes. The application and classification pipeline are already implemented. The deployed segmentation architecture is a four-class U-Net, but the current mask set does not meet the directive's student-created reference requirement. Do not train a new segmentation model or call its current pseudo-mask metrics student-ground-truth results until actual annotations with real provenance are supplied.
+
+The directive's missing acceptance item is actual annotation work: the student annotation queue is a prepared handoff, not completed annotations. A real annotator and checker must enter their names and dates, preserve original LabelMe files, and record boundary ambiguity. No external KSSD mask is to be substituted for these primary-dataset student masks. After valid training references exist, train only from the training split, select checkpoints on validation, freeze the model, then run the final test evaluation once and report per-class Dice/IoU and Normal false-positive pixels separately.
