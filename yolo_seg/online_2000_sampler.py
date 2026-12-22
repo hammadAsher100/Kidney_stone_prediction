@@ -58,6 +58,38 @@ class OnlineEpochSampler(Sampler[int]):
                 "maximum_views_from_one_source": int(frequency.max())}
 
 
+class BalancedEpochSampler(Sampler[int]):
+    """Emit exactly 2,000 positive and 2,000 Normal indices per specialist."""
+
+    def __init__(self, positive_count: int, negative_count: int, *, target: int = TARGET_VIEWS,
+                 seed: int = 20261222):
+        if min(positive_count, negative_count) < 1 or target < max(positive_count, negative_count):
+            raise ValueError("Target must cover each source pool")
+        self.positive_count, self.negative_count = positive_count, negative_count
+        self.target, self.seed, self.epoch = target, seed, 0
+
+    def set_epoch(self, epoch: int) -> None:
+        if epoch < 0:
+            raise ValueError("epoch must be nonnegative")
+        self.epoch = epoch
+
+    def __iter__(self):
+        rng = random.Random(self.seed + self.epoch)
+        positive = list(range(self.positive_count))
+        negative = list(range(self.positive_count, self.positive_count + self.negative_count))
+        rng.shuffle(positive)
+        rng.shuffle(negative)
+        positive += rng.choices(range(self.positive_count), k=self.target-len(positive))
+        negative += rng.choices(range(self.positive_count, self.positive_count+self.negative_count),
+                                k=self.target-len(negative))
+        draws = list(zip(positive, negative))
+        rng.shuffle(draws)
+        return iter([index for pair in draws for index in pair])
+
+    def __len__(self):
+        return self.target * 2
+
+
 class PairedCTDataset(Dataset):
     """Read original files and generate fresh, label-aligned views on access."""
 
@@ -143,11 +175,14 @@ def main():
               "online_augmentation": True, "storage_of_augmented_copies": False,
               "specialists": {}}
     for name in CLASSES[1:]:
-        positive = OnlineEpochSampler(len(train[name]))
-        negative = OnlineEpochSampler(len(train["Normal"]))
+        balanced = BalancedEpochSampler(len(train[name]), len(train["Normal"]))
         result["specialists"][name] = {"base_model": {"Cyst": "YOLO11s-seg",
             "Tumor": "ResNet34 U-Net++", "Stone": "ResNet18 U-Net with localization head"}[name],
-            "positive": positive.counts(), "normal_negative": negative.counts(),
+            "positive_unique_sources": len(train[name]), "positive_views": TARGET_VIEWS,
+            "positive_repeat_views": TARGET_VIEWS-len(train[name]),
+            "normal_unique_sources": len(train["Normal"]), "normal_views": TARGET_VIEWS,
+            "normal_repeat_views": TARGET_VIEWS-len(train["Normal"]),
+            "batch_schedule_views": len(balanced),
             "validation_rows": len(val[name])}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

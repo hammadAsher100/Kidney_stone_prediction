@@ -1,8 +1,8 @@
 # Kidney CT Analyzer | Architecture and training plan
 
-**Decision for review** — Use four live models. A four-class classifier routes each abnormal CT slice to one specialist. Run the larger annotation models offline during dataset preparation. Keep the existing application and checkpoints active until a candidate passes the comparisons below.
+**Decision for review** — Use four live models. A four-class classifier routes each abnormal CT slice to one specialist. Run the larger annotation models offline during dataset preparation. Each segmentation specialist gets 2,000 online positive views per training epoch and 2,000 Normal negatives. Keep the existing application and checkpoints active until a candidate passes the comparisons below.
 
-**Status** — Proposal only. This document starts no annotation jobs, GPU sessions, training runs or deployment changes. The intended training environment is a Google Colab GPU. Higher Dice is an objective and remains unmeasured for this design.
+**Status** — The training-view sampler is implemented and source cohort counts are checked. The selected cohort contains 700 Normal, 540 Cyst, 700 Tumor and 700 Stone images. Cyst still needs 160 eligible masks to reach 700 unique sources. Online repeats create training views and do not increase unique annotation coverage. No specialist training run has started with this sampler. The intended training environment is Google Colab GPU.
 
 ## 1. What happens when a user uploads a slice
 
@@ -46,19 +46,21 @@ For C, initialize the binary mask logits from the background and Stone channels 
 
 Keep the frozen [split exporter](yolo_seg/export_compliance_splits.py) assignments. The 12,446 original images gave 11,929 eligible rows after 517 exclusions. The split has 8,351 training, 1,790 validation and 1,788 test images. Group IDs help isolate related slices. They cannot establish patient independence because patient and scan IDs are unavailable.
 
-| Class | Eligible training sources | Distinct sources per classification epoch | Extra augmented draws | Classification total | Segmentation views |
+| Class | Eligible training sources | Distinct sources per classification epoch | Extra augmented draws | Classification total | Unique selected segmentation sources | Positive segmentation views per epoch |
 |---|---:|---:|---:|---:|---:|
-| Normal | 3,502 | 3,000 | 0 | 3,000 | 700 |
-| Cyst | 2,299 | 2,299 | 701 | 3,000 | 700 |
-| Tumor | 1,598 | 1,598 | 1,402 | 3,000 | 700 |
-| Stone | 952 | 952 | 2,048 | 3,000 | 700 |
-| **Total** | **8,351** | **7,849** | **4,151** | **12,000** | **2,800** |
+| Normal | 3,502 | 3,000 | 0 | 3,000 | 700 | 2,000 negative views per branch |
+| Cyst | 2,299 | 2,299 | 701 | 3,000 | 540 | 2,000 |
+| Tumor | 1,598 | 1,598 | 1,402 | 3,000 | 700 | 2,000 |
+| Stone | 952 | 952 | 2,048 | 3,000 | 700 | 2,000 |
+| **Total** | **8,351** | **7,849** | **4,151** | **12,000** | **2,640** | **8,000 positive/negative views per epoch across branches** |
 
 The exporter now shuffles every class's training sources and includes each available path once before adding replacement draws. Its verified manifest contains 3,000 Normal paths, 2,299 Cyst paths, 1,598 Tumor paths and 952 Stone paths. It then adds 701, 1,402 and 2,048 draws for Cyst, Tumor and Stone. The 502 omitted Normal sources should rotate between epochs by changing the per-epoch seed when the training sampler is implemented. Seed image transforms by epoch and draw. Use 375 batches of 32 with eight images per class. Start with ordinary cross-entropy to avoid compensating twice for class frequency. Preserve the natural class mix in validation and test.
 
-**Segmentation has two counts.** Aim for 700 distinct eligible image-mask pairs per class. Each epoch uses 700 paired views per class, including augmented views when necessary. Report the unique accepted count, repeats and shortfall independently. For example, 204 accepted Cyst masks would require 496 additional views to reach 700. A source with no usable mask contributes no positive views. Never fill an empty class with guesses.
+**Segmentation has two counts.** The cohort target is 700 distinct eligible image-mask pairs per class. The current selected counts are 700 Normal, 540 Cyst, 700 Tumor and 700 Stone. Each specialist epoch draws 2,000 positive presentations from its selected sources. All available sources appear at least once before replacement draws are added. The sampler changes its seeded schedule each epoch. For Cyst, it draws all 540 unique sources and 1,460 repeat views. Tumor and Stone each draw all 700 unique sources and 1,300 repeat views. Normal contributes 2,000 negative views to each specialist. These repeats are transformed online and are not counted as new annotations. Keep unique source count, repeated views, class confidence tiers and actual augmentation draws in the run record.
 
-Use the 700 Normal views as a shared negative pool. Give A, B and C each 700 positive views and 700 Normal views per epoch. Each binary training job is balanced 1:1. Across three jobs this makes 4,200 training presentations, with Normal reused three times. Log the reuse separately from the 2,800-view source schedule. Keep the automatic annotation tools frozen. Any learned proposal model follows the same training split and class budgets. There is no separate quota for training SAM or BiomedParse.
+Use the 700 Normal sources as a shared negative pool. Give A, B and C each 2,000 positive views and 2,000 Normal views per epoch. Each specialist is balanced 1:1. Across three jobs this makes 12,000 training presentations per epoch, with Normal views reused between jobs. Log that reuse separately. Keep automatic annotation tools frozen. Any learned proposal model follows the same training split and class budgets. There is no separate quota for training SAM or BiomedParse.
+
+The new online sampler implements the source schedule and paired grayscale, geometry and intensity transforms. It preserves tiny Stone masks by avoiding arbitrary-angle rotation for masks with 64 pixels or fewer. It checks source counts, frozen training split, group IDs and review exclusions against the selected manifest. The model training loops still need to connect this dataset and sampler to the prescribed YOLO11s-seg, ResNet34 U-Net++ and ResNet18 localization-head trainers. Training must not be reported as complete until all three runs consume exactly these 2,000-positive plus 2,000-Normal schedules per epoch.
 
 ## 4. Automatic annotation and quality control
 

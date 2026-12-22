@@ -26,6 +26,14 @@ The assembler generated LabelMe polygons, indexed masks and overlays. A final sc
 
 The 700-image training target is met for Normal, Tumor and Stone. It is **not met for Cyst**, and no mask was fabricated to fill the last 160 slots. `outputs/recovered_700_v2/summary.json`, `manifest.csv`, `eligible.csv` and `decisions.csv` contain the local counts and per-image provenance. The final manifests and masks are ignored local artifacts and were not committed.
 
+## Online 2,000-view training schedule
+
+Updated the plan for 2,000 positive presentations per class-specific specialist epoch, plus 2,000 Normal negative presentations. The 540 selected Cyst sources therefore require 1,460 repeat draws. Tumor and Stone each require 1,300. Normal needs 1,300. Repeated views are generated during data loading and are not stored as invented annotations.
+
+Implemented `yolo_seg/online_2000_sampler.py`. Its balanced epoch sampler emits 4,000 indices for a specialist, interleaves exactly 2,000 positives with 2,000 Normal rows, includes every selected source at least once, rotates repeated draws by epoch seed, and pairs image transforms with nearest-neighbor mask transforms. It avoids arbitrary-angle rotation for Stone masks with 64 pixels or fewer. The loader checks mask dimensions, cohort source count, frozen training group and blinded review group exclusion.
+
+The source/epoch schedule records the prescribed bases from Architecture_Plan.md. Cyst uses YOLO11s-seg, Tumor uses ResNet34 U-Net++, and Stone uses the ResNet18 U-Net with localization head. The sampler and loader pass compilation and small real-image loading checks for all three classes. No model has been trained with this sampler yet. The three architecture-specific trainers still need wiring to these batches, especially the YOLO11s-seg trainer. Augmented presentations do not add unique masks, and the Cyst annotation shortfall remains 160.
+
 ## Dataset facts
 
 - Frozen duplicate-aware split: 11,929 eligible images, with 517 exclusions.
