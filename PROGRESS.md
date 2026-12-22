@@ -51,3 +51,4 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 - Verified unique source coverage per balanced classification manifest. Counts are Normal 3,000, Cyst 2,299, Tumor 1,598 and Stone 952, with 701, 1,402 and 2,048 replacement draws for Cyst, Tumor and Stone.
 - Verified the 700-per-class annotation queue contains 2,800 distinct training paths and does not expose test-mask paths.
 - Verified Google CLI access is currently unauthenticated. No Colab runtime was listed and no GPU job was launched.
+- Latest Colab startup failure was diagnosed as an incorrect encrypted-keyring password followed by a stale/reused OAuth authorization code. Preserved the old encrypted keyring as a private WSL backup and opened a fresh T4 creation flow with the encrypted backend. Awaiting completion. Do not paste authorization codes into chat or save them in repository files.
