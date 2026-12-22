@@ -23,6 +23,8 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 3. Re-ran manifest checks. Queue size is 2,800 distinct training paths. The classification manifest is 12,000 training draws. Class counts are 3,000 per class.
 4. Wrote the architecture and execution proposal. It recommends a ResNet18 router and Cyst, Tumor and Stone specialists. It records that Dice improvements are hypotheses to test.
 5. Kept generated datasets under ignored local project data. Existing user modifications are not staged.
+6. On `hammad_branch`, corrected the fixed classification draw list so all unique sources in each class appear before replacement draws. This avoids omitting a large fraction of the Normal and Cyst sources within an epoch.
+7. Confirmed local PyTorch, Ultralytics, SAM, LabelMe and OpenCV availability. BiomedParse and segmentation-models-pytorch are not installed in the local environment. Colab CLI is installed in WSL and is awaiting renewed Google sign-in.
 
 ## Current execution limits
 
@@ -45,3 +47,5 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 - Python bytecode compilation passed for the exporter.
 - Verified all 2,800 annotation task paths are unique training images with 700 per class.
 - Verified 12,000 classification draws with 3,000 per class and replacement used only after each class's source list is covered.
+- Verified unique source coverage per balanced classification manifest. Counts are Normal 3,000, Cyst 2,299, Tumor 1,598 and Stone 952, with 701, 1,402 and 2,048 replacement draws for Cyst, Tumor and Stone.
+- Verified the 700-per-class annotation queue contains 2,800 distinct training paths and does not expose test-mask paths.
