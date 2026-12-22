@@ -31,7 +31,9 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 11. Ran 30 CPU fine-tuning updates for each E0-initialized binary branch at 256 pixels. Training used the existing mask artifacts and sampled Normal empty masks. The positive training counts were Cyst 204, Tumor 309 and Stone 359.
 12. Replayed the candidates and E0 on the same frozen validation cases at 256 pixels. Dice was averaged on 19 Cyst, 23 Tumor and 22 Stone positive cases. Normal false-positive pixels were counted on the same 15 sorted Normal validation images per branch.
 13. Added a resumable CPU pseudo-label generator that writes indexed PNG masks, LabelMe polygons, overlays and per-image source/pixel hashes. It checks frozen training membership, class and mask integrity, and excludes low-score or inconsistent predictions from accepted tiers.
-14. Generated 700 Normal empty-mask records. Initial abnormal batches accepted 22/25 Tumor proposals using E0, 15/25 Stone proposals using the KSSD YOLO11n/crop U-Net, and 2/23 Cyst proposals using the binary Cyst candidate. A separate E0 Cyst probe accepted 6/25. E0 Cyst generation is currently processing the remaining queue with resumable per-image records.
+14. Generated a complete 700-task pseudo-label cohort per class on CPU. Normal produced 700 empty-mask records. The E0 Cyst method accepted 131/700, compared with 2/23 from the separate binary candidate. Tumor E0 accepted 598/700. Stone accepted 477/700: 370 YOLO11n/crop-U-Net outputs and 107 reused mask artifacts. Rejections remain recorded. Accepted outputs include indexed PNG, LabelMe JSON, overlay, hashes and provenance.
+15. Trained E0-initialized Cyst, Tumor and Stone binary specialists for 80 CPU optimizer updates each at 256 pixels, batch 4. Training used only accepted training-split pseudo-labels, a 1:1 positive-to-Normal batch, light paired geometric augmentation, AdamW at 1e-5, foreground-weighted cross-entropy plus Dice loss, and high/moderate tier sampling weights of 1.0/0.5. This is a bounded self-training experiment, not independent annotation validation.
+16. Compared each candidate with deployed E0 decoding on the same frozen validation subset. The comparison used 19 Cyst, 23 Tumor and 22 Stone positive images plus 15 fixed Normal images per branch. A 2,000-resample group bootstrap was used for paired per-image Dice changes. Results are listed below and saved with per-image records in the ignored local output directory.
 
 ### CPU specialist comparison
 
@@ -41,22 +43,31 @@ The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Pla
 | Tumor | 0.1454 | 0.1215 | 0.1069 | 0.8629 | 0.3109 | 4,073 to 516 |
 | Stone | 0.0034 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 17 to 21 |
 
+### CPU pseudo-label self-training comparison
+
+| Branch | Accepted train pseudo-labels | E0 mean Dice | Candidate mean Dice | Paired change | Group bootstrap 95% CI | Normal FP pixels, E0 to candidate | Normal FP components, E0 to candidate |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Cyst | 131 (70 high proxy, 61 moderate proxy) | 0.0447 | 0.1470 | +0.1023 | [0.0000, 0.2259] | 0 to 0 | 0 to 0 |
+| Tumor | 598 (549 high proxy, 49 moderate proxy) | 0.1453 | 0.1510 | +0.0057 | [-0.0018, 0.0214] | 4,073 to 4,049 | 3 to 4 |
+| Stone | 477 (all moderate proxy) | 0.0034 | 0.0000 | -0.0034 | [-0.0101, 0.0000] | 17 to 15 | 1 to 1 |
+
+The Cyst candidate has a promising point estimate, but the interval is broad and touches zero. The comparison has only 19 positive images and all references are automated. The current run uses a 256-pixel paired binary protocol, so its absolute Cyst Dice is not directly comparable with the historical full-resolution deployed metric of 0.13764. Tumor's interval includes zero. Stone still misses the positive validation references. None meets a defensible release criterion. E0 remains deployed. These results do not establish medical accuracy.
+
 Cyst improved over E0 on this paired subset, but its Dice remains low. Tumor and Stone regressed. The reference masks are automated, the cohorts are small, and training was limited to 30 updates. These measurements do not establish medical accuracy or generalization. E0 remains deployed.
 
 ## Current execution limits
 
-- The annotation queue contains 700 tasks per class. Automatic generation has started, but accepted abnormal masks remain far below 700 for each class.
+- The annotation queue has 700 tasks per class. Accepted abnormal counts are Cyst 131, Tumor 598 and Stone 477, below the requested 700 each. Rejected and uncertain proposals are not counted as annotations.
 - Prior scores refer to small development cohorts and automatic references. The KSSD Stone score uses a separate reference source and protocol. It cannot be reported as expected performance on the primary dataset.
 - The sealed test is not used to tune or select models.
 - The architecture is not wired into the live inference path yet. The current app remains on the existing classifier and E0 U-Net.
 
 ## Next milestones
 
-1. Complete E0 Cyst proposal generation and report accepted counts and quality tiers.
-2. Continue Tumor and Stone proposal generation in resumable CPU batches while the yield remains useful.
-3. Build training manifests from accepted annotations and train a bounded CPU run using paired mask augmentations.
-4. Compare against E0 on fixed development cases. Keep E0 unless candidates meet Architecture_Plan.md's acceptance rules.
-5. Add BiomedParse and SAM only after obtaining the required weights and dependencies without replacing accepted source artifacts.
+1. Keep the accepted pseudo-label cohort separate from the verified-source inventory. Do not describe it as medically reviewed.
+2. Investigate a genuinely different Cyst localization method and Stone candidate recall before spending on longer training.
+3. Keep the new specialist checkpoints experimental. Do not route the application to them based on this small automatic-reference comparison.
+4. Add BiomedParse or SAM only after obtaining and verifying their weights and dependencies; neither ran in the completed CPU batch.
 
 ## Verification performed
 
@@ -70,3 +81,6 @@ Cyst improved over E0 on this paired subset, but its Dice remains low. Tumor and
 - The Colab bundle upload failure was diagnosed as malformed shell quoting during chunk upload. No remote bundle hash verification completed. GPU transfer is not part of the active CPU run.
 - `cpu_specialist_finetune.py` and `cpu_specialist_compare.py` completed. Checkpoints and paired JSON results are local under ignored `outputs/cpu_specialists_v1/`.
 - `generate_cpu_pseudo_cohort.py` passed initial Normal, Cyst, Tumor and Stone execution. Generated files remain local under ignored `outputs/auto_cpu_pseudo_v1/` and `outputs/auto_cpu_cyst_e0_probe/`.
+- Completed all 700 Cyst E0, Tumor E0 and Stone YOLO11n/crop-U-Net queue tasks. Per-class accepted counts and provenance are in the two local manifests and summary JSON files. The confidence tiers are technical proxies, not reviewer ratings.
+- `train_pseudo_specialists.py` and `compare_pseudo_specialists.py` passed bytecode compilation and completed. Training outputs, checkpoints and per-image comparisons are local and ignored under `outputs/cpu_pseudo_specialists_v2/`.
+- The group-aware paired comparison returned Cyst +0.1023 Dice (95% CI 0.0000 to 0.2259), Tumor +0.0057 (-0.0018 to 0.0214), and Stone -0.0034 (-0.0101 to 0.0000), on the stated small validation subsets. No candidate was deployed.
