@@ -126,3 +126,7 @@ Use a T4 if available. Reduce physical batch size first if memory is tight. Pres
 ## 7. First decision after approval
 
 Start the balanced router comparison independently of segmentation. In parallel, count usable source pairs by class and freeze the first automatic cohort. Prioritize the Cyst localization comparison and the Stone transfer comparison. Provide a per-class results table with distinct sources, augmented views, Dice, IoU, precision, sensitivity, false positives and uncertainty before changing the live application.
+
+## 8. First CPU implementation result
+
+The initial CPU specialist run is recorded in [PROGRESS.md](PROGRESS.md). It used 30 updates per binary branch at 256 pixels and the existing training mask artifacts. Cyst Dice improved over E0 on the paired development subset but remained low. Tumor and Stone branches underperformed E0. These short runs do not validate the proposed architecture or justify application routing changes. Continue from the saved candidate checkpoints with a new, prespecified run only after the annotation preparation strategy is implemented and checked.
