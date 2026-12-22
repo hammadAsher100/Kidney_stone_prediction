@@ -71,3 +71,13 @@ Paired group-bootstrap deltas on 131 KSSD validation images / 75 duplicate group
 The earlier saved two-stage model remains the strongest KSSD agreement result, but no candidate is deployed. The new full-frame arm regressed on small Stone Dice and Normal false positives; the new crop arm was better than E0 but below the earlier 800-update candidate. These labels are KSSD/automatic references, not independent medical ground truth. Local checkpoints, run configs, manifests, and per-image scores are ignored under `outputs/kssd_phase2_v1/` and were not staged.
 
 **Status:** Phase 2 technical run completed under a limited CPU budget. E0 remains deployed. Phase 3 has not downloaded any data.
+
+## Phase 3 — KiTS23 resource and suitability preflight
+
+The official KiTS23 description confirms 489 released training cases with kidney, tumor, and cyst semantic annotations. The data is contrast-enhanced volumetric CT, unlike our JPEG slice domain, so it would require a documented domain-transfer experiment. The official terms are CC BY-NC-SA 4.0; attribution and share-alike conditions must be reviewed before deriving or sharing artifacts.
+
+**Stopped before download:** D: had 38,388,797,440 bytes free (about 38.4 GB). A third-party KiTS23 dataset catalogue estimates the 489 CT image volumes alone at about 42 GB. That is larger than available space before cache/extraction, labels, derived 2D slices, previews, checkpoints, and resumability. The local Colab CLI had no active session and local PyTorch was CPU-only. No KiTS data was downloaded/read, no labels or pseudo-labels were generated, no overlays were created, and no training occurred. This is a resource gate, not a dataset-quality finding.
+
+The evidence sources are the [official KiTS23 dataset description and license](https://kits-challenge.org/kits23/), the [official repository license notes](https://github.com/neheller/kits23#license-and-attribution), and the [third-party size estimate](https://pyhealth.readthedocs.io/en/latest/api/datasets/pyhealth.datasets.KiTS23Dataset.html). The size figure is an estimate, not an official download-size guarantee.
+
+**Phase 3 outcome:** not started beyond preflight; 50 Cyst and 50 Tumor review overlays do not exist. **Phase 4 outcome:** not started, pending the Phase 3 resource gate and availability of a qualified CT reader for manual correction. No deployed checkpoint was changed. No Phase 3/4 data artifacts were created or staged.
