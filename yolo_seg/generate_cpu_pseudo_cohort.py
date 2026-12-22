@@ -40,14 +40,14 @@ def mask_to_shapes(mask,label,epsilon=.001):
                 shapes.append({"label":label,"points":[[float(x),float(y)] for x,y in p],
                   "group_id":None,"shape_type":"polygon","flags":{},"description":"automatic pseudo-label; boundary unverified"})
     return shapes
-def save_item(out,source,row,mask,method,tier,score,flip_iou,reason):
+def save_item(out,source,row,mask,method,tier,score,flip_iou,reason,*,shapes=None):
     rel=row["image_path"]; cls=row["class"]; image=ROOT/"project_data"/rel
     dest=out/"items"/cls/image.stem
     dest.mkdir(parents=True,exist_ok=True)
     h,w=mask.shape
     Image.fromarray(mask.astype(np.uint8)).save(dest/"mask.png")
-    shapes=[]
-    if cls!="Normal":shapes=mask_to_shapes(mask,cls)
+    if shapes is None:
+        shapes=mask_to_shapes(mask,cls) if cls!="Normal" else []
     payload={"version":"5.0.1","flags":{"auto_generated":True,"unverified_pseudo_label":True,
               "confidence_tier":tier},"shapes":shapes,"imagePath":os.path.relpath(image.resolve(),dest.resolve()).replace("\\","/"),
               "imageData":None,"imageHeight":h,"imageWidth":w}
@@ -76,16 +76,18 @@ def run():
     if args.limit<0 or args.side%32:ap.error("Invalid limit or side")
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     data=ROOT/"project_data"; queue=rows(data/"compliance/student_annotation_queue.csv")
-    split={r["image_path"]:r for r in rows(data/"compliance/split_train.csv")}
+    from recover_train_masks import training
+    split=training()
     mask_manifest={r["image_path"]:r["mask_path"] for r in rows(data/"metadata/image_mask_manifest.csv")}
     annlog={r["image"]:r for r in rows(data/"metadata/annotation_log.csv")}
     state=out/"manifest.csv"; done={r["image_path"]:r for r in rows(state)} if state.exists() else {}
-    queue=[r for r in queue if r["image_path"] not in done]
+    queue=[r for r in queue if r["image_path"] not in done and r["image_path"] in split]
     if args.class_name:queue=[r for r in queue if r["class"]==args.class_name]
     if args.limit:queue=queue[:args.limit]
     torch.set_num_threads(4)
     from src.kidney_ct.networks import UNet
     from src.kidney_ct.inference import load_unet,segmenter_tensor
+    from src.kidney_ct.preprocessing import Letterbox
     e0path=ROOT/"app/assets/runtime/segmenter/best_checkpoint.pt"
     e0payload=torch.load(e0path,map_location="cpu",weights_only=True)
     e0=load_unet(e0path);e0.model.eval()
@@ -151,11 +153,12 @@ def run():
             else:
                 # nearest-neighbor restore to the source size, preserving small pixels.
                 with Image.open(source) as im: size=im.size
-                restored=Image.fromarray((binary.astype(np.uint8)*cid)).resize(size,Image.Resampling.NEAREST)
+                restored=Letterbox(side, prep["padding_value"]).inverse_mask(
+                    Image.fromarray(binary.astype(np.uint8)*cid), size)
                 mask=np.asarray(restored,dtype=np.uint8).copy()
             frac=float(np.count_nonzero(mask)/mask.size)
             if score is not None and score>=.80 and consistency is not None and consistency>=.70 and 0<frac<=.20:tier="high"
-            elif ((score is not None and score>=.65 and consistency is not None and consistency>=.50)
+            elif ((score is not None and score>=.65 and consistency is not None and consistency>=.50 and 0<frac<=.20)
                   or (row["class"]=="Stone" and 0<frac<=.20)):tier="moderate"
             else:
                 record={"image_path":rel,"class":row["class"],"split":"train","group_id":frozen["group_id"],
@@ -166,6 +169,7 @@ def run():
                 done[rel]=record;write_csv(state,list(done.values()));continue
             mask[mask>0]=cid
             record=save_item(out,source,frozen,mask,method,tier,score,consistency,"automatic model proposal; unverified")
+            record["geometry"]="native" if row["class"]=="Stone" else "inverse_letterbox"
         done[rel]=record
         write_csv(state,list(done.values()))
         if len(done)%25==0:print(json.dumps({"processed":len(done),"accepted":sum(r["status"]=="accepted_pseudo_label" for r in done.values()),"class":row["class"]}),flush=True)

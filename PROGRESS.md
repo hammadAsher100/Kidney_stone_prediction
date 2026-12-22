@@ -8,6 +8,24 @@ Branch: `hammad_branch`
 
 The reviewed architecture proposal is in [Architecture_Plan.md](Architecture_Plan.md). Work is on `hammad_branch`. No app checkpoint has been replaced.
 
+## Recovered 700-image cohort attempt
+
+After the prior CPU run, I reconciled the queue with current masks, the preserved balanced-500 and balanced-700 training releases, old accepted proposals, the exact-match KSSD mask archive, the 42-case blinded review packet, and new E0 recovery proposals. Every selected item was checked against the frozen train row and group. The 48 groups in the blind review packet and all validation/test rows were excluded. Labels were written under local ignored `outputs/recovered_700_v2/`.
+
+| Class | Selected distinct training images | Remaining to 700 | Main sources |
+|---|---:|---:|---|
+| Normal | 700 | 0 | Class-derived empty masks |
+| Cyst | 540 | 160 | 114 prior E0 masks, 225 new full-frame E0 proposals, 26 body-crop proposals, and 175 existing/recovery masks |
+| Tumor | 700 | 0 | 561 prior E0 masks, 39 archived BiomedParse proposals, and 100 existing/recovery masks |
+| Stone | 700 | 0 | 527 exact-match KSSD masks, 47 E0 proposals, and 126 existing/recovery masks |
+| **Total** | **2,640** | **160** | |
+
+The raw full-frame Cyst pass yielded 237 proposals from 1,275 unused eligible training images. The release contains 225 of these after image/mask and polygon checks. The crop pass wrote 28 proposals from 525 rejected queue cases, of which 26 survived checks. Cyst remains short after exhausting the local trained E0 variants and the locally available annotation records. Rejected masks were retained as rejection records and excluded from the selected manifest.
+
+The assembler generated LabelMe polygons, indexed masks and overlays. A final scan checked all 2,640 rows. There were zero repeated source paths, file hashes or decoded-pixel hashes. All rows matched frozen training class and group metadata. All image/mask dimensions matched, all three artifacts existed per row, every Normal mask was empty, and every abnormal polygon rasterized to at least 0.90 Dice against its selected mask. This is an export integrity check only. The Cyst, Tumor, Stone and reused source masks remain automatic or otherwise unverified references. The KSSD dataset license is unknown, so its 527 exact-match Stone masks are not suitable for public redistribution without terms review.
+
+The 700-image training target is met for Normal, Tumor and Stone. It is **not met for Cyst**, and no mask was fabricated to fill the last 160 slots. `outputs/recovered_700_v2/summary.json`, `manifest.csv`, `eligible.csv` and `decisions.csv` contain the local counts and per-image provenance. The final manifests and masks are ignored local artifacts and were not committed.
+
 ## Dataset facts
 
 - Frozen duplicate-aware split: 11,929 eligible images, with 517 exclusions.
@@ -84,3 +102,4 @@ Cyst improved over E0 on this paired subset, but its Dice remains low. Tumor and
 - Completed all 700 Cyst E0, Tumor E0 and Stone YOLO11n/crop-U-Net queue tasks. Per-class accepted counts and provenance are in the two local manifests and summary JSON files. The confidence tiers are technical proxies, not reviewer ratings.
 - `train_pseudo_specialists.py` and `compare_pseudo_specialists.py` passed bytecode compilation and completed. Training outputs, checkpoints and per-image comparisons are local and ignored under `outputs/cpu_pseudo_specialists_v2/`.
 - The group-aware paired comparison returned Cyst +0.1023 Dice (95% CI 0.0000 to 0.2259), Tumor +0.0057 (-0.0018 to 0.0214), and Stone -0.0034 (-0.0101 to 0.0000), on the stated small validation subsets. No candidate was deployed.
+- Recovered cohort validation checked 2,640 selected rows, all expected artifacts, exact and decoded-pixel uniqueness, frozen training membership, native mask geometry and polygon raster fidelity. Counts are 700 Normal, 540 Cyst, 700 Tumor and 700 Stone. The 160 Cyst shortfall is documented above.
