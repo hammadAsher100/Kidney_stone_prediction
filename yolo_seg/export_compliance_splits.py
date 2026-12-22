@@ -23,7 +23,8 @@ SPLITS = PROJECT / "metadata" / "splits.csv"
 MASKS = PROJECT / "metadata" / "image_mask_manifest.csv"
 ANNOTATIONS = PROJECT / "metadata" / "annotation_log.csv"
 CLASSES = ("Normal", "Cyst", "Tumor", "Stone")
-QUEUE_COUNTS = {"Normal": 25, "Cyst": 50, "Tumor": 50, "Stone": 50}
+QUEUE_COUNTS = {"Normal": 700, "Cyst": 700, "Tumor": 700, "Stone": 700}
+CLASSIFICATION_SAMPLES_PER_CLASS = 3000
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -126,6 +127,26 @@ def export(output: Path, seed: int, expose_test_mask_paths: bool) -> dict[str, A
                 "status": "not_yet_annotated",
             })
 
+    # Balanced classification sampling with replacement. The trainer should
+    # apply fresh stochastic transforms on each draw; repeats are not new scans.
+    classification_rows: list[dict[str, Any]] = []
+    for cls in CLASSES:
+        candidates = [r for r in active["train"] if r["class"] == cls]
+        if not candidates:
+            raise ValueError(f"No training examples available for {cls}")
+        class_rng = random.Random(seed + CLASSES.index(cls))
+        for draw in range(CLASSIFICATION_SAMPLES_PER_CLASS):
+            source = candidates[class_rng.randrange(len(candidates))]
+            classification_rows.append({
+                "image_path": source["image_path"],
+                "class": cls,
+                "split": "train",
+                "draw_index": draw,
+                "source_unique_train_count": len(candidates),
+                "sampling_with_replacement": True,
+                "augmentation_required": True,
+            })
+
     for split, rows in active.items():
         rows.sort(key=lambda r: (CLASSES.index(r["class"]), r["image_path"]))
         write_csv(output / f"split_{split}.csv", rows, [
@@ -137,6 +158,10 @@ def export(output: Path, seed: int, expose_test_mask_paths: bool) -> dict[str, A
         "image_path", "class", "split", "student_annotator", "checker",
         "annotation_date", "lesion_present", "edge_ambiguity", "notes",
         "labelme_json_path", "mask_path", "status",
+    ])
+    write_csv(output / "classification_train_balanced_3000.csv", classification_rows, [
+        "image_path", "class", "split", "draw_index", "source_unique_train_count",
+        "sampling_with_replacement", "augmentation_required",
     ])
 
     artifact_counts = Counter(row["class"] for row in mask_rows)
@@ -162,6 +187,8 @@ def export(output: Path, seed: int, expose_test_mask_paths: bool) -> dict[str, A
             for r in annotation_rows
         ),
         "student_annotation_queue_counts": QUEUE_COUNTS,
+        "classification_balanced_draws_per_class": CLASSIFICATION_SAMPLES_PER_CLASS,
+        "classification_training_draws_are_unique_images": False,
         "student_annotation_queue_seed": seed,
         "test_mask_paths_withheld": not expose_test_mask_paths,
         "limitations": [
@@ -193,6 +220,7 @@ def main() -> None:
         "duplicate_excluded_count": summary["duplicate_excluded_count"],
         "counts_by_class_and_split": summary["counts_by_class_and_split"],
         "student_annotation_queue_counts": summary["student_annotation_queue_counts"],
+        "classification_balanced_draws_per_class": summary["classification_balanced_draws_per_class"],
         "test_mask_paths_withheld": summary["test_mask_paths_withheld"],
     }, indent=2))
 
