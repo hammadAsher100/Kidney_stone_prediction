@@ -241,7 +241,7 @@ def main():
             torch.nn.utils.clip_grad_norm_(model.parameters(),1.)
             scaler.step(optimizer); scaler.update(); scheduler.step()
             loss_log.append(float(loss.detach()))
-        verify_rows(val)
+        verify_rows(val, args.dataset)
         val_summary,val_rows=evaluate(model,val,args.dataset,args.side,device)
         history.append({"epoch":epoch+1,"loss":float(np.mean(loss_log)),"validation":val_summary,
                         "seconds":time.perf_counter()-t0})
@@ -254,7 +254,7 @@ def main():
             with (args.output/"best_validation_per_image.csv").open("w",newline="",encoding="utf-8") as f:
                 w=csv.DictWriter(f,fieldnames=list(val_rows[0]));w.writeheader();w.writerows(val_rows)
     model.load_state_dict(torch.load(args.output/"best_checkpoint.pt",map_location=device,weights_only=True)["state_dict"])
-    verify_rows(test)
+    verify_rows(test, args.dataset)
     test_summary,test_rows=evaluate(model,test,args.dataset,args.side,device)
     with (args.output/"experiment_test_per_image.csv").open("w",newline="",encoding="utf-8") as f:
         w=csv.DictWriter(f,fieldnames=list(test_rows[0]));w.writeheader();w.writerows(test_rows)
