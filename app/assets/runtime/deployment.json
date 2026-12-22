@@ -4,7 +4,7 @@
   "checkpoint_sha256": "34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0",
   "chosen_experiment": "E3",
   "class_conditioned": true,
-  "classifier_sha256": "7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1",
+  "classifier_sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
   "data": {
     "cohort_freeze_sha256": "c34cbdfcf3f125fa3eca439aabe0d3e6b65517e8824d2060c4cfcfb5fa3718b3",
     "decision_rules_commit": "a4aa3a802f3d32ac83cbecfea054626911d0014a",
@@ -23,5 +23,7 @@
     "E1": "34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0",
     "V1": "23d92446066a7a9e5beaf12043a51bfc987934860e0d171679ce8d0bda1ba0bf"
   },
-  "validation_mean_dice": 0.30565421283910627
+  "validation_mean_dice": 0.30565421283910627,
+  "offsets_source_classifier_sha256": "7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1",
+  "routing_note": "E0 Cyst/Tumor decoder offsets were retained; Stone routes to the separately versioned two-stage specialist."
 }

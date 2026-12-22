@@ -1,36 +1,38 @@
 {
-  "accuracy": 0.9921700223713646,
-  "macro_f1": 0.9891446627356945,
+  "accuracy": 0.9949664429530202,
+  "macro_precision": 0.9955089820359282,
+  "macro_recall": 0.9889705882352942,
+  "macro_f1": 0.9920950412284487,
   "per_class": {
     "Normal": {
       "precision": 1.0,
-      "recall": 0.9973333333333333,
-      "f1": 0.9986648865153538,
-      "image_count": 750
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 750
     },
     "Cyst": {
-      "precision": 0.9723320158102767,
+      "precision": 0.9820359281437125,
       "recall": 1.0,
-      "f1": 0.9859719438877755,
-      "image_count": 492
+      "f1": 0.9909365558912386,
+      "support": 492
     },
     "Tumor": {
       "precision": 1.0,
-      "recall": 0.9941520467836257,
-      "f1": 0.9970674486803519,
-      "image_count": 342
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 342
     },
     "Stone": {
       "precision": 1.0,
-      "recall": 0.9509803921568627,
-      "f1": 0.9748743718592965,
-      "image_count": 204
+      "recall": 0.9558823529411765,
+      "f1": 0.9774436090225563,
+      "support": 204
     }
   },
-  "confusion_matrix": [
+  "confusion_matrix_rows_true_columns_pred": [
     [
-      748,
-      2,
+      750,
+      0,
       0,
       0
     ],
@@ -42,24 +44,22 @@
     ],
     [
       0,
-      2,
-      340,
+      0,
+      342,
       0
     ],
     [
       0,
-      10,
+      9,
       0,
-      194
+      195
     ]
   ],
-  "class_order": [
-    "Normal",
-    "Cyst",
-    "Tumor",
-    "Stone"
-  ],
-  "checkpoint_sha256": "7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1",
-  "split_sha256": "3456f402e0330871063d6004ad0d8390bacd4495d47f11e3859606da8be6d63a",
-  "evaluated_images": 1788
+  "split": "frozen_test",
+  "n_images": 1788,
+  "n_groups": 596,
+  "checkpoint_sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
+  "manifest_sha256": "df0acb0df21e1fb2ee668d44b937d64ea3c93be74e2070fadd8eb1d6d3ece0a2",
+  "model_selection_used_test": false,
+  "interpretation": "single final test evaluation after validation-based checkpoint selection"
 }

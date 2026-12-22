@@ -36,7 +36,8 @@ def render(ctx: Context) -> None:
                          hide_index=True, width="stretch")
         if not ctx.segmentation["checkpoint"]:
             st.info("Segmentation model not trained yet.")
-        st.write("Segmentation uses letterbox geometry and returns masks to the original image grid.")
+        st.write("Cyst and Tumor use the retained E0 class-conditioned U-Net. Stone uses a YOLO11n detector and a ResNet-18 U-Net on padded crops. Normal predictions skip segmentation.")
+        st.write("Segmentation masks are mapped back to the original image grid. Display-only enlargement for tiny masks does not change downloaded mask pixels.")
         legend(ctx.settings["colors"], normal=True)
     with st.expander("Annotation methodology"):
         if ctx.segmentation.get("train_on_unreviewed_masks"):

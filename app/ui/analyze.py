@@ -1,6 +1,5 @@
 """Render automatic inference and its factual explanation."""
 
-from functools import partial
 from hashlib import sha256
 from html import escape
 import logging
@@ -14,68 +13,25 @@ from PIL import Image
 import streamlit as st
 import torch
 
-from src.kidney_ct.app_localization import load_policy, localize_for_display, lesion_evidence
-from src.kidney_ct.config import CLASSES
-from src.kidney_ct.preprocessing import Letterbox
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
-                                     decode_upload, load_classifier, load_segmenter, mask_views, mask_logits, predict)
+                                     decode_upload, load_classifier, load_segmenter, mask_views, predict)
+from src.kidney_ct.stone_inference import load_stone_segmenter
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
                                             load_input_validator, validate_input, validate_appearance)
-from .approximate_overlay import mark_approximate, visibility_mask
+from .mask_display import visibility_mask
 from .components import heading, legend, png, stats
 from .context import Context
 
 LOG = logging.getLogger(__name__)
 
 
-def candidate_mask(image: Image.Image, evidence: np.ndarray, category: str) -> Image.Image | None:
-    """Encode the connected relative peak for display as an exploratory candidate."""
-    from scipy import ndimage
-
-    values = np.asarray(evidence, dtype=np.float32)
-    if values.shape != (image.height, image.width) or not np.isfinite(values).all():
-        raise ValueError("Invalid evidence map")
-    low, high = float(values.min()), float(values.max())
-    if high - low < 1e-6:
-        return None
-    label = CLASSES.index(category)
-    if label == 0:
-        return None
-    labels, _ = ndimage.label(values >= low + 0.9 * (high - low), structure=np.ones((3, 3)))
-    peak = np.unravel_index(int(values.argmax()), values.shape)
-    region = labels == labels[peak]
-    return Image.fromarray(region.astype(np.uint8) * label)
-
-
-class DisplayPrediction:
-    """Attach display-only evidence to predictions from any loaded model version."""
-
-    def __init__(self, prediction, evidence):
-        self.prediction = prediction
-        self.evidence = evidence
-
-    def __getattr__(self, name):
-        return getattr(self.prediction, name)
-
-
-def exploratory_evidence(image, segmenter, category):
-    """Return display-only class evidence for an empty segmentation."""
-    label = CLASSES.index(category)
-    if label == 0 or not segmenter.class_conditioned:
-        return None
-    params = segmenter.preprocessing
-    box = Letterbox(params["image_size"], params["padding_value"])
-    logits = mask_logits(image, segmenter)
-    evidence = lesion_evidence(logits, segmenter.offsets, label, box, image.size, "class_probability")
-    return evidence if np.isfinite(evidence).all() else None
-
-
 @st.cache_resource(show_spinner=False)
 def models(classifier_sha: str, segmenter_sha: str | None, ctx: Context):
-    """Keep one verified model instance for each pair of checkpoint digests."""
+    """Keep one verified classifier and the two routed segmentation models in memory."""
     torch.set_num_threads(ctx.settings["torch_threads"])
     return (load_classifier(ctx.workspace, ctx.settings),
-            load_segmenter(ctx.workspace, ctx.segmentation, classifier_sha256=classifier_sha))
+            load_segmenter(ctx.workspace, ctx.segmentation, classifier_sha256=classifier_sha),
+            load_stone_segmenter(ctx.workspace, ctx.settings["stone_model"]))
 
 
 @st.cache_resource(show_spinner=False)
@@ -110,21 +66,14 @@ def _gate(ctx: Context) -> InputValidator | None:
 def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Image, Prediction, str, str | None, GateReading]:
     """Use the same upload validation for both uploaded and local sample bytes."""
     image = decode_upload(filename, content, UploadLimits(**ctx.settings["upload"]))
-    classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
+    classifier, segmenter, stone_segmenter = models(
+        ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
     gate = _gate(ctx)
     reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
-    localize = None
-    policy_path = ctx.settings.get("localization_policy")
-    if segmenter is not None and segmenter.class_conditioned and policy_path:
-        policy = load_policy(ctx.workspace / policy_path, ctx.segmentation["checkpoint_sha256"],
-                             ctx.segmentation["deployment_sha256"])
-        localize = partial(localize_for_display, policy=policy)
-    result = predict(image, classifier, segmenter, localize=localize)
-    if result.category != "Normal" and not result.approximate and (
-        result.mask is None or result.empty_mask
-    ) and segmenter is not None:
-        result = DisplayPrediction(result, exploratory_evidence(image, segmenter, result.category))
-    return image, result, classifier.name, segmenter.name if segmenter else None, reading
+    result = predict(image, classifier, segmenter, stone_segmenter=stone_segmenter)
+    selected_segmenter = (stone_segmenter.name if result.category == "Stone"
+                          else segmenter.name if segmenter else None)
+    return image, result, classifier.name, selected_segmenter, reading
 
 
 def _show_gate(reading: GateReading) -> None:
@@ -143,9 +92,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
                 classifier_name: str, segmenter_name: str | None, reading: GateReading) -> None:
     _show_gate(reading)
     report = {"prediction": result.category, "softmax": result.scores,
-              "image_size": image.size, "approximate": result.approximate,
+              "image_size": image.size,
               "localization_available": result.mask is not None and not result.empty_mask,
-              "exploratory_heatmap_available": getattr(result, "evidence", None) is not None,
               "classifier": classifier_name, "segmenter": segmenter_name,
               "disclosure": "Research output. Model scores are uncalibrated. Regions are unverified."}
     st.download_button("Download analysis JSON", json.dumps(report, indent=2),
@@ -166,12 +114,11 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         return
 
     has_region = result.mask is not None and not result.empty_mask
-    status = ("approximate (low confidence)" if result.approximate else "model mask" if has_region
-              else "exploratory candidate" if getattr(result, "evidence", None) is not None else "no region found")
+    status = "model mask" if has_region else "no region localized"
     stats([
         ("target", "Predicted class", result.category, "Classifier output"),
         ("activity", "Model score (softmax)", f"{score:.1%}", "Score for predicted class"),
-        ("scan-search", "Localization", "Approximate" if result.approximate else "Model mask" if has_region else "Candidate" if getattr(result, "evidence", None) is not None else "Unavailable",
+        ("scan-search", "Localization", "Model mask" if has_region else "No region localized",
          "Segmentation output"),
         ("clock", "Inference time", f"{result.elapsed_seconds:.2f} s", "Model processing"),
     ])
@@ -183,13 +130,9 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         opacity = st.slider("Segmentation overlay opacity", 0.1, 0.9, 0.48, 0.04, key="ct_overlay_opacity")
         magnification = st.slider("Lesion-region magnification", 1.0, 4.0, 2.0, 0.25, key="ct_region_magnification")
         colored, highlighted = mask_views(image, result.mask, ctx.settings["colors"], opacity=opacity)
-        if result.approximate:
-            mark_approximate(highlighted, result.mask, ctx.settings["colors"][result.category])
         display_mask, enlarged_for_display = visibility_mask(result.mask)
         if enlarged_for_display:
             display_colored, display_highlighted = mask_views(image, display_mask, ctx.settings["colors"], opacity=opacity)
-            if result.approximate:
-                mark_approximate(display_highlighted, display_mask, ctx.settings["colors"][result.category])
         else:
             display_colored, display_highlighted = colored, highlighted
         labels = np.asarray(display_mask)
@@ -204,18 +147,6 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             zoom = display_highlighted.crop((x0,y0,x1,y1))
         images.extend([("Generated mask", display_colored), ("Highlighted image", display_highlighted)])
         if zoom is not None: images.append(("Lesion region · display zoom",zoom))
-    elif getattr(result, "evidence", None) is not None:
-        evidence = getattr(result, "evidence", None)
-        candidate = candidate_mask(image, evidence, result.category)
-        if candidate is not None:
-            display_candidate, enlarged_for_display = visibility_mask(candidate)
-            candidate_colored, candidate_overlay = mask_views(image, display_candidate, ctx.settings["colors"])
-            images.extend([("Candidate mask · exploratory", candidate_colored),
-                           ("Candidate overlay · exploratory", candidate_overlay)])
-            st.caption(f"The candidate shows the strongest connected relative evidence region. "
-                       f"Peak pixel score: {float(np.max(evidence)):.3f}.")
-        else:
-            st.info("The evidence map is uniform. No candidate region is available.")
     elif result.empty_mask:
         images.extend([("Generated mask", None), ("Highlighted image", None)])
     else:
@@ -269,38 +200,25 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         if has_region:
             st.write("**Why** · Compare the highlighted area with the original image.")
         st.write(f"Localization: {status}")
-        if result.approximate:
-            st.warning("Approximate region. This fallback rarely overlapped the validation reference masks.")
-        if getattr(result, "evidence", None) is not None:
-            st.info("No segmentation boundary was found. The candidate is exploratory.")
-        elif result.empty_mask:
+        if result.empty_mask:
             st.warning("The classifier predicted an abnormal class, and no region could be localized.")
         elif result.disagreement:
             st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
     if has_region:
         st.download_button("Download highlighted image", png(highlighted), "highlighted.png",
                            "image/png", icon=":material/download:", on_click="ignore")
-        mask_name = "approximate_region.png" if result.approximate else "mask.png"
-        st.download_button("Download approximate region PNG" if result.approximate else "Download mask PNG",
-                           png(result.mask), mask_name,
+        st.download_button("Download mask PNG", png(result.mask), "mask.png",
                            "image/png", icon=":material/download:", on_click="ignore")
-    elif getattr(result, "evidence", None) is not None:
-        candidate = candidate_mask(image, getattr(result, "evidence", None), result.category)
-        if candidate is not None:
-            _, overlay = mask_views(image, candidate, ctx.settings["colors"])
-            st.download_button("Download candidate mask", png(candidate),
-                               "candidate_mask.png", "image/png", on_click="ignore")
-            st.download_button("Download candidate overlay", png(overlay),
-                               "candidate_overlay.png", "image/png", on_click="ignore")
 
 
 def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
-    identity = ("display-evidence-v2", filename, sha256(content).hexdigest(), ctx.settings["checkpoint_sha256"],
+    identity = ("routed-models-v1", filename, sha256(content).hexdigest(), ctx.settings["checkpoint_sha256"],
                 ctx.segmentation["checkpoint_sha256"], ctx.segmentation.get("deployment_sha256"),
                 gate_config["bank_sha256"], gate_config.get("calibrated_hard_distance_threshold"),
-                gate_config.get("minimum_dark_border_fraction"), ctx.settings.get("localization_policy"))
+                gate_config.get("minimum_dark_border_fraction"),
+                ctx.settings["stone_model"]["detector_sha256"], ctx.settings["stone_model"]["crop_sha256"])
     try:
         if st.session_state.get("ct_input_id") != identity:
             preview = st.empty()

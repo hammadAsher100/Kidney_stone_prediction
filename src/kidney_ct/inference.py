@@ -107,8 +107,6 @@ class Prediction:
     mask_area: float | None = None
     region: str | None = None
     dominant_class: str | None = None
-    approximate: bool = False
-    evidence: np.ndarray | None = None
 
     @property
     def empty_mask(self) -> bool:
@@ -230,8 +228,8 @@ def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | No
 
 @torch.inference_mode()
 def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | None = None, *,
-            localize: Callable[[Image.Image, Segmenter, str], tuple[Image.Image | None, bool]] | None = None) -> Prediction:
-    """Run the segmenter only for abnormal predictions and invert its mask geometry."""
+            stone_segmenter=None) -> Prediction:
+    """Route Stone to its specialist and Cyst/Tumor to the retained E0 segmenter."""
     started = perf_counter()
     image = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
     logits = classifier.model(app_tensor(image, classifier.preprocessing).unsqueeze(0))
@@ -240,12 +238,13 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
     scores = dict(zip(CLASSES, logits.softmax(dim=1)[0].cpu().tolist()))
     category = max(scores, key=scores.__getitem__)
     mask = area = region = dominant = None
-    approximate = False
     if category != "Normal" and segmenter is not None:
-        if localize is None:
-            mask = predict_mask(image, segmenter, category=category)
+        if category == "Stone" and stone_segmenter is not None:
+            mask = stone_segmenter.predict(image)
         else:
-            mask, approximate = localize(image, segmenter, category)
+            mask = predict_mask(image, segmenter, category=category)
+    elif category == "Stone" and stone_segmenter is not None:
+        mask = stone_segmenter.predict(image)
     if mask is not None:
         pixels = np.asarray(mask)
         ys, xs = np.nonzero(pixels)
@@ -257,7 +256,7 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
             region = f"{vertical} {horizontal} of the image"
     elapsed = perf_counter() - started
     LOG.info("Inference class=%s elapsed_seconds=%.3f", category, elapsed)
-    return Prediction(category, scores, elapsed, mask, area, region, dominant, approximate)
+    return Prediction(category, scores, elapsed, mask, area, region, dominant)
 
 
 def mask_views(image: Image.Image, mask: Image.Image, colors: dict, opacity: float = 0.38) -> tuple[Image.Image, Image.Image]:

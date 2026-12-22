@@ -25,7 +25,6 @@
 /src/kidney_ct/*
 !/src/kidney_ct/__init__.py
 !/src/kidney_ct/annotation_colors.py
-!/src/kidney_ct/app_localization.py
 !/src/kidney_ct/config.py
 !/src/kidney_ct/files.py
 !/src/kidney_ct/inference.py

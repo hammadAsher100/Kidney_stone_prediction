@@ -50,7 +50,15 @@ Keep the archive in an ignored local folder. The Kaggle metadata currently repor
 .\.venv\Scripts\python.exe yolo_seg/kssd2025_import.py --archive .local_archive/kssd2025_kidney_stone_segmentation.zip --project-data project_data --base yolo_seg/target_600/stone_study/local/cohort --audit yolo_seg/target_600/stone_study/kssd_audit/kssd2025_exact_matches.csv --out yolo_seg/target_600/stone_study/kssd2025_v1/cohort_verified
 ```
 
-The import script refuses to overwrite existing output and preserves the base cohort. `summary.json` stores the frozen split, base-manifest and archive hashes. `kssd_import_decisions.csv` stores source matches, selected status, raw mask hashes, thresholded area and polygon raster Dice. This dataset is a candidate for a controlled training experiment; no model was trained or selected from it in this review, and E0 remains deployed.
+The import script refuses to overwrite existing output and preserves the base cohort. `summary.json` stores the frozen split, base-manifest and archive hashes. `kssd_import_decisions.csv` stores source matches, selected status, raw mask hashes, thresholded area and polygon raster Dice.
+
+## Follow-up: two-stage Stone specialist
+
+The later two-stage Stone run supersedes the earlier sentence that no model was trained. It trained a YOLO11n detector and an E0-initialized ResNet-18 U-Net on KSSD-matched training masks, then compared the candidate with E0 on KSSD-matched validation images only. Its evaluation is summarized in the root `README.md` and stored at runtime in `app/assets/runtime/stone/model_card.json`.
+
+On 131 matched validation positives, the candidate mean Dice was 0.92313 versus 0.41627 for E0; IoU was 0.86365 versus 0.33866, pixel precision was 0.91394, and Stone sensitivity was 1.0. Normal false-positive pixels were 0. The candidate created 876 false-positive components versus 275 for E0. The group-bootstrap 95% interval for mean Dice improvement was [0.40612, 0.60420] over 75 filename-derived groups. These groups are not verified patients. No sealed project test images or masks were used. The external KSSD masks remain unverified by this project and are not independent medical ground truth.
+
+The final deployed route uses this candidate only when the classifier predicts Stone. E0 remains the Cyst/Tumor segmenter. No KSSD dataset files or masks are included in the repository; the model weights, code, hashes and summary evidence are included.
 
 ## Sources
 

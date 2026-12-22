@@ -7,13 +7,12 @@ segmentation:
   checkpoint: app/assets/runtime/segmenter/best_checkpoint.pt
   checkpoint_sha256: 34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0
   deployment: app/assets/runtime/deployment.json
-  deployment_sha256: dff99fc746903d422d0ab3024d13dec3f6ba7b6c4d1a0e617d7470969fcee0cb
+  deployment_sha256: f35a4e5669f6c725750ce1496b38ba3946d78cac8d08a54d416e61a08cd4a1ad
   name: U-Net
 app:
   name: Kidney CT Analyzer
   torch_threads: 4
   low_score_threshold: 0.7
-  localization_policy: app/assets/runtime/localization_policy.json
   input_validation:
     bank: outputs/input_validation/train_embeddings.npz
     bank_sha256: 30eb2354f0cc98482fd0f61057f2257dc448ea158725593619f09d976b62a183
@@ -29,7 +28,12 @@ app:
     min_height: 128
     max_pixels: 16777216
   checkpoint: app/assets/runtime/classifier/best_checkpoint.pt
-  checkpoint_sha256: 7d16fc68ffcb3e7d356db5a05e046487fc422c041d953867786ce90d16c72ad1
+  checkpoint_sha256: 389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f
+  stone_model:
+    detector_checkpoint: app/assets/runtime/stone/detector.pt
+    detector_sha256: f38ed38c971f654a9aeeaab7477da9c6dd4653be19e9efa7596b0b7e1b0dd950
+    crop_checkpoint: app/assets/runtime/stone/crop_unet.pt
+    crop_sha256: a62ac9fbce1ac0d47eafbe9486ee47a37a4e2c4d72649a89abe8d851c2b885ac
   preprocessing:
     image_size: 192
     resize_size: 224

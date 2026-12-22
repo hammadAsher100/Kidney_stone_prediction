@@ -25,8 +25,10 @@ flowchart LR
     B -->|"Accepted or caution"| C["ResNet-18 classifier"]
     C --> D{"Predicted class"}
     D -->|"Normal"| E["Scores and original image"]
-    D -->|"Cyst, Tumor or Stone"| F["Class-conditioned U-Net"]
+    D -->|"Cyst or Tumor"| F["E0 class-conditioned U-Net"]
+    D -->|"Stone"| J["YOLO11n + crop U-Net"]
     F --> G["Restore original geometry"]
+    J --> G
     G --> H["Mask, overlay and downloads"]
     E --> I["Streamlit results"]
     H --> I
@@ -39,19 +41,19 @@ flowchart TB
     A["CT slice"] --> B["RGB conversion and ImageNet normalization"]
     B --> C["ResNet-18"]
     C --> D["Four-class softmax"]
-    A --> E["Grayscale letterbox to 512 x 512"]
-    E --> F["ResNet-18 encoder"]
-    F --> G["U-Net decoder with skip connections"]
-    G --> H["Four pixel logits"]
-    D --> I["Select lesion class"]
-    H --> J["Compare selected class with background"]
-    I --> J
-    J --> K["Restore mask to original dimensions"]
+    D --> E{"Predicted class"}
+    E -->|Cyst or Tumor| F["E0 ResNet-18 U-Net"]
+    F --> G["Class-conditioned mask decoding"]
+    E -->|Stone| H["YOLO11n stone detector"]
+    H --> I["256 x 256 candidate crops"]
+    I --> J["ResNet-18 U-Net crop segmenter"]
+    G --> K["Restore mask to original dimensions"]
+    J --> K
 ```
 
-The classifier uses ImageNet-pretrained weights and a four-class head. Its model input is 192 x 192. The segmenter uses an ImageNet-initialized ResNet-18 encoder and a U-Net decoder. It predicts background, Cyst, Tumor and Stone pixel labels. Normal classifications skip segmentation. The deployed decoding record applies fixed class offsets and binds them to the selected checkpoints.
+The classifier is an ImageNet-pretrained ResNet-18 with four outputs. It uses a 192 x 192 input and was trained with 3,000 balanced online draws per class per epoch. Normal predictions skip segmentation. Cyst and Tumor use the retained E0 ResNet-18 U-Net. Stone routes to a YOLO11n detector followed by an E0-initialized ResNet-18 U-Net operating on 256 x 256 crops. The Stone route uses detector confidence 0.25 and crop probability 0.5. If no box is detected, the app reports no localized region; it does not synthesize a fallback mask.
 
-When the decoded mask is empty, the app may show an approximate or exploratory region from model evidence. These regions are unverified. Display enlargement improves visibility without changing downloaded mask pixels.
+Tiny non-empty masks can be enlarged for display only. Downloaded mask pixels remain the model output.
 
 ### Annotation workflow
 
@@ -82,7 +84,7 @@ BiomedParse v1 proposed regions, SAM ViT-B refined selected proposals, and recov
 | Stone | 952 | 204 | 204 |
 | **Total** | **8,351** | **1,790** | **1,788** |
 
-The recorded classification test accuracy is **99.22%** and macro F1 is **98.91%**. These are image-level results. Patient-level independence could not be established.
+The current classifier's frozen test accuracy is **99.50%**, macro precision **99.55%**, macro recall **98.90%**, and macro F1 **99.21%** (1,788 images, 596 filename-derived groups). Checkpoint selection used validation macro F1; the final test report was generated once. Patient-level independence could not be established, so these image-level scores may be optimistic.
 
 ### Segmentation
 
@@ -94,7 +96,7 @@ The recorded classification test accuracy is **99.22%** and macro F1 is **98.91%
 | Stone | 101 | 22 | 29 | 344 |
 | **Total** | **362** | **79** | **95** | **1,364** |
 
-The expanded cohort adds training images for experiments. The deployed checkpoint retains its original training cohort. Segmentation test masks were recorded in the inventory and kept sealed for model selection.
+The original E0 remains deployed for Cyst and Tumor. The Stone specialist was scored on 131 KSSD-matched validation positives and is separate from the project's frozen final test split. KSSD references were published as threshold-assisted annotation followed by manual refinement, but were not independently reviewed by this project. They are not treated as medical ground truth.
 
 | Validation metric | Dice |
 | --- | ---: |
@@ -104,6 +106,15 @@ The expanded cohort adds training images for experiments. The deployed checkpoin
 | **Mean lesion Dice** | **0.30565** |
 
 Segmentation metrics measure agreement with mostly automatically generated reference masks. Independent medical verification and patient-level linkage were unavailable. The application is a research visualization tool and has no established clinical accuracy.
+
+#### Stone specialist validation
+
+| Model | Mean positive Dice | Mean IoU | Pixel precision | Stone sensitivity | Normal false-positive pixels | False-positive components |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| E0 | 0.4163 | 0.3387 | 0.6025 | 0.6947 | 1,844 | 275 |
+| YOLO11n + crop U-Net | 0.9231 | 0.8636 | 0.9139 | 1.0000 | 0 | 876 |
+
+The group-bootstrap 95% interval for the mean Dice difference was [0.4061, 0.6042] over 75 filename-derived groups (not patient IDs). The specialist produced more disconnected false-positive components than E0, so the overlap score does not imply uniformly cleaner masks. The final test partition was not used.
 
 ## Local setup
 
@@ -138,6 +149,20 @@ python -m streamlit run app/streamlit_app.py
 ```
 
 Open **http://localhost:8501**. The application loads the bundled checkpoints on first use. CPU inference may take a few seconds.
+
+### Reproducing model runs
+
+The classifier training entry point is `yolo_seg/target600_classify.py`. It expects a prepared, deduplicated `manifest.csv` and image files that are not included in this repository. Use the checkpoint's preprocessing contract and a new output directory:
+
+```powershell
+python yolo_seg/target600_classify.py `
+  --data path/to/prepared_classifier_data `
+  --preprocessing app/assets/runtime/classifier/preprocessing.json `
+  --out outputs/classifier_reproduction `
+  --epochs 3 --batch 32 --device cpu
+```
+
+The Stone detector and crop segmenter training/evaluation implementation is `yolo_seg/stone_two_stage_train.py`; it requires the separately obtained KSSD2025 data and the E0 initialization checkpoint. This repository contains neither dataset images nor generated masks. New runs must use new output directories and preserve the source manifest and model hashes with the results.
 
 ## Streamlit Community Cloud
 
@@ -180,9 +205,9 @@ The upload limit is 10 MiB, with a minimum size of 128 x 128 pixels and a maximu
 ├── src/kidney_ct/
 │   ├── networks.py            # ResNet and U-Net model definitions
 │   ├── inference.py           # Model loading and prediction
+│   ├── stone_inference.py      # YOLO11n + crop U-Net Stone route
 │   ├── preprocessing.py       # Image transforms and mask restoration
-│   ├── input_validation.py    # Input verification
-│   └── app_localization.py    # Approximate localization policy
+│   └── input_validation.py    # Input verification
 ├── docs/
 │   ├── assets/pipeline.gif    # Animated overview
 │   └── generate_pipeline.py   # Animation generator
@@ -193,4 +218,6 @@ The upload limit is 10 MiB, with a minimum size of 128 x 128 pixels and a maximu
 
 The bundled demonstration slices come from [CT KIDNEY DATASET: Normal-Cyst-Tumor and Stone](https://www.kaggle.com/datasets/nazmul0087/ct-kidney-dataset-normal-cyst-tumor-and-stone) by Muhammad Nazmul Islam, distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The images are unchanged apart from their filenames.
 
-The annotation workflow uses [BiomedParse](https://huggingface.co/microsoft/BiomedParse) and [Segment Anything](https://github.com/facebookresearch/segment-anything). Their respective upstream licenses and attribution requirements apply. Lucide icons are distributed with their license in `app/assets/lucide/LICENSE`.
+The Stone specialist was trained using KSSD2025-derived raster references. The [KSSD2025 publication](https://doi.org/10.1109/ACCESS.2025.3610027) describes threshold-assisted preselection followed by manual refinement and reports permission from the original CT dataset authors to use, modify and redistribute the dataset with attribution. The [Kaggle dataset page](https://www.kaggle.com/datasets/murillobouzon/kssd2025-kidney-stone-segmentation-dataset) is the source used for this experiment. The masks are external references and have not been independently verified by this project. No KSSD image or mask is included in this repository; only the trained model weights and summarized metrics are included.
+
+The earlier annotation workflow used [BiomedParse](https://huggingface.co/microsoft/BiomedParse) and [Segment Anything](https://github.com/facebookresearch/segment-anything). Their respective upstream licenses and attribution requirements apply. Lucide icons are distributed with their license in `app/assets/lucide/LICENSE`.
