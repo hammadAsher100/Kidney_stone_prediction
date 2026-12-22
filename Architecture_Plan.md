@@ -221,7 +221,7 @@ The final local release assembler checked source hashes and the frozen training 
 
 The Cyst pipeline used its available source records and three E0 proposal routes, including a full sweep over 1,275 unused train images. It yielded 540 technically exportable entries and a shortfall of 160. The method did not produce enough credible regions to fill those slots. The generated artifacts stay in ignored local storage. E0 remains the deployed model, and the recovered cohort has not been used for further training. Full per-image decisions and limitations are recorded in [PROGRESS.md](PROGRESS.md).
 
-## 11. KSSD experiment Phase 3 — KiTS23 preflight (blocked before download)
+## 11. KSSD experiment Phase 3 — KiTS23 preflight (superseded)
 
 **Status:** stopped before downloading data or training. This is a resource stop, not a negative result about KiTS23.
 
@@ -230,3 +230,33 @@ KiTS23 is relevant to the proposed Cyst/Tumor transfer experiment: its official 
 Preflight found approximately 38.4 GB free on D:, while a dataset catalogue estimates the 489 imaging volumes alone at approximately 42 GB. That estimate already exceeds available disk before allowing for extraction/cache, annotations, derived axial/coronal slices, overlays, checkpoints, and resumable work. The local Colab CLI also reported no active session; the available local PyTorch build is CPU-only. Therefore the experiment's requested data and compute prerequisites are not met. No KiTS23 files were downloaded, no KiTS data were inspected, no pseudo-labels or overlays were produced, and no training was run. The independent size estimate is documented at [PyHealth's KiTS23 dataset page](https://pyhealth.readthedocs.io/en/latest/api/datasets/pyhealth.datasets.KiTS23Dataset.html); it is a third-party catalogue estimate, not an official size guarantee.
 
 **Phase 3 acceptance checks:** not reached. The planned 50 Cyst and 50 Tumor overlays do not exist. There is no checkpoint change. Do not continue Phase 3 until the user provides sufficient approved storage and a working GPU session, or approves a smaller, explicitly scoped subset with its limitations. Because Phase 3 stopped at its resource gate, Phase 4 validation annotation preparation is also not started. It requires a qualified CT reader for the intended manual correction and cannot be represented as complete without that reviewer.
+
+**Supersession:** The project owner later dropped the KiTS23 workstream. Do not download KiTS23 or resume its overlay/review phases as part of the current experiment. The rationale and preflight record above remain historical evidence.
+
+## 12. Cyst/Tumor retraining from the recovered cohort (current experiment)
+
+### Inputs and frozen partitions
+
+Use only the accepted rows in `outputs/recovered_700_v2/manifest.csv` whose source split is `train`. Read source JPGs from the existing local `project_data/images` tree and masks from that immutable recovered cohort. The cohort manifest SHA-256 observed at experiment setup is `5987db12b3f54109a1bbb024c24ba623d8a1f2b5a292463e5eac60893840c926`. Never alter that release or overwrite its artifacts. Do not use any row from the pre-existing frozen validation or sealed test partitions.
+
+Create a new, versioned experiment manifest by deterministically assigning complete filename-derived duplicate groups within each class:
+
+| Class | Cohort rows | Train | Validation | Experiment test |
+|---|---:|---:|---:|---:|
+| Cyst | 540 | 490 | 25 | 25 |
+| Tumor | 700 | 650 | 25 | 25 |
+
+Use a fixed recorded seed and exact group-level subset selection so all three partitions have the stated counts and no group crosses a partition. If the source fails integrity checks or exact group allocation cannot be established, stop and report the actual counts. Patient IDs are unavailable; these are duplicate-group-disjoint, not proven patient-disjoint splits. The 25-image experiment test subset is carved from the recovered training cohort and is not the old sealed test set.
+
+### Training and evaluation
+
+- Train two independent binary U-Nets using the E0 U-Net architecture and E0 initialization. Initialize each specialist from the E0 background channel and its corresponding Cyst or Tumor channel. Keep the Stone model and deployed E0 untouched.
+- For each specialist, form exactly 2,000 training presentations per epoch from its unique training rows: each source appears at least once, and remaining draws are sampled with replacement. Generate a fresh paired image/mask augmentation for each repeated draw. These are augmented views, not additional unique annotated images.
+- Use conservative paired geometry (horizontal reflection and small rotations/scales), bilinear image interpolation, nearest-neighbor mask interpolation, plus mild image brightness/contrast changes. Never alter annotations in place. Log seed, source/mask hashes, transform settings, optimizer, update count, dependency versions, and checkpoint hash.
+- Freeze decoding to binary argmax. Select the epoch/checkpoint on the 25-image validation subset only, using mean per-image Dice; report IoU, pixel precision, sensitivity, and counts alongside it. Evaluate the experiment test subset once after checkpoint selection. Do not tune thresholds or select architecture from experiment-test results.
+- Report metrics explicitly as agreement with the recovered automatic/legacy annotation sources. This experiment can test whether a different cohort split raises agreement; it cannot establish that the old holdouts were medically wrong or demonstrate medical accuracy. Report training-vs-validation-vs-test gap and class-wise source provenance.
+- Save all manifests, logs, predictions, per-image CSVs, and checkpoints to a new ignored versioned directory. Commit only scripts and documentation. Do not replace the deployed checkpoint without separate approval.
+
+### Acceptance checks and risks
+
+Accept the split only if counts are exact, duplicate groups are disjoint, every referenced image/mask exists, source and mask hashes match the cohort manifest, and every source is confirmed in the original frozen training split. Training starts only after that. A numerical improvement on this pseudo-reference holdout is not independent evidence; correlated annotation style and related slices can inflate scores. No patient-independence claim is allowed. CPU-only training may require fewer epochs than planned, but must still expose every unique training source and exactly 2,000 augmented presentations per epoch; any reduction in updates is recorded rather than hidden.

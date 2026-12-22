@@ -81,3 +81,14 @@ The official KiTS23 description confirms 489 released training cases with kidney
 The evidence sources are the [official KiTS23 dataset description and license](https://kits-challenge.org/kits23/), the [official repository license notes](https://github.com/neheller/kits23#license-and-attribution), and the [third-party size estimate](https://pyhealth.readthedocs.io/en/latest/api/datasets/pyhealth.datasets.KiTS23Dataset.html). The size figure is an estimate, not an official download-size guarantee.
 
 **Phase 3 outcome:** not started beyond preflight; 50 Cyst and 50 Tumor review overlays do not exist. **Phase 4 outcome:** not started, pending the Phase 3 resource gate and availability of a qualified CT reader for manual correction. No deployed checkpoint was changed. No Phase 3/4 data artifacts were created or staged.
+
+## New Cyst/Tumor experiment — protocol and cohort preflight
+
+The owner dropped the KiTS23 plan. Its planned download, pseudo-labeling, and review phases are superseded; the historical preflight above remains for provenance.
+
+- Created and pushed branch `hammadasher`, tracking `origin/hammadasher`. No changes were made to `main`.
+- Source cohort is the accepted `outputs/recovered_700_v2/manifest.csv` from the preserved local checkout. Observed SHA-256: `5987db12b3f54109a1bbb024c24ba623d8a1f2b5a292463e5eac60893840c926`.
+- Cyst: 540 eligible training rows across 204 duplicate groups. Tumor: 700 eligible training rows across 84 groups. Both cohorts have zero group IDs in common. All referenced image/mask paths exist. These are pseudo/legacy annotations with the source provenance preserved; none is being relabeled as medical ground truth.
+- Frozen intended group-disjoint experiment split: Cyst 490 train / 25 validation / 25 experiment test; Tumor 650 / 25 / 25. The experiment test rows will come only from the recovered training cohort; old frozen validation/test data will not be touched. Patient independence cannot be established.
+- Planned architecture: separate binary U-Nets initialized from E0's background and corresponding lesion channels; 2,000 presentations per training epoch, with every unique training source presented at least once and extra draws augmented online. Stone weights and deployed E0 are held unchanged.
+- Training and evaluation have not started yet. No candidate checkpoint exists from this new experiment. Architecture and selection constraints were recorded in `Architecture_Plan.md` before code work.
