@@ -199,7 +199,10 @@ def read_pair(row: dict[str, str], *, side: int, training: bool, seed: int) -> t
 def decode_mask(raw_mask: np.ndarray, row: dict[str, str]) -> np.ndarray:
     """Decode only documented binary encodings; reject gray-valued ambiguity."""
     values = set(np.unique(raw_mask).tolist())
-    if values <= {0, 1}:
+    class_id = CLASS_CHANNEL[row["class"]]
+    if values <= {0, class_id}:
+        mask = raw_mask == class_id
+    elif values <= {0, 1}:
         mask = raw_mask > 0
     elif values <= {0, 255}:
         mask = raw_mask > 127

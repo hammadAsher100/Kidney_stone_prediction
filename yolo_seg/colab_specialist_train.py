@@ -84,7 +84,10 @@ def load_mask(row: dict, base: Path) -> np.ndarray:
     with Image.open(base / row["mask_file"]) as source:
         raw = np.asarray(source.convert("L"), dtype=np.uint8).copy()
     values = set(np.unique(raw).tolist())
-    if values <= {0, 1}:
+    class_id = {"Cyst": 1, "Tumor": 2}[row["class"]]
+    if values <= {0, class_id}:
+        mask = raw == class_id
+    elif values <= {0, 1}:
         mask = raw > 0
     elif values <= {0, 255}:
         mask = raw > 127
