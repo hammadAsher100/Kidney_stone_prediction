@@ -38,3 +38,13 @@
 *.key
 .secrets*
 !/src/kidney_ct/segmentation_artifacts.py
+!/src/kidney_ct/specialists.py
+!/model/
+/model/*
+!/model/classifier_model.pt
+!/model/cyst_model.pt
+!/model/stone_model.pt
+!/model/tumor_model.pt
+!/model/model_manifest.json
+!/model/frozen_eval_config.json
+!/model/README.md

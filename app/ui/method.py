@@ -18,7 +18,7 @@ def render(ctx: Context) -> None:
         st.caption("Retained split counts after duplicate exclusions.")
     with st.container(border=True, key="card_preprocess"):
         st.subheader("Model and preprocessing")
-        config = json_data(ctx.model_dir / "training_config.json")
+        config = json_data(ctx.workspace / "app/assets/runtime/classifier/training_config.json")
         prep = ctx.settings["preprocessing"]
         st.write("EXIF orientation correction and RGB conversion.")
         size = prep["image_size"]
@@ -34,10 +34,12 @@ def render(ctx: Context) -> None:
                       "batch_size": "Batch size", "epochs_configured": "Epochs", "seed": "Seed"}
             st.dataframe([{"Setting": label, "Value": str(config[key])} for key, label in labels.items() if key in config],
                          hide_index=True, width="stretch")
-        if not ctx.segmentation["checkpoint"]:
-            st.info("Segmentation model not trained yet.")
-        st.write("Cyst and Tumor use the retained E0 class-conditioned U-Net. Stone uses a YOLO11n detector and a ResNet-18 U-Net on padded crops. Normal predictions skip segmentation.")
-        st.write("Segmentation masks are mapped back to the original image grid. Display-only enlargement for tiny masks does not change downloaded mask pixels.")
+        st.write("The classifier routes Cyst, Tumor and Stone predictions to separate binary segmentation specialists. Normal predictions skip segmentation. Specialist outputs are restored to the uploaded image dimensions.")
+        st.dataframe([{"Class": name, "Architecture": ctx.segmentation["specialists"][key]["architecture"],
+                       "Weights": ctx.segmentation["specialists"][key].get("init", ""),
+                       "Input": "640 px YOLO" if key == "cyst" else f"{ctx.segmentation['specialists'][key]['size']} x {ctx.segmentation['specialists'][key]['size']}"}
+                      for key, name in (("cyst", "Cyst"), ("tumor", "Tumor"), ("stone", "Stone"))],
+                     hide_index=True, width="stretch")
         legend(ctx.settings["colors"], normal=True)
     with st.expander("Annotation methodology"):
         if ctx.segmentation.get("train_on_unreviewed_masks"):

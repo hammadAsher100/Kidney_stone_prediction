@@ -1,0 +1,160 @@
+{
+  "source": "app/assets/runtime/classifier/best_checkpoint.pt",
+  "sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
+  "copied_without_retraining": true,
+  "classifier_checkpoint": "model/classifier_model.pt",
+  "classifier": {
+    "architecture": "ResNet18 four-class classifier",
+    "checkpoint": "model/classifier_model.pt",
+    "sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
+    "status": "existing production classifier from main; unchanged by specialist fine-tuning",
+    "training": {
+      "input_size": 192,
+      "optimizer": "AdamW",
+      "learning_rate_initial": 0.0003,
+      "batch_size": 32,
+      "epochs": 3,
+      "seed": 42,
+      "selection": "validation macro-F1"
+    }
+  },
+  "cyst": {
+    "checkpoint": "model/cyst_model.pt",
+    "sha256": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+    "architecture": "YOLO11s-seg",
+    "init": "COCO yolo11s-seg.pt",
+    "validation_metrics": {
+      "dice": 0.5131657124173669,
+      "iou": 0.42116553835846937,
+      "precision": 0.49894136075390394,
+      "sensitivity": 0.6427747298019628
+    },
+    "validation_threshold": {
+      "conf": 0.25,
+      "iou": 0.7
+    },
+    "trained": true,
+    "test_used_for_selection": false,
+    "validation_cohort": 25,
+    "internal_holdout": {
+      "n": 25,
+      "dice": 0.54125618,
+      "iou": 0.44278421,
+      "precision": 0.48739703,
+      "sensitivity": 0.67371109
+    },
+    "original_frozen_test_used": false,
+    "deployment_checkpoint": "model/cyst_model.pt",
+    "deployment_sha256": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+    "training": {
+      "epochs_completed": 34,
+      "epochs_configured": 100,
+      "batch_size": 8,
+      "imgsz": 640,
+      "optimizer": "AdamW",
+      "learning_rate_initial": 0.001,
+      "weight_decay": 0.0005,
+      "seed": 260214,
+      "patience": 20,
+      "loss": "YOLO11s segmentation training objective"
+    }
+  },
+  "tumor": {
+    "checkpoint": "model/tumor_model.pt",
+    "sha256": "24a1f3fb4721409597de8492a544076d08fdb851d544114f920bfc12e5d09772",
+    "architecture": "SMP U-Net++ with ResNet34 encoder",
+    "init": "ImageNet pretrained encoder",
+    "threshold": 0.5,
+    "validation": {
+      "epoch": 18,
+      "train_loss": 0.042203986778855326,
+      "val_dice": 0.7336506504367571,
+      "val_iou": 0.6396804441779387,
+      "val_precision": 0.702951956075267,
+      "val_sensitivity": 0.8392889448418281
+    },
+    "epochs_completed": 26,
+    "deployment_checkpoint": "model/tumor_model.pt",
+    "deployment_sha256": "24a1f3fb4721409597de8492a544076d08fdb851d544114f920bfc12e5d09772",
+    "fp16_comparison_max_abs_per_image_dice_delta": 0.0001811,
+    "internal_holdout": {
+      "n": 25,
+      "dice": 0.89282595,
+      "iou": 0.85898082,
+      "precision": 0.90020925,
+      "sensitivity": 0.90859666
+    },
+    "original_frozen_test_used": false,
+    "source_full_precision_checkpoint_sha256": "68ded22e0d1ab4fc3395324948b55d3c89f207f06dee465ad0bf325fccf1db38",
+    "deployment_precision": "float16",
+    "full_precision_source_bytes": 104525395,
+    "deployment_checkpoint_bytes": 52312643,
+    "training": {
+      "epochs_completed": 26,
+      "best_epoch": 18,
+      "epochs_configured": 40,
+      "batch_size": 8,
+      "input_size": 512,
+      "optimizer": "AdamW",
+      "learning_rate_initial": 0.0002,
+      "weight_decay": 0.0001,
+      "seed": 260214,
+      "loss": "0.5 BCE-with-logits + 0.5 soft Dice"
+    }
+  },
+  "stone": {
+    "checkpoint": "model/stone_model.pt",
+    "sha256": "d5776d548a0744f3bb60570752a52904ef3f6f4daa126b2fa0a2502d080a1013",
+    "architecture": "ProjectResNet18 U-Net, binary foreground head",
+    "init": "ImageNet pretrained ResNet18 encoder; no KSSD checkpoint",
+    "threshold": 0.5,
+    "validation": {
+      "epoch": 15,
+      "train_loss": 0.09661473736166953,
+      "val_dice": 0.7755535519495607,
+      "val_iou": 0.673145420588553,
+      "val_precision": 0.7675523786991835,
+      "val_sensitivity": 0.82372821835801
+    },
+    "epochs_completed": 23,
+    "internal_holdout": {
+      "n": 25,
+      "dice": 0.66904099,
+      "iou": 0.55937425,
+      "precision": 0.75638095,
+      "sensitivity": 0.69185214,
+      "small_stone_dice": 0.66904099,
+      "small_stone_images": 25
+    },
+    "original_frozen_test_used": false,
+    "deployment_checkpoint": "model/stone_model.pt",
+    "deployment_sha256": "d5776d548a0744f3bb60570752a52904ef3f6f4daa126b2fa0a2502d080a1013",
+    "training": {
+      "epochs_completed": 23,
+      "best_epoch": 15,
+      "epochs_configured": 40,
+      "batch_size": 8,
+      "input_size": 512,
+      "optimizer": "AdamW",
+      "learning_rate_initial": 0.0002,
+      "weight_decay": 0.0001,
+      "seed": 260214,
+      "loss": "0.5 BCE-with-logits + 0.5 soft Dice"
+    }
+  },
+  "training_split": {
+    "source": "new group-disjoint sample from rows assigned to train in the prior frozen split",
+    "per_abnormal_class": {
+      "train": 250,
+      "validation": 25,
+      "internal_holdout": 25
+    },
+    "online_augmented_views_per_training_class_per_epoch": 1000,
+    "seed": 260214,
+    "original_frozen_validation_or_test_used_for_training": false,
+    "normal_negatives": 0,
+    "classifier_checkpoint_sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f"
+  },
+  "metric_interpretation": "Segmentation scores are agreement with existing automatic or source-derived masks, not independently medically verified reference accuracy.",
+  "normal_false_positive_evaluation": "Not measured on the 25-per-class abnormal-only internal holdout."
+}

@@ -4,11 +4,34 @@ paths:
 annotation:
   train_on_unreviewed_masks: true
 segmentation:
-  checkpoint: app/assets/runtime/segmenter/best_checkpoint.pt
-  checkpoint_sha256: 34f4fb35079776ec03c23a4be42d8b5a98594a01e352ecd2a26745ed153146a0
-  deployment: app/assets/runtime/deployment.json
-  deployment_sha256: f35a4e5669f6c725750ce1496b38ba3946d78cac8d08a54d416e61a08cd4a1ad
-  name: U-Net
+  checkpoint: null
+  checkpoint_sha256: bc8270ba7eda3e21198186d756526e8d720793e610332ef347e5251b1b9e30c4
+  deployment: null
+  deployment_sha256: null
+  name: Class-routed specialist segmentation
+  specialists:
+    cyst:
+      checkpoint: model/cyst_model.pt
+      sha256: 7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8
+      architecture: YOLO11s-seg
+      init: COCO-pretrained yolo11s-seg.pt
+      imgsz: 640
+      confidence: 0.25
+      nms_iou: 0.7
+    tumor:
+      checkpoint: model/tumor_model.pt
+      sha256: 24a1f3fb4721409597de8492a544076d08fdb851d544114f920bfc12e5d09772
+      architecture: U-Net++ with ResNet34 encoder
+      init: ImageNet-pretrained ResNet34 encoder
+      size: 512
+      threshold: 0.5
+    stone:
+      checkpoint: model/stone_model.pt
+      sha256: d5776d548a0744f3bb60570752a52904ef3f6f4daa126b2fa0a2502d080a1013
+      architecture: Project ResNet18 U-Net
+      init: ImageNet-pretrained ResNet18 encoder
+      size: 512
+      threshold: 0.5
 app:
   name: Kidney CT Analyzer
   torch_threads: 4
@@ -27,13 +50,8 @@ app:
     min_width: 128
     min_height: 128
     max_pixels: 16777216
-  checkpoint: app/assets/runtime/classifier/best_checkpoint.pt
+  checkpoint: model/classifier_model.pt
   checkpoint_sha256: 389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f
-  stone_model:
-    detector_checkpoint: app/assets/runtime/stone/detector.pt
-    detector_sha256: f38ed38c971f654a9aeeaab7477da9c6dd4653be19e9efa7596b0b7e1b0dd950
-    crop_checkpoint: app/assets/runtime/stone/crop_unet.pt
-    crop_sha256: a62ac9fbce1ac0d47eafbe9486ee47a37a4e2c4d72649a89abe8d851c2b885ac
   preprocessing:
     image_size: 192
     resize_size: 224

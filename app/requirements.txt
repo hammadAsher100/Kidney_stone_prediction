@@ -7,4 +7,5 @@ scipy==1.17.1
 torch==2.11.0+cpu
 torchvision==0.26.0+cpu
 plotly==5.24.1
+segmentation-models-pytorch==0.5.0
 ultralytics==8.4.250

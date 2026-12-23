@@ -107,6 +107,7 @@ class Prediction:
     mask_area: float | None = None
     region: str | None = None
     dominant_class: str | None = None
+    approximate: bool = False
 
     @property
     def empty_mask(self) -> bool:
@@ -137,6 +138,9 @@ def load_classifier(workspace: Path, settings: dict) -> Classifier:
 
 def load_segmenter(workspace: Path, settings: dict, *, classifier_sha256: str | None = None) -> Segmenter | None:
     """Check the configured artifact hash and restore its saved preprocessing."""
+    if settings.get("specialists"):
+        from .specialists import load_specialists
+        return load_specialists(workspace, settings["specialists"])
     if not settings["checkpoint"]:
         return None
     path = workspace / settings["checkpoint"]
@@ -215,6 +219,11 @@ def decode_logits(logits: torch.Tensor, offsets: tuple[float, float, float, floa
 @torch.inference_mode()
 def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | None = None) -> Image.Image:
     """Predict class IDs and restore them to the original pixel grid."""
+    from .specialists import SpecialistRouter, specialist_mask
+    if isinstance(segmenter, SpecialistRouter):
+        if category is None:
+            raise ValueError("Class-routed specialists require a classifier prediction.")
+        return specialist_mask(image, segmenter, category)
     from .preprocessing import restore_mask
 
     image = ImageOps.exif_transpose(image)
@@ -228,8 +237,9 @@ def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | No
 
 @torch.inference_mode()
 def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | None = None, *,
-            stone_segmenter=None) -> Prediction:
-    """Route Stone to its specialist and Cyst/Tumor to the retained E0 segmenter."""
+            stone_segmenter=None,
+            localize: Callable[[Image.Image, Segmenter, str], tuple[Image.Image | None, bool]] | None = None) -> Prediction:
+    """Run the segmenter only for abnormal predictions and invert its mask geometry."""
     started = perf_counter()
     image = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
     logits = classifier.model(app_tensor(image, classifier.preprocessing).unsqueeze(0))
@@ -238,12 +248,14 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
     scores = dict(zip(CLASSES, logits.softmax(dim=1)[0].cpu().tolist()))
     category = max(scores, key=scores.__getitem__)
     mask = area = region = dominant = None
+    approximate = False
     if category != "Normal" and segmenter is not None:
-        if category == "Stone" and stone_segmenter is not None:
-            mask = stone_segmenter.predict(image)
-        else:
+        if localize is None:
             mask = predict_mask(image, segmenter, category=category)
+        else:
+            mask, approximate = localize(image, segmenter, category)
     elif category == "Stone" and stone_segmenter is not None:
+        # Retain the earlier optional Stone interface for existing callers/tests.
         mask = stone_segmenter.predict(image)
     if mask is not None:
         pixels = np.asarray(mask)
@@ -256,7 +268,7 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
             region = f"{vertical} {horizontal} of the image"
     elapsed = perf_counter() - started
     LOG.info("Inference class=%s elapsed_seconds=%.3f", category, elapsed)
-    return Prediction(category, scores, elapsed, mask, area, region, dominant)
+    return Prediction(category, scores, elapsed, mask, area, region, dominant, approximate)
 
 
 def mask_views(image: Image.Image, mask: Image.Image, colors: dict, opacity: float = 0.38) -> tuple[Image.Image, Image.Image]:

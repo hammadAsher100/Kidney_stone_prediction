@@ -35,3 +35,15 @@ Stone weights and their SHA-256 values are stored under `app/assets/runtime/ston
 ## Evidence limits
 
 The classifier test report was produced once after validation-based selection. Patient IDs are unavailable, so filename-derived groups cannot prove patient independence. Stone Dice and IoU use external KSSD2025 masks matched to the project's validation images. KSSD2025 describes a threshold-assisted annotation workflow with manual refinement, but the references have not been independently checked by this project. These results are agreement measurements, not medical validation. The sealed final test partition was not used for model selection or Stone evaluation.
+
+## Current deployed routing (supersedes earlier active-model sections)
+
+The production classifier from `main` is retained unchanged. It routes Cyst to COCO-pretrained YOLO11s-seg, Tumor to U-Net++ with an ImageNet-pretrained ResNet34 encoder and Stone to the project ResNet18 U-Net with ImageNet encoder initialization. Normal skips segmentation. Specialist training used 250 unique train images, 25 validation images and 25 internal holdout images per abnormal class, group-separated from the prior frozen training partition. The train sampler presents 1,000 stochastic online augmented views per class per epoch.
+
+| Class | Validation Dice | Internal holdout Dice |
+|---|---:|---:|
+| Cyst | 0.51317 | 0.54126 |
+| Tumor | 0.73365 | 0.89283 |
+| Stone | 0.77555 | 0.66904 |
+
+Dice/IoU/precision/sensitivity measure agreement with automatic/source-derived references rather than independent medical verification. The 25-image holdout is not the original frozen test partition; it has no Normal negatives, and all Stone references are <=500 pixels. Patient IDs are unavailable. The app uses Cyst confidence 0.25 and NMS IoU 0.70; Tumor/Stone probability 0.50. Tumor weights are deployed in FP16 after confirming a maximum per-image Dice difference of 0.0001811 from full precision on the same internal holdout. Checkpoint hashes and details are in `model/model_manifest.json` and `app/config.yaml`.

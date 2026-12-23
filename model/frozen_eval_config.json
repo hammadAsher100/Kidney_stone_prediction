@@ -1,0 +1,27 @@
+{
+  "split_file": "my_project_data/model_splits_250_25_25.csv",
+  "split_seed": 260214,
+  "split_scope": "new group-disjoint holdouts sampled from rows whose prior frozen split was train; not original frozen test",
+  "validation_selection_complete": true,
+  "test_opened_after_freeze": true,
+  "thresholds": {
+    "Cyst": {
+      "confidence": 0.25,
+      "nms_iou": 0.7
+    },
+    "Tumor": {
+      "probability": 0.5
+    },
+    "Stone": {
+      "probability": 0.5
+    }
+  },
+  "checkpoints": {
+    "classifier": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
+    "Cyst": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+    "Tumor": "68ded22e0d1ab4fc3395324948b55d3c89f207f06dee465ad0bf325fccf1db38",
+    "Stone": "d5776d548a0744f3bb60570752a52904ef3f6f4daa126b2fa0a2502d080a1013"
+  },
+  "normal_false_positive_evaluation": "not possible in 25 abnormal-only holdout; no Normal negatives included",
+  "heldout_bundle_sha256": "a02ac52b27c6be17f6ea4aa321d2e3409a3fd5250756ceb60ce2c0e620fbc748"
+}

@@ -15,7 +15,6 @@ import torch
 
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
                                      decode_upload, load_classifier, load_segmenter, mask_views, predict)
-from src.kidney_ct.stone_inference import load_stone_segmenter
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
                                             load_input_validator, validate_input, validate_appearance)
 from .mask_display import visibility_mask
@@ -27,11 +26,10 @@ LOG = logging.getLogger(__name__)
 
 @st.cache_resource(show_spinner=False)
 def models(classifier_sha: str, segmenter_sha: str | None, ctx: Context):
-    """Keep one verified classifier and the two routed segmentation models in memory."""
+    """Keep one verified model instance for each pair of checkpoint digests."""
     torch.set_num_threads(ctx.settings["torch_threads"])
     return (load_classifier(ctx.workspace, ctx.settings),
-            load_segmenter(ctx.workspace, ctx.segmentation, classifier_sha256=classifier_sha),
-            load_stone_segmenter(ctx.workspace, ctx.settings["stone_model"]))
+            load_segmenter(ctx.workspace, ctx.segmentation, classifier_sha256=classifier_sha))
 
 
 @st.cache_resource(show_spinner=False)
@@ -66,14 +64,11 @@ def _gate(ctx: Context) -> InputValidator | None:
 def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Image, Prediction, str, str | None, GateReading]:
     """Use the same upload validation for both uploaded and local sample bytes."""
     image = decode_upload(filename, content, UploadLimits(**ctx.settings["upload"]))
-    classifier, segmenter, stone_segmenter = models(
-        ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
+    classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
     gate = _gate(ctx)
     reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
-    result = predict(image, classifier, segmenter, stone_segmenter=stone_segmenter)
-    selected_segmenter = (stone_segmenter.name if result.category == "Stone"
-                          else segmenter.name if segmenter else None)
-    return image, result, classifier.name, selected_segmenter, reading
+    result = predict(image, classifier, segmenter)
+    return image, result, classifier.name, segmenter.name if segmenter else None, reading
 
 
 def _show_gate(reading: GateReading) -> None:
@@ -147,10 +142,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             zoom = display_highlighted.crop((x0,y0,x1,y1))
         images.extend([("Generated mask", display_colored), ("Highlighted image", display_highlighted)])
         if zoom is not None: images.append(("Lesion region · display zoom",zoom))
-    elif result.empty_mask:
-        images.extend([("Generated mask", None), ("Highlighted image", None)])
     else:
-        st.info("Segmentation is unavailable for this image.")
+        images.extend([("Generated mask", None), ("Highlighted image", None)])
     for index, (column, (label, rendered)) in enumerate(zip(st.columns(len(images), gap="medium"), images)):
         with column, st.container(border=True, key=f"card_image_{index}"):
             st.subheader(label)
@@ -200,8 +193,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         if has_region:
             st.write("**Why** · Compare the highlighted area with the original image.")
         st.write(f"Localization: {status}")
-        if result.empty_mask:
-            st.warning("The classifier predicted an abnormal class, and no region could be localized.")
+        if not has_region:
+            st.warning("No region localized.")
         elif result.disagreement:
             st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
     if has_region:
@@ -214,11 +207,10 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
 def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
-    identity = ("routed-models-v1", filename, sha256(content).hexdigest(), ctx.settings["checkpoint_sha256"],
+    identity = ("decoded-mask-v3", filename, sha256(content).hexdigest(), ctx.settings["checkpoint_sha256"],
                 ctx.segmentation["checkpoint_sha256"], ctx.segmentation.get("deployment_sha256"),
                 gate_config["bank_sha256"], gate_config.get("calibrated_hard_distance_threshold"),
-                gate_config.get("minimum_dark_border_fraction"),
-                ctx.settings["stone_model"]["detector_sha256"], ctx.settings["stone_model"]["crop_sha256"])
+                gate_config.get("minimum_dark_border_fraction"), ctx.settings.get("localization_policy"))
     try:
         if st.session_state.get("ct_input_id") != identity:
             preview = st.empty()
@@ -249,8 +241,11 @@ def handle_input(ctx: Context, filename: str, content: bytes) -> None:
             except (OSError, ValueError, KeyError):
                 st.caption("Tier 1 · Gate score unavailable · threshold unavailable.")
             else:
-                _show_gate(GateReading(UploadTier.REJECT, "embedding distance", None,
-                                       gate.distance_threshold, gate.hard_cutoff))
+                if gate is None:
+                    st.caption("Tier 1 · Gate score unavailable · threshold unavailable.")
+                else:
+                    _show_gate(GateReading(UploadTier.REJECT, "embedding distance", None,
+                                           gate.distance_threshold, gate.hard_cutoff))
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         LOG.error("Inference failed: %s", type(exc).__name__)
         st.error("The model could not analyze this image. Check the model files and configuration.")

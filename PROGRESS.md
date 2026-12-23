@@ -36,3 +36,19 @@ No new Cyst or Tumor specialist is deployed. The recent CPU Cyst candidate score
 - Routing regression tests: 3 passed; compilation passed.
 - The local Streamlit process and public Streamlit deployment still need a post-push browser check.
 - No model metrics are clinical accuracy claims.
+
+## Current class-routed specialist deployment
+
+This entry supersedes earlier statements above that E0 and the YOLO+crop Stone route are currently active. The current app keeps the production ResNet18 classifier from `main` unchanged (checkpoint SHA-256 `389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f`) and routes Cyst, Tumor and Stone outputs to their respective new binary specialists. Normal skips segmentation.
+
+| Specialist | Architecture / initialization | Validation Dice, IoU, precision, sensitivity | Internal holdout Dice, IoU, precision, sensitivity |
+|---|---|---|---|
+| Cyst | COCO YOLO11s-seg | 0.51317, 0.42117, 0.49894, 0.64277 | 0.54126, 0.44278, 0.48740, 0.67371 |
+| Tumor | U-Net++ with ImageNet ResNet34 | 0.73365, 0.63968, 0.70295, 0.83929 | 0.89283, 0.85898, 0.90021, 0.90860 |
+| Stone | Project ResNet18 U-Net with ImageNet encoder | 0.77555, 0.67315, 0.76755, 0.82373 | 0.66904, 0.55937, 0.75638, 0.69185 |
+
+Each specialist used 250 unique training images, 25 validation images and 25 internal holdout images sampled by filename-derived duplicate group from the prior frozen training partition (seed 260214). The loader presents 1,000 stochastic online-augmented views per class per epoch. The holdout is not the original frozen test partition. The 25 Stone holdout masks are all <=500 pixels. No Normal negatives were included, so Normal false positives were not measured. References are existing automatic or source-derived masks, not independent medical ground truth. Patient-level independence cannot be established.
+
+The deployed Tumor weights are FP16 to satisfy GitHub’s per-file size limit. The full-precision local checkpoint had mean holdout Dice 0.89282595; the FP16 copy had 0.89282254, maximum per-image absolute difference 0.0001811. The original full-precision model is preserved in the research checkout. The app routes using confidence 0.25 / NMS IoU 0.70 for Cyst and probability threshold 0.50 for Tumor and Stone. Checkpoint hashes, exact model names and cohort data are in `app/config.yaml` and `model/model_manifest.json`.
+
+Verification in the deployment checkout: all eight bundled examples loaded and ran through the production classifier-to-specialist path without exceptions; focused regression suite **41 passed**; source compilation, JSON parsing and `git diff --check` passed. Some abnormal predictions returned empty masks; the UI reports no region localized and does not create fallback labels.
