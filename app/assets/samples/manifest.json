@@ -22,12 +22,16 @@
   {
     "category": "Tumor",
     "file": "tumor_1.jpg",
-    "sha256": "658bd1add108b1863fa199da08cfd2d9cfbea737584da6efe7c8af2183dcd6f4"
+    "sha256": "22a224ecc060d17f4cf6dc29f2757bb76964ba4ac23290ebf33e31d42cbd88d4",
+    "source": "my_project_data/images/Tumor/tumor_02040.jpg",
+    "reference_status": "automatic pseudo-mask; not independently verified"
   },
   {
     "category": "Tumor",
     "file": "tumor_2.jpg",
-    "sha256": "d75d41e2b271fbdaf7b0d0926cf588d93703a47bfe882859a115f9fd889504d3"
+    "sha256": "eba07556636893ee036a90f2e37e9e11a1ccc38b2ba2d42a92d5d16dc821d2ab",
+    "source": "my_project_data/images/Tumor/tumor_01107.jpg",
+    "reference_status": "automatic pseudo-mask; not independently verified"
   },
   {
     "category": "Stone",
