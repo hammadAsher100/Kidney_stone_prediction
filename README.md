@@ -36,7 +36,7 @@ All four active application checkpoints are under `model/`. The deployed Tumor c
 
 ### Explainability
 
-The Analyze page automatically shows the classifier's highest score and its gap from the next class, the selected segmentation route, and the predicted mask's area and bounding box when available. It also generates a Grad-CAM view and a short Nemotron summary for each new prediction. Grad-CAM shows image regions that influenced the classifier score; it is not a lesion mask. The OpenRouter text request receives only structured scores and mask measurements, never image bytes. Configure `OPENROUTER_API_KEY` (or `OPEN_ROUTER-API-KEY`) locally in the ignored `.env` file, or as a Streamlit secret in deployment. Generated wording is explanatory text, not medical reasoning or independent verification.
+The Analyze page automatically shows the classifier's highest score and its gap from the next class, the selected segmentation route, and the predicted mask's area and bounding box when available. It also generates a Grad-CAM view for each new prediction. Grad-CAM shows image regions that influenced the classifier score; it is not a lesion mask. Explanations use local model outputs only; no external LLM or API key is needed. They are not medical reasoning or independent verification.
 
 ## Dataset preparation and annotation
 

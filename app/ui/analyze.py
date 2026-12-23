@@ -17,7 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from src.kidney_ct.config import CLASSES
-from src.kidney_ct.explainability import classifier_gradcam, concise_llm_explanation, openrouter_api_key
+from src.kidney_ct.explainability import classifier_gradcam
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
                                      decode_upload, load_classifier, load_segmenter, mask_views, predict)
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
@@ -258,27 +258,6 @@ def _render_explanation(ctx: Context, image: Image.Image, result: Prediction,
         elif st.session_state.get("ct_gradcam_error"):
             st.caption("Grad-CAM could not be generated for this prediction.")
 
-        if "ct_llm_explanation" not in st.session_state and "ct_llm_error" not in st.session_state:
-            api_key = openrouter_api_key(ctx.workspace)
-            if not api_key:
-                st.session_state["ct_llm_explanation"] = None
-                st.session_state["ct_llm_error"] = "OpenRouter key is not configured."
-            else:
-                try:
-                    with st.spinner("Summarizing model evidence…"):
-                        st.session_state["ct_llm_explanation"] = concise_llm_explanation(facts, api_key)
-                    st.session_state["ct_llm_error"] = None
-                except (OSError, ValueError, KeyError, TypeError) as exc:
-                    LOG.warning("OpenRouter explanation failed: %s", type(exc).__name__)
-                    st.session_state["ct_llm_explanation"] = None
-                    st.session_state["ct_llm_error"] = "The optional AI summary is unavailable; local evidence above is still valid."
-        explanation = st.session_state.get("ct_llm_explanation")
-        if explanation:
-            st.markdown("**AI explanation · Nemotron**")
-            st.text(explanation)
-            st.caption("Only structured prediction scores and mask geometry were sent; the image was not uploaded to OpenRouter.")
-        elif st.session_state.get("ct_llm_error"):
-            st.caption(st.session_state["ct_llm_error"])
 
 
 def show_result(ctx: Context, image: Image.Image, result: Prediction,
@@ -398,7 +377,7 @@ def handle_input(ctx: Context, filename: str, content: bytes) -> None:
                 gate_config.get("minimum_dark_border_fraction"), ctx.settings.get("localization_policy"))
     try:
         if st.session_state.get("ct_input_id") != identity:
-            for state_key in ("ct_llm_explanation", "ct_llm_error", "ct_gradcam", "ct_gradcam_error"):
+            for state_key in ("ct_gradcam", "ct_gradcam_error"):
                 st.session_state.pop(state_key, None)
             preview = st.empty()
             preview.html('<div class="ct-skeleton" aria-hidden="true"></div>')
