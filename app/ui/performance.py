@@ -41,7 +41,7 @@ def render(ctx: Context) -> None:
         st.plotly_chart(split_chart, width="stretch")
 
         st.subheader("Classification confusion matrices")
-        st.caption("Each matrix uses the same fixed classifier checkpoint. Training and validation were scored with deterministic, unaugmented preprocessing; the final test matrix is the previously recorded evaluation.")
+        st.caption("Each matrix uses the same fixed classifier checkpoint. Training and validation were scored with deterministic, unaugmented preprocessing; the final test matrix is the previously recorded evaluation. Training scores are resubstitution results and should not be treated as held-out generalization performance.")
         matrix_view = st.radio("Matrix values", ("Image counts", "Row-normalized (%)"),
                                horizontal=True, key="classifier_matrix_view")
         matrix_tabs = st.tabs([f"{name} · {values['n_images']:,} images"
