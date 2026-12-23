@@ -34,6 +34,10 @@ The classifier is the existing four-class ResNet-18 model and was not retrained 
 
 All four active application checkpoints are under `model/`. The deployed Tumor checkpoint is stored in FP16 to remain below GitHub’s 100 MB per-file limit. Its predictions were compared with the full-precision weights on the 25-image internal holdout: mean per-image Dice was 0.892826 vs 0.892823, with maximum absolute per-image Dice difference 0.000181.
 
+### Explainability
+
+The Analyze page automatically shows the classifier's highest score and its gap from the next class, the selected segmentation route, and the predicted mask's area and bounding box when available. It also generates a Grad-CAM view and a short Nemotron summary for each new prediction. Grad-CAM shows image regions that influenced the classifier score; it is not a lesion mask. The OpenRouter text request receives only structured scores and mask measurements, never image bytes. Configure `OPENROUTER_API_KEY` (or `OPEN_ROUTER-API-KEY`) locally in the ignored `.env` file, or as a Streamlit secret in deployment. Generated wording is explanatory text, not medical reasoning or independent verification.
+
 ## Dataset preparation and annotation
 
 The specialist experiment selected 300 distinct images per abnormal class from rows assigned to training by the prior frozen split. A duplicate-group-aware split created 250 train, 25 validation and 25 internal holdout images per class with seed 260214. The training loader produced 1,000 stochastic augmented views per class per epoch from the 250 unique training sources. Augmentations included horizontal flips, small rotations, brightness and contrast variation, and mild blur for the Tumor and Stone branches. The original frozen validation and test partitions were not used to train the specialists.

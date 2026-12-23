@@ -17,6 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from src.kidney_ct.config import CLASSES
+from src.kidney_ct.explainability import classifier_gradcam, concise_llm_explanation, openrouter_api_key
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
                                      decode_upload, load_classifier, load_segmenter, mask_views, predict)
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
@@ -178,9 +179,111 @@ def _show_gate(reading: GateReading) -> None:
         st.warning(WARNING_MESSAGE)
 
 
+def _explanation_facts(image: Image.Image, result: Prediction,
+                       classifier_name: str, segmenter_name: str | None) -> dict:
+    """Build compact evidence for explanation without including image bytes."""
+    ordered = sorted(result.scores.items(), key=lambda item: item[1], reverse=True)
+    mask = getattr(result, "mask", None)
+    ys = xs = np.array([], dtype=int)
+    if mask is not None:
+        labels = np.asarray(mask)
+        if labels.ndim == 2:
+            ys, xs = np.nonzero(labels)
+    mask_geometry = None
+    if len(xs):
+        mask_geometry = {
+            "area_percent": round(100.0 * len(xs) / (image.width * image.height), 3),
+            "bbox_percent_xyxy": [
+                round(100.0 * float(xs.min()) / image.width, 1),
+                round(100.0 * float(ys.min()) / image.height, 1),
+                round(100.0 * float(xs.max() + 1) / image.width, 1),
+                round(100.0 * float(ys.max() + 1) / image.height, 1),
+            ],
+            "center_percent_xy": [
+                round(100.0 * float(xs.mean()) / image.width, 1),
+                round(100.0 * float(ys.mean()) / image.height, 1),
+            ],
+        }
+    top_margin = float(ordered[0][1] - ordered[1][1]) if len(ordered) > 1 else None
+    return {
+        "predicted_class": result.category,
+        "classifier_scores": {name: round(float(value), 5) for name, value in ordered},
+        "top_two_score_gap": round(top_margin, 5) if top_margin is not None else None,
+        "score_note": "Softmax scores are not calibrated probabilities.",
+        "mask_geometry": mask_geometry,
+        "mask_type": ("classifier-activation exploratory candidate" if getattr(result, "exploratory_candidate", False)
+                      else ("specialist model mask" if mask_geometry else "none")),
+        "classifier_model": classifier_name,
+        "segmentation_model": segmenter_name if result.category != "Normal" else None,
+        "image_size": [image.width, image.height],
+        "mask_reference_note": "Model-generated output; not independently medically verified.",
+    }
+
+
+def _render_explanation(ctx: Context, image: Image.Image, result: Prediction,
+                        classifier, classifier_name: str, segmenter_name: str | None) -> None:
+    """Show local model evidence and an optional short text-only LLM summary."""
+    facts = _explanation_facts(image, result, classifier_name, segmenter_name)
+    ordered = sorted(result.scores.items(), key=lambda item: item[1], reverse=True)
+    gap = float(ordered[0][1] - ordered[1][1]) if len(ordered) > 1 else 0.0
+    mask_geometry = facts["mask_geometry"]
+    with st.container(border=True, key="card_explanation"):
+        st.subheader("Explain this result")
+        st.write(f"**Why** · {result.category} received the highest classifier score ({ordered[0][1]:.1%}); "
+                 f"the gap to the next class is {gap:.1%}. This describes the model decision, not a medical reason.")
+        if mask_geometry:
+            x0, y0, x1, y1 = mask_geometry["bbox_percent_xyxy"]
+            st.write(f"**Where** · The {facts['mask_type']} covers {mask_geometry['area_percent']:.2f}% of the image; "
+                     f"its bounding box spans x {x0:.1f}–{x1:.1f}% and y {y0:.1f}–{y1:.1f}%.")
+        elif result.category == "Normal":
+            st.write("**Where** · No lesion mask is generated for a Normal classifier prediction.")
+        else:
+            st.write("**Where** · The specialist did not localize a mask region.")
+        route = ("Normal predictions skip segmentation." if result.category == "Normal" else
+                 f"The classifier routes this image to the {segmenter_name or 'class-specific'} segmentation model.")
+        st.write(f"**How** · {classifier_name} classifies the slice. {route}")
+        st.caption("The displayed mask is a model output. The score is not calibrated, and the mask is not medical verification.")
+        if "ct_gradcam" not in st.session_state and "ct_gradcam_error" not in st.session_state:
+            try:
+                st.session_state["ct_gradcam"] = classifier_gradcam(image, classifier, result.category)
+                st.session_state["ct_gradcam_error"] = None
+            except (RuntimeError, ValueError):
+                st.session_state["ct_gradcam"] = None
+                st.session_state["ct_gradcam_error"] = "unavailable"
+        cam = st.session_state.get("ct_gradcam")
+        if cam is not None:
+            st.image(cam, caption="Grad-CAM: image regions influencing the classifier score; not a lesion mask.",
+                     width="stretch")
+        elif st.session_state.get("ct_gradcam_error"):
+            st.caption("Grad-CAM could not be generated for this prediction.")
+
+        if "ct_llm_explanation" not in st.session_state and "ct_llm_error" not in st.session_state:
+            api_key = openrouter_api_key(ctx.workspace)
+            if not api_key:
+                st.session_state["ct_llm_explanation"] = None
+                st.session_state["ct_llm_error"] = "OpenRouter key is not configured."
+            else:
+                try:
+                    with st.spinner("Summarizing model evidence…"):
+                        st.session_state["ct_llm_explanation"] = concise_llm_explanation(facts, api_key)
+                    st.session_state["ct_llm_error"] = None
+                except (OSError, ValueError, KeyError, TypeError) as exc:
+                    LOG.warning("OpenRouter explanation failed: %s", type(exc).__name__)
+                    st.session_state["ct_llm_explanation"] = None
+                    st.session_state["ct_llm_error"] = "The optional AI summary is unavailable; local evidence above is still valid."
+        explanation = st.session_state.get("ct_llm_explanation")
+        if explanation:
+            st.markdown("**AI explanation · Nemotron**")
+            st.text(explanation)
+            st.caption("Only structured prediction scores and mask geometry were sent; the image was not uploaded to OpenRouter.")
+        elif st.session_state.get("ct_llm_error"):
+            st.caption(st.session_state["ct_llm_error"])
+
+
 def show_result(ctx: Context, image: Image.Image, result: Prediction,
                 classifier_name: str, segmenter_name: str | None, reading: GateReading) -> None:
     _show_gate(reading)
+    classifier, _segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["manifest_sha256"], ctx)
     report = {"prediction": result.category, "softmax": result.scores,
               "image_size": image.size,
               "localization_available": result.mask is not None and not result.empty_mask,
@@ -192,6 +295,7 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
     st.download_button("Download analysis JSON", json.dumps(report, indent=2),
                        "analysis.json", "application/json", on_click="ignore")
     score = result.scores[result.category]
+    _render_explanation(ctx, image, result, classifier, classifier_name, segmenter_name)
     if result.category == "Normal":
         with st.container(border=True, key="card_normal"):
             st.subheader("Normal")
@@ -281,24 +385,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             '</style><div class="ct-probabilities">' + "".join(bars) + "</div>",
             unsafe_allow_html=True,
         )
-    with st.container(border=True, key="card_explanation"):
-        st.subheader("Explain this result")
-        st.markdown(f"**Where** · {result.category}" + (f" · mask centroid in the {result.region}." if result.region else "."))
-        if has_region:
-            st.caption("Each color denotes the predicted class of those mask pixels.")
-            legend(ctx.settings["colors"])
-        how = f"{classifier_name} assigns scores to the CT slice."
-        if segmenter_name:
-            how += f" {segmenter_name} assigns a label to each pixel."
-        st.write(f"**How** · {how}")
-        st.write("Segmentation and classification are separate models; the classifier can detect a lesion class that the segmenter cannot localize.")
-        if has_region:
-            st.write("**Why** · Compare the highlighted area with the original image.")
-        st.write(f"Localization: {status}")
-        if not has_region:
-            st.warning("No region localized.")
-        elif result.disagreement:
-            st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
+    if has_region and result.disagreement:
+        st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
 def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
@@ -308,6 +396,8 @@ def handle_input(ctx: Context, filename: str, content: bytes) -> None:
                 gate_config.get("minimum_dark_border_fraction"), ctx.settings.get("localization_policy"))
     try:
         if st.session_state.get("ct_input_id") != identity:
+            for state_key in ("ct_llm_explanation", "ct_llm_error", "ct_gradcam", "ct_gradcam_error"):
+                st.session_state.pop(state_key, None)
             preview = st.empty()
             preview.html('<div class="ct-skeleton" aria-hidden="true"></div>')
             try:
