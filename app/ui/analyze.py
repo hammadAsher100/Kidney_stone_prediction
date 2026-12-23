@@ -167,12 +167,13 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
 
 def _show_gate(reading: GateReading) -> None:
     if reading.metric == "appearance only":
-        st.caption("Tier 2 · Appearance checks passed. Training-data similarity could not be checked.")
+        st.caption("Accepted · Appearance checks passed. Training-data similarity could not be checked.")
         return
     score = "unavailable" if reading.score is None else f"{reading.score:.5f}"
     limits = (f"warning threshold {reading.threshold:.5f} · hard cutoff {reading.hard_threshold:.5f}"
               if reading.hard_threshold is not None else f"threshold {reading.threshold:.5f}")
-    st.caption(f"Tier {reading.tier.value} · Gate score ({reading.metric}) {score} · {limits}")
+    similarity = "Similarity caution" if reading.tier is UploadTier.WARN else "Similarity passed"
+    st.caption(f"Accepted · {similarity} · Gate score ({reading.metric}) {score} · {limits}")
     if reading.tier is UploadTier.WARN:
         st.warning(WARNING_MESSAGE)
 
@@ -253,7 +254,7 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
     if enlarged_for_display:
         st.caption("Small regions are enlarged for visibility in this view. Downloaded masks retain their original pixels.")
     if result.exploratory_candidate:
-        st.warning("Tier 2 caution fallback: this region comes from classifier activation because the segmentation model returned an empty mask. It is an exploratory candidate, not a lesion boundary.")
+        st.warning("Caution fallback: this region comes from classifier activation because the segmentation model returned an empty mask. It is an exploratory candidate, not a lesion boundary.")
 
     with st.container(border=True, key="card_scores"):
         st.subheader("Class scores")
@@ -350,8 +351,7 @@ def render(ctx: Context) -> None:
     chosen = picker(ctx, UPLOAD_EXTENSIONS)
     with st.expander("Input verification tiers", expanded=True):
         st.markdown("**Tier 1 · Rejected** — Stops prediction when image format, appearance or similarity checks fail.")
-        st.markdown("**Tier 2 · Caution** — Runs prediction when the image is within the warning range. Results may be less reliable.")
-        st.markdown("**Tier 3 · Accepted** — Runs prediction when appearance and training-data similarity checks pass. This check does not establish medical accuracy.")
+        st.markdown("**Tier 2 and Tier 3 · Accepted** — Both continue to prediction after appearance checks. When a private similarity bank is configured, the result also shows whether the similarity score passed or is in the caution range. Without that bank, similarity is reported as unavailable. This check does not establish medical accuracy.")
     if chosen:
         handle_input(ctx, *chosen)
     else:

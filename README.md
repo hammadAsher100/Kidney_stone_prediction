@@ -24,7 +24,7 @@ flowchart LR
     M --> V[Mask, overlay, zoom and downloads]
 ```
 
-The classifier is the existing four-class ResNet-18 model and was not retrained in this specialist run. It uses the established 192 × 192 ImageNet-normalized RGB preprocessing. A Normal prediction skips segmentation. An abnormal prediction routes to that class’s binary specialist; each specialist writes its class ID into the output mask (Cyst 1, Tumor 2, Stone 3; background 0). If a Tier 2 caution prediction has an empty specialist mask, the app can display a separately marked Grad-CAM activation candidate. This is classifier evidence, not a segmented or verified lesion boundary. Tier 3 keeps an empty specialist result empty and shows “No region localized.”
+The classifier is the existing four-class ResNet-18 model and was not retrained in this specialist run. It uses the established 192 × 192 ImageNet-normalized RGB preprocessing. A Normal prediction skips segmentation. An abnormal prediction routes to that class’s binary specialist; each specialist writes its class ID into the output mask (Cyst 1, Tumor 2, Stone 3; background 0). Both accepted input tiers run prediction. If an input is in the similarity caution band and its specialist mask is empty, the app can display a separately marked Grad-CAM activation candidate. This is classifier evidence, not a segmented or verified lesion boundary. A passed similarity check does not use this fallback and keeps an empty specialist result empty.
 
 | Predicted class | Segmentation architecture | Initialization | Inference setting |
 | --- | --- | --- | --- |
@@ -124,9 +124,9 @@ src/kidney_ct/
 
 The `training/`, `testing/`, and `evaluation/` directories contain the CPU-capable training, data preparation, validation, and report-building scripts with documented commands and hyperparameters. They do not include private datasets, checkpoints, environment secrets, or the sealed final test split. The specialist scripts use the local `my_project_data/` cohort manifest and write each run to a new output path. The evaluator only scores classifier validation and the specialist internal holdout carved from the older training split. See [training instructions](training/README.md), [testing instructions](testing/README.md), and [evaluation report builder](evaluation/README.md).
 
-## Tier 2 caution display
+## Accepted input and caution display
 
-When the upload gate assigns Tier 2 and the predicted class specialist returns an empty mask, the app may render a class activation candidate in the mask and overlay panels. It is labeled exploratory and recorded as `exploratory_classifier_activation` in the downloadable JSON. It does not establish a lesion boundary. This fallback is limited to Tier 2 and is not used for Tier 3 or Normal predictions.
+The user interface groups Tier 2 and Tier 3 under the same Accepted state. If the private similarity bank is configured, the status still reports whether similarity passed or landed in the caution band. Without the bank, the status says the similarity check is unavailable. When an input is in the caution band and the class specialist returns an empty mask, the app may render a class activation candidate in the mask and overlay panels. It is labeled exploratory and recorded as `exploratory_classifier_activation` in the downloadable JSON. It does not establish a lesion boundary.
 
 ## Data attribution and use
 

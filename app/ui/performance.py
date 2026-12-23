@@ -34,10 +34,14 @@ def render(ctx: Context) -> None:
                       for row in split_counts], hide_index=True, width="stretch")
         split_chart = go.Figure()
         for row in split_counts:
+            rgb = ctx.settings["colors"][row["Class"]]
             split_chart.add_bar(name=row["Class"], x=["Train", "Validation", "Test"],
-                                y=[row["Train"], row["Val"], row["Test"]])
+                                y=[row["Train"], row["Val"], row["Test"]],
+                                marker_color=f"rgb({rgb[0]},{rgb[1]},{rgb[2]})",
+                                visible=True, showlegend=True)
         split_chart.update_layout(title="Unique images in each classifier split", barmode="group",
-                                  yaxis_title="Images", height=360, legend_title="Class")
+                                  yaxis_title="Images", height=360,
+                                  legend={"title": "Class", "itemclick": False, "itemdoubleclick": False})
         st.plotly_chart(split_chart, width="stretch")
 
         st.subheader("Classification confusion matrices")
