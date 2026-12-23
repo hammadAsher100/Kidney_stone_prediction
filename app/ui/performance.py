@@ -24,6 +24,32 @@ def render(ctx: Context) -> None:
                                  y=list(metrics["per_class"]), orientation="h"))
         chart.update_layout(title="Per-class F1", xaxis_range=[0, 1], height=300)
         st.plotly_chart(chart, width="stretch")
+        st.subheader("Classification evaluation matrix")
+        st.caption("Rows are the true dataset labels; columns are the model predictions.")
+        class_names = list(metrics["per_class"])
+        counts = metrics["confusion_matrix_rows_true_columns_pred"]
+        matrix_view = st.radio("Matrix values", ("Image counts", "Row-normalized (%)"),
+                               horizontal=True, key="classifier_matrix_view")
+        if matrix_view == "Row-normalized (%)":
+            values = [[100 * value / max(1, sum(row)) for value in row] for row in counts]
+            cell_text = [[f"{value:.1f}%" for value in row] for row in values]
+            colorbar_title = "Percent"
+            hover_template = "True: %{y}<br>Predicted: %{x}<br>Share: %{z:.1f}%<extra></extra>"
+        else:
+            values = counts
+            cell_text = [[str(value) for value in row] for row in counts]
+            colorbar_title = "Images"
+            hover_template = "True: %{y}<br>Predicted: %{x}<br>Images: %{z}<extra></extra>"
+        matrix = go.Figure(go.Heatmap(
+            z=values, x=class_names, y=class_names, text=cell_text, texttemplate="%{text}",
+            colorscale="Blues", colorbar={"title": colorbar_title}, hovertemplate=hover_template,
+        ))
+        matrix.update_layout(
+            xaxis_title="Predicted class", yaxis_title="True class", height=420,
+            margin={"l": 100, "r": 20, "t": 20, "b": 70},
+            yaxis={"autorange": "reversed", "scaleanchor": "x", "scaleratio": 1},
+        )
+        st.plotly_chart(matrix, width="stretch")
 
     manifest_path = ctx.workspace / "model/model_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf8"))
