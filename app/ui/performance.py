@@ -10,7 +10,13 @@ from .context import Context
 
 def render(ctx: Context) -> None:
     heading("Evaluation", "Model performance", "Classifier and class-specific segmentation model results.")
-    metrics = json.loads((ctx.workspace / "app/assets/runtime/classifier/test_metrics.json").read_text(encoding="utf8"))
+    classifier_dir = ctx.workspace / "app/assets/runtime/classifier"
+    split_metrics = {
+        "Train": json.loads((classifier_dir / "train_metrics.json").read_text(encoding="utf8")),
+        "Validation": json.loads((classifier_dir / "val_metrics.json").read_text(encoding="utf8")),
+        "Test": json.loads((classifier_dir / "test_metrics.json").read_text(encoding="utf8")),
+    }
+    metrics = split_metrics["Test"]
     with st.container(border=True):
         st.subheader("Classification model · ResNet18")
         st.caption("Existing classifier checkpoint; unchanged in this training phase.")
@@ -20,44 +26,86 @@ def render(ctx: Context) -> None:
         st.dataframe([{"Class": k, "Precision": v["precision"], "Recall": v["recall"],
                        "F1": v["f1"], "Support": v.get("image_count", v.get("support", 0))}
                       for k, v in metrics["per_class"].items()], hide_index=True, width="stretch")
-        chart = go.Figure(go.Bar(x=[v["f1"] for v in metrics["per_class"].values()],
-                                 y=list(metrics["per_class"]), orientation="h"))
-        chart.update_layout(title="Per-class F1", xaxis_range=[0, 1], height=300)
-        st.plotly_chart(chart, width="stretch")
         split_counts = json.loads((ctx.workspace / "app/assets/runtime/dataset_summary.json").read_text(encoding="utf8"))
         st.subheader("Classifier data split counts")
         st.caption("Unique source images assigned to each split. These are separate from the confusion-matrix counts below.")
         st.dataframe([{"Class": row["Class"], "Training images": row["Train"],
                        "Validation images": row["Val"], "Test images": row["Test"]}
                       for row in split_counts], hide_index=True, width="stretch")
-        st.caption(f"Training split total: {sum(row['Train'] for row in split_counts):,} unique images. "
-                   f"The frozen test matrix below covers {metrics['n_images']:,} test images.")
-        st.subheader("Classification evaluation matrix · frozen test set")
-        st.caption("Rows are the true test labels; columns are the model predictions.")
-        class_names = list(metrics["per_class"])
-        counts = metrics["confusion_matrix_rows_true_columns_pred"]
+        split_chart = go.Figure()
+        for row in split_counts:
+            split_chart.add_bar(name=row["Class"], x=["Train", "Validation", "Test"],
+                                y=[row["Train"], row["Val"], row["Test"]])
+        split_chart.update_layout(title="Unique images in each classifier split", barmode="group",
+                                  yaxis_title="Images", height=360, legend_title="Class")
+        st.plotly_chart(split_chart, width="stretch")
+
+        st.subheader("Classification confusion matrices")
+        st.caption("Each matrix uses the same fixed classifier checkpoint. Training and validation were scored with deterministic, unaugmented preprocessing; the final test matrix is the previously recorded evaluation.")
         matrix_view = st.radio("Matrix values", ("Image counts", "Row-normalized (%)"),
                                horizontal=True, key="classifier_matrix_view")
-        if matrix_view == "Row-normalized (%)":
-            values = [[100 * value / max(1, sum(row)) for value in row] for row in counts]
-            cell_text = [[f"{value:.1f}%" for value in row] for row in values]
-            colorbar_title = "Percent"
-            hover_template = "True: %{y}<br>Predicted: %{x}<br>Share: %{z:.1f}%<extra></extra>"
-        else:
-            values = counts
-            cell_text = [[str(value) for value in row] for row in counts]
-            colorbar_title = "Images"
-            hover_template = "True: %{y}<br>Predicted: %{x}<br>Images: %{z}<extra></extra>"
-        matrix = go.Figure(go.Heatmap(
-            z=values, x=class_names, y=class_names, text=cell_text, texttemplate="%{text}",
-            colorscale="Blues", colorbar={"title": colorbar_title}, hovertemplate=hover_template,
-        ))
-        matrix.update_layout(
-            xaxis_title="Predicted class", yaxis_title="True class", height=420,
-            margin={"l": 100, "r": 20, "t": 20, "b": 70},
-            yaxis={"autorange": "reversed", "scaleanchor": "x", "scaleratio": 1},
-        )
-        st.plotly_chart(matrix, width="stretch")
+        matrix_tabs = st.tabs([f"{name} · {values['n_images']:,} images"
+                               for name, values in split_metrics.items()])
+        for tab, (name, values_for_split) in zip(matrix_tabs, split_metrics.items(), strict=True):
+            with tab:
+                class_names = list(values_for_split["per_class"])
+                counts = values_for_split["confusion_matrix_rows_true_columns_pred"]
+                if matrix_view == "Row-normalized (%)":
+                    values = [[100 * value / max(1, sum(row)) for value in row] for row in counts]
+                    cell_text = [[f"{value:.1f}%" for value in row] for row in values]
+                    colorbar_title = "Percent"
+                    hover_template = "True: %{y}<br>Predicted: %{x}<br>Share: %{z:.1f}%<extra></extra>"
+                else:
+                    values = counts
+                    cell_text = [[str(value) for value in row] for row in counts]
+                    colorbar_title = "Images"
+                    hover_template = "True: %{y}<br>Predicted: %{x}<br>Images: %{z}<extra></extra>"
+                matrix = go.Figure(go.Heatmap(
+                    z=values, x=class_names, y=class_names, text=cell_text, texttemplate="%{text}",
+                    colorscale="Blues", colorbar={"title": colorbar_title}, hovertemplate=hover_template,
+                ))
+                matrix.update_layout(
+                    title=f"{name} confusion matrix", xaxis_title="Predicted class",
+                    yaxis_title="True class", height=420, margin={"l": 100, "r": 20, "t": 50, "b": 70},
+                    yaxis={"autorange": "reversed", "scaleanchor": "x", "scaleratio": 1},
+                )
+                st.plotly_chart(matrix, width="stretch")
+
+        st.subheader("Classifier metric comparisons")
+        macro_names = ("accuracy", "macro_precision", "macro_recall", "macro_f1")
+        macro_chart = go.Figure()
+        for metric_name in macro_names:
+            macro_chart.add_bar(name=metric_name.replace("macro_", "").replace("_", " ").title(),
+                                x=list(split_metrics), y=[split_metrics[name][metric_name]
+                                                          for name in split_metrics])
+        macro_chart.update_layout(title="Overall metrics by split", barmode="group", yaxis_range=[0, 1],
+                                  yaxis_title="Score", height=360, legend_title="Metric")
+        st.plotly_chart(macro_chart, width="stretch")
+
+        class_names = list(metrics["per_class"])
+        f1_chart = go.Figure()
+        for name, values_for_split in split_metrics.items():
+            f1_chart.add_bar(name=name, x=class_names,
+                             y=[values_for_split["per_class"][class_name]["f1"] for class_name in class_names])
+        f1_chart.update_layout(title="Per-class F1 by split", barmode="group", yaxis_range=[0, 1],
+                               yaxis_title="F1 score", height=360, legend_title="Split")
+        st.plotly_chart(f1_chart, width="stretch")
+
+        validation_roc = split_metrics["Validation"].get("roc_by_class", {})
+        if validation_roc:
+            roc_chart = go.Figure()
+            for class_name, curve in validation_roc.items():
+                if curve.get("auc") is not None:
+                    roc_chart.add_scatter(x=curve["fpr"], y=curve["tpr"], mode="lines",
+                                          name=f"{class_name} (AUC {curve['auc']:.3f})")
+            roc_chart.add_scatter(x=[0, 1], y=[0, 1], mode="lines", name="Chance",
+                                  line={"dash": "dash", "color": "gray"})
+            roc_chart.update_layout(title="Validation ROC curves · one-vs-rest", xaxis_title="False positive rate",
+                                    yaxis_title="True positive rate", xaxis_range=[0, 1], yaxis_range=[0, 1],
+                                    height=420, legend_title="Class")
+            st.plotly_chart(roc_chart, width="stretch")
+            st.caption(f"Validation macro ROC-AUC: {split_metrics['Validation']['roc_auc_ovr_macro']:.3f}. "
+                       "Test ROC-AUC is not shown because the saved final-test record contains hard labels only; the test set was not rerun.")
 
     manifest_path = ctx.workspace / "model/model_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf8"))

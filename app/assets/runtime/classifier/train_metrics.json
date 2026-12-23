@@ -1,0 +1,64 @@
+{
+  "accuracy": 0.999880253861813,
+  "macro_precision": 0.999928632600628,
+  "macro_recall": 0.9998435544430538,
+  "macro_f1": 0.9998860639449354,
+  "per_class": {
+    "Normal": {
+      "precision": 0.9997145304025121,
+      "recall": 1.0,
+      "f1": 0.999857244825125,
+      "support": 3502
+    },
+    "Cyst": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 2299
+    },
+    "Tumor": {
+      "precision": 1.0,
+      "recall": 0.9993742177722152,
+      "f1": 0.9996870109546165,
+      "support": 1598
+    },
+    "Stone": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 952
+    }
+  },
+  "confusion_matrix_rows_true_columns_pred": [
+    [
+      3502,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      2299,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1597,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      952
+    ]
+  ],
+  "split": "train",
+  "n_images": 8351,
+  "model_selection_used_test": false,
+  "evaluation_mode": "deterministic inference on unaugmented split images",
+  "checkpoint": "model\\classifier_model.pt",
+  "interpretation": "classification agreement with the supplied folder labels"
+}
