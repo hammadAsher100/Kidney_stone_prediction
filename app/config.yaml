@@ -1,7 +1,7 @@
 paths:
   workspace: ..
 segmentation:
-  manifest_sha256: 1bfeab30084df675fcc6eda5a5c4d97a5a8874ca0eedaf739048cc54f6085505
+  manifest_sha256: b023b2561e215b495e60e4ff289610aaa030b0113681bafddddc3d35ad67c6b2
   name: Class-routed specialist segmentation
   specialists:
     cyst:
