@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from html import escape
+from inspect import signature
 import logging
 import json
 import os
@@ -69,7 +70,15 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
     classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["manifest_sha256"], ctx)
     gate = _gate(ctx)
     reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
-    result = predict(image, classifier, segmenter, tier2_caution=reading.tier is UploadTier.WARN)
+    caution = reading.tier is UploadTier.WARN
+    # Streamlit Cloud can keep an older inference module in memory during a
+    # deployment restart. Avoid crashing on its pre-Tier-2 `predict` signature;
+    # normal classifier/segmenter prediction still works until the app reloads.
+    supports_caution = "tier2_caution" in signature(predict).parameters
+    if caution and not supports_caution:
+        LOG.warning("Loaded inference module predates Tier 2 candidate support; restart app to refresh it.")
+    result = (predict(image, classifier, segmenter, tier2_caution=True)
+              if caution and supports_caution else predict(image, classifier, segmenter))
     return image, result, classifier.name, segmenter.name if segmenter else None, reading
 
 
