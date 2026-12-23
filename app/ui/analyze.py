@@ -23,7 +23,7 @@ from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRe
                                             load_input_validator, validate_input, validate_appearance)
 from src.kidney_ct.preprocessing import app_tensor
 from .mask_display import visibility_mask
-from .components import heading, legend, png, stats
+from .components import heading, legend, stats
 from .context import Context
 
 LOG = logging.getLogger(__name__)
@@ -298,13 +298,6 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             st.warning("No region localized.")
         elif result.disagreement:
             st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
-    if has_region:
-        st.download_button("Download highlighted image", png(highlighted), "highlighted.png",
-                           "image/png", icon=":material/download:", on_click="ignore")
-        st.download_button("Download mask PNG", png(result.mask), "mask.png",
-                           "image/png", icon=":material/download:", on_click="ignore")
-
-
 def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
