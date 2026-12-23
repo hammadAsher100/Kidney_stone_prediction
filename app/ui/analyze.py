@@ -6,6 +6,7 @@ from inspect import signature
 import logging
 import json
 import os
+from types import SimpleNamespace
 from urllib.request import urlopen
 from pathlib import Path
 
@@ -13,16 +14,88 @@ import numpy as np
 from PIL import Image
 import streamlit as st
 import torch
+import torch.nn.functional as F
 
+from src.kidney_ct.config import CLASSES
 from src.kidney_ct.inference import (UPLOAD_EXTENSIONS, Prediction, UploadError, UploadLimits, UploadProblem,
                                      decode_upload, load_classifier, load_segmenter, mask_views, predict)
 from src.kidney_ct.input_validation import (WARNING_MESSAGE, GateReading, GateRejection, InputValidator, UploadTier,
                                             load_input_validator, validate_input, validate_appearance)
+from src.kidney_ct.preprocessing import app_tensor
 from .mask_display import visibility_mask
 from .components import heading, legend, png, stats
 from .context import Context
 
 LOG = logging.getLogger(__name__)
+MASK_CLASS_IDS = {"Cyst": 1, "Tumor": 2, "Stone": 3}
+
+
+def _activation_candidate(image: Image.Image, classifier, category: str) -> Image.Image | None:
+    """Build a class-activation candidate locally for Tier 2 compatibility.
+
+    This duplicates the small Grad-CAM path intentionally: Streamlit Cloud can
+    briefly load a new UI module beside an older cached inference module.
+    """
+    if category not in MASK_CLASS_IDS:
+        return None
+    activations: list[torch.Tensor] = []
+    model = classifier.model
+    handle = model.layer4.register_forward_hook(lambda _module, _inputs, output: activations.append(output))
+    try:
+        with torch.inference_mode(False), torch.enable_grad():
+            inputs = app_tensor(image, classifier.preprocessing).unsqueeze(0).requires_grad_(True)
+            logits = model(inputs)
+            if not activations or logits.shape != (1, len(CLASSES)):
+                return None
+            feature = activations[-1]
+            feature_gradient, input_gradient = torch.autograd.grad(
+                logits[0, CLASSES.index(category)], (feature, inputs), retain_graph=False, create_graph=False,
+            )
+            weights = feature_gradient.mean(dim=(2, 3), keepdim=True)
+            raw = (weights * feature).sum(dim=1, keepdim=True)
+            cam = torch.relu(raw)
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                cam = raw.abs()
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                cam = input_gradient.abs().mean(dim=1, keepdim=True)
+            cam = F.interpolate(cam, size=(image.height, image.width), mode="bilinear", align_corners=False)[0, 0]
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                return None
+            flat = cam.flatten()
+            count = max(1, round(flat.numel() * 0.05))
+            cutoff = torch.topk(flat, count, sorted=False).values.min()
+            selected = (cam >= cutoff).detach().cpu().numpy()
+    finally:
+        handle.remove()
+        model.zero_grad(set_to_none=True)
+    labels = np.zeros((image.height, image.width), dtype=np.uint8)
+    labels[selected] = MASK_CLASS_IDS[category]
+    return Image.fromarray(labels, mode="L") if selected.any() else None
+
+
+def _display_prediction(prediction, *, mask: Image.Image | None = None, exploratory: bool = False):
+    """Normalize old and current Prediction objects to the fields used by UI."""
+    if mask is None:
+        mask = getattr(prediction, "mask", None)
+    labels = np.asarray(mask) if mask is not None else None
+    ys, xs = np.nonzero(labels) if labels is not None else (np.array([], dtype=int), np.array([], dtype=int))
+    dominant = getattr(prediction, "dominant_class", None)
+    if len(xs):
+        dominant = next((name for name, value in MASK_CLASS_IDS.items()
+                         if value == int(np.bincount(labels[ys, xs].astype(int), minlength=4).argmax())), None)
+    region = getattr(prediction, "region", None)
+    if len(xs):
+        vertical = "upper" if ys.mean() < labels.shape[0] / 2 else "lower"
+        horizontal = "left" if xs.mean() < labels.shape[1] / 2 else "right"
+        region = f"{vertical} {horizontal} of the image"
+    area = (len(xs) / labels.size) if labels is not None else getattr(prediction, "mask_area", None)
+    return SimpleNamespace(
+        category=prediction.category, scores=prediction.scores,
+        elapsed_seconds=prediction.elapsed_seconds, mask=mask, mask_area=area, region=region,
+        dominant_class=dominant, exploratory_candidate=bool(exploratory),
+        empty_mask=labels is not None and not bool(labels.any()),
+        disagreement=dominant is not None and dominant != prediction.category,
+    )
 
 
 @st.cache_resource(show_spinner=False)
@@ -79,6 +152,16 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
         LOG.warning("Loaded inference module predates Tier 2 candidate support; restart app to refresh it.")
     result = (predict(image, classifier, segmenter, tier2_caution=True)
               if caution and supports_caution else predict(image, classifier, segmenter))
+    existing_mask = getattr(result, "mask", None)
+    existing_candidate = bool(getattr(result, "exploratory_candidate", False))
+    if caution and result.category != "Normal" and (existing_mask is None or not np.asarray(existing_mask).any()):
+        candidate = _activation_candidate(image, classifier, result.category)
+        if candidate is not None and np.asarray(candidate).any():
+            result = _display_prediction(result, mask=candidate, exploratory=True)
+        else:
+            result = _display_prediction(result, exploratory=existing_candidate)
+    else:
+        result = _display_prediction(result, exploratory=existing_candidate)
     return image, result, classifier.name, segmenter.name if segmenter else None, reading
 
 
