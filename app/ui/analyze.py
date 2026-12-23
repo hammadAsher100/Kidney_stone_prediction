@@ -252,8 +252,9 @@ def _render_explanation(ctx: Context, image: Image.Image, result: Prediction,
                 st.session_state["ct_gradcam_error"] = "unavailable"
         cam = st.session_state.get("ct_gradcam")
         if cam is not None:
-            st.image(cam, caption="Grad-CAM: image regions influencing the classifier score; not a lesion mask.",
-                     width="stretch")
+            cam_column, _middle, _right = st.columns(3, gap="medium")
+            with cam_column:
+                st.image(cam, caption="Grad-CAM influence map; not a lesion mask.", width="stretch")
         elif st.session_state.get("ct_gradcam_error"):
             st.caption("Grad-CAM could not be generated for this prediction.")
 
@@ -295,7 +296,6 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
     st.download_button("Download analysis JSON", json.dumps(report, indent=2),
                        "analysis.json", "application/json", on_click="ignore")
     score = result.scores[result.category]
-    _render_explanation(ctx, image, result, classifier, classifier_name, segmenter_name)
     if result.category == "Normal":
         with st.container(border=True, key="card_normal"):
             st.subheader("Normal")
@@ -308,6 +308,7 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             st.image(image, caption="Original", width="stretch")
         if score < ctx.settings["low_score_threshold"]:
             st.warning("Low model score. Treat this prediction with caution.")
+        _render_explanation(ctx, image, result, classifier, classifier_name, segmenter_name)
         return
 
     has_region = result.mask is not None and not result.empty_mask
@@ -387,6 +388,7 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         )
     if has_region and result.disagreement:
         st.warning(f"The classifier predicted {result.category}, while most marked pixels were {result.dominant_class}.")
+    _render_explanation(ctx, image, result, classifier, classifier_name, segmenter_name)
 def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
