@@ -42,7 +42,9 @@ The Analyze page automatically shows the classifier's highest score and its gap 
 
 The specialist experiment selected 300 distinct images per abnormal class from rows assigned to training by the prior frozen split. A duplicate-group-aware split created 250 train, 25 validation and 25 internal holdout images per class with seed 260214. The training loader produced 1,000 stochastic augmented views per class per epoch from the 250 unique training sources. Augmentations included horizontal flips, small rotations, brightness and contrast variation, and mild blur for the Tumor and Stone branches. The original frozen validation and test partitions were not used to train the specialists.
 
-The training mask artifacts come from the project’s existing annotation collection and source-derived labels. LabelMe polygons are used where present; raster masks are used directly by the binary specialists. Automated annotations and imported source masks are not independent medical ground truth, and this run did not establish that every boundary is medically correct. Do not interpret model agreement with these masks as clinical accuracy. The Stone specialist in this run was trained from the project ResNet18 U-Net initialization; it did not use the KSSD checkpoint.
+The training mask artifacts come from the project’s existing annotation collection and source-derived labels. For the refreshed Cyst run, the new supplied LabelMe polygons were rasterized directly into masks and overlays. The source split stayed at 250/25/25, with 240 eligible training examples (192 polygon masks and 48 explicitly reviewed no-Cyst backgrounds), 24 eligible validation examples (22 polygon masks and two explicitly reviewed no-Cyst backgrounds), and 25 internal holdout examples. Ten train and one validation empty JSONs lacked an explicit no-Cyst review entry; they were excluded instead of being treated as negatives. The internal holdout was not in the training archive and was evaluated only after validation selection. See [Cyst refresh details](docs/CYST_LABELME_REFRESH_V3.md).
+
+The supplied Cyst polygons and automatic/source-derived annotations are not independent medical ground truth. Agreement scores do not establish clinical accuracy. The Stone specialist in this run was trained from the project ResNet18 U-Net initialization; it did not use the KSSD checkpoint.
 
 ## Results
 
@@ -61,11 +63,13 @@ Metrics are mean per-image agreement against the project’s existing automatic 
 
 | Class | Validation Dice | Validation IoU | Holdout Dice | Holdout IoU | Holdout precision | Holdout sensitivity |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Cyst | 0.5132 | 0.4212 | 0.5413 | 0.4428 | 0.4874 | 0.6737 |
+| Cyst · refreshed supplied LabelMe | 0.7449 | 0.6719 | 0.6266 | 0.5473 | 0.5889 | 0.6990 |
 | Tumor | 0.7337 | 0.6397 | 0.8928 | 0.8590 | 0.9002 | 0.9086 |
 | Stone | 0.7756 | 0.6731 | 0.6690 | 0.5594 | 0.7564 | 0.6919 |
 
-All 25 Stone holdout references are at most 500 pixels; their mean Dice is therefore 0.6690. The abnormal-only holdout contains no Normal images, so Normal false positives were not measured in this specialist comparison. These small cohorts and automatic/source-derived masks limit the strength of the result. Patient identifiers are unavailable; patient-level independence and protection against neighboring slices across older splits cannot be shown.
+The refreshed Cyst comparison used the same 24 validation images for both the previous and candidate checkpoint at confidence 0.25 and NMS IoU 0.70. The previous checkpoint scored Dice 0.1046; the candidate scored 0.7449. A 2,000-resample group bootstrap for the paired difference was 0.6403 (95% interval 0.4374–0.8159). The internal 25-image holdout was evaluated once after selection: previous checkpoint Dice 0.0663, candidate 0.6266; paired group-bootstrap difference 0.5603 (95% interval 0.4121–0.6862). These are small internal cohorts scored against supplied, unverified LabelMe polygons, not medical ground truth.
+
+All 25 Stone holdout references are at most 500 pixels; their mean Dice is therefore 0.6690. The abnormal-only holdouts contain no Normal images, so Normal false positives were not measured in these specialist comparisons. Patient identifiers are unavailable; patient-level independence and protection against neighboring slices across older splits cannot be shown.
 
 ## Local setup
 

@@ -1,12 +1,12 @@
 paths:
   workspace: ..
 segmentation:
-  manifest_sha256: da8d7f633519c1009b1d036ed34939134e01ae7c7002dd205dff0df2e3500a69
+  manifest_sha256: 1bfeab30084df675fcc6eda5a5c4d97a5a8874ca0eedaf739048cc54f6085505
   name: Class-routed specialist segmentation
   specialists:
     cyst:
       checkpoint: model/cyst_model.pt
-      sha256: 7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8
+      sha256: c1f80687607c3211a7821f091bf0ad0e2db93a9abefe29be478c3948bfad2a35
       architecture: YOLO11s-seg
       init: COCO-pretrained yolo11s-seg.pt
       imgsz: 640

@@ -17,7 +17,20 @@
     "learning_rate": 0.001,
     "weight_decay": 0.0005,
     "patience": 20,
-    "device_for_recorded_run": "T4 CUDA"
+    "device_for_recorded_run": "T4 CUDA",
+    "effective_train_images": 240,
+    "validation_images": 24,
+    "internal_holdout_images": 25,
+    "explicit_negative_train_images": 48,
+    "polygon_train_images": 192,
+    "excluded_unreviewed_empty": {
+      "train": 10,
+      "validation": 1
+    },
+    "refresh_manifest": "my_project_data/bundles/cyst_labelme_refresh_v3/manifest.json",
+    "reference_status": "supplied LabelMe masks, not independently medically verified",
+    "epochs_completed": 33,
+    "best_epoch_by_mask_map50_95": 20
   },
   "tumor": {
     "architecture": "U-Net++ with ResNet34 encoder",

@@ -20,14 +20,15 @@
   },
   "cyst": {
     "checkpoint": "model/cyst_model.pt",
-    "sha256": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+    "sha256": "c1f80687607c3211a7821f091bf0ad0e2db93a9abefe29be478c3948bfad2a35",
     "architecture": "YOLO11s-seg",
-    "init": "COCO yolo11s-seg.pt",
+    "init": "COCO-pretrained yolo11s-seg.pt",
     "validation_metrics": {
-      "dice": 0.5131657124173669,
-      "iou": 0.42116553835846937,
-      "precision": 0.49894136075390394,
-      "sensitivity": 0.6427747298019628
+      "dice": 0.7448906390416425,
+      "iou": 0.671937820747908,
+      "precision": 0.7056563750263779,
+      "sensitivity": 0.7934513143710472,
+      "n": 24
     },
     "validation_threshold": {
       "conf": 0.25,
@@ -35,19 +36,28 @@
     },
     "trained": true,
     "test_used_for_selection": false,
-    "validation_cohort": 25,
+    "validation_cohort": 24,
     "internal_holdout": {
+      "dice": 0.6265514123062513,
+      "iou": 0.5473232169386274,
+      "precision": 0.5888700392598202,
+      "sensitivity": 0.6989610691939943,
+      "n_images": 25,
+      "n_positive_reference": 24,
+      "n_empty_reference": 1,
+      "positive_only_mean_dice": 0.6109910544856786,
+      "empty_reference_false_positive_images": 0,
+      "empty_reference_false_positive_pixels": 0,
+      "total_false_positive_pixels": 18504,
       "n": 25,
-      "dice": 0.5413048250880594,
-      "iou": 0.44285536334834147,
-      "precision": 0.4874768668158255,
-      "sensitivity": 0.6737110929631547
+      "source": "25-image internal group-disjoint holdout, supplied LabelMe references"
     },
     "original_frozen_test_used": false,
     "deployment_checkpoint": "model/cyst_model.pt",
-    "deployment_sha256": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+    "deployment_sha256": "c1f80687607c3211a7821f091bf0ad0e2db93a9abefe29be478c3948bfad2a35",
     "training": {
-      "epochs_completed": 34,
+      "epochs_completed": 33,
+      "best_epoch_by_yolo_mask_map50_95": 20,
       "epochs_configured": 100,
       "batch_size": 8,
       "imgsz": 640,
@@ -56,7 +66,106 @@
       "weight_decay": 0.0005,
       "seed": 260214,
       "patience": 20,
-      "loss": "YOLO11s segmentation training objective"
+      "loss": "YOLO11s segmentation training objective",
+      "device": "Tesla T4 CUDA",
+      "effective_train_images": 240,
+      "online_views_per_epoch": null,
+      "explicit_positive_polygon_masks": 192,
+      "explicit_negative_background_images": 48,
+      "unreviewed_empty_excluded": 10,
+      "augmentation": "YOLO recipe: horizontal flip 0.5, vertical flip 0, degrees 8, translate 0.03, scale 0.15, brightness HSV-V 0.08, mosaic 0.25; AMP enabled"
+    },
+    "training_reference_source": "Provided LabelMe polygons and explicitly reviewed no-Cyst examples; not medically verified",
+    "validation": {
+      "dice": 0.7448906390416425,
+      "iou": 0.671937820747908,
+      "precision": 0.7056563750263779,
+      "sensitivity": 0.7934513143710472,
+      "n_images": 24,
+      "n_positive_reference": 22,
+      "n_empty_reference": 2,
+      "positive_only_mean_dice": 0.721698878954519,
+      "empty_reference_false_positive_images": 0,
+      "empty_reference_false_positive_pixels": 0,
+      "total_false_positive_pixels": 19170,
+      "n": 24,
+      "source": "refreshed supplied LabelMe references"
+    },
+    "comparison_v5": {
+      "decoder": {
+        "conf": 0.25,
+        "iou": 0.7,
+        "imgsz": 640
+      },
+      "baseline_sha256": "7c8fc3d0e30106c81c2218ea6d9f51dee05b9d4bbb30f23c85206d8a73f979f8",
+      "candidate_sha256": "c1f80687607c3211a7821f091bf0ad0e2db93a9abefe29be478c3948bfad2a35",
+      "validation_baseline": {
+        "dice": 0.10456536113465502,
+        "iou": 0.08678427287112171,
+        "precision": 0.12202799037027744,
+        "sensitivity": 0.08205997814043416,
+        "n_images": 24,
+        "n_positive_reference": 22,
+        "n_empty_reference": 2,
+        "positive_only_mean_dice": 0.06861675760144183,
+        "empty_reference_false_positive_images": 1,
+        "empty_reference_false_positive_pixels": 1569,
+        "total_false_positive_pixels": 15148
+      },
+      "validation_candidate": {
+        "dice": 0.7448906390416425,
+        "iou": 0.671937820747908,
+        "precision": 0.7056563750263779,
+        "sensitivity": 0.7934513143710472,
+        "n_images": 24,
+        "n_positive_reference": 22,
+        "n_empty_reference": 2,
+        "positive_only_mean_dice": 0.721698878954519,
+        "empty_reference_false_positive_images": 0,
+        "empty_reference_false_positive_pixels": 0,
+        "total_false_positive_pixels": 19170
+      },
+      "validation_group_bootstrap": {
+        "mean_dice_delta_candidate_minus_baseline": 0.6403252779069875,
+        "group_bootstrap_95pct_low": 0.4373694565483891,
+        "group_bootstrap_95pct_high": 0.8159460726054661,
+        "groups": 12,
+        "resamples": 2000
+      },
+      "internal_holdout_baseline": {
+        "dice": 0.06629518709552987,
+        "iou": 0.04647573008374228,
+        "precision": 0.09002490687320648,
+        "sensitivity": 0.06467296000949452,
+        "n_images": 25,
+        "n_positive_reference": 24,
+        "n_empty_reference": 1,
+        "positive_only_mean_dice": 0.06905748655784362,
+        "empty_reference_false_positive_images": 1,
+        "empty_reference_false_positive_pixels": 187,
+        "total_false_positive_pixels": 13939
+      },
+      "internal_holdout_candidate": {
+        "dice": 0.6265514123062513,
+        "iou": 0.5473232169386274,
+        "precision": 0.5888700392598202,
+        "sensitivity": 0.6989610691939943,
+        "n_images": 25,
+        "n_positive_reference": 24,
+        "n_empty_reference": 1,
+        "positive_only_mean_dice": 0.6109910544856786,
+        "empty_reference_false_positive_images": 0,
+        "empty_reference_false_positive_pixels": 0,
+        "total_false_positive_pixels": 18504
+      },
+      "internal_holdout_group_bootstrap": {
+        "mean_dice_delta_candidate_minus_baseline": 0.5602562252107215,
+        "group_bootstrap_95pct_low": 0.4120852172361668,
+        "group_bootstrap_95pct_high": 0.6862452134126494,
+        "groups": 13,
+        "resamples": 2000
+      },
+      "reference_interpretation": "agreement with supplied, unverified LabelMe annotations; not medical ground truth"
     }
   },
   "tumor": {
@@ -155,6 +264,6 @@
     "normal_negatives": 0,
     "classifier_checkpoint_sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f"
   },
-  "metric_interpretation": "Segmentation scores are agreement with existing automatic or source-derived masks, not independently medically verified reference accuracy.",
+  "metric_interpretation": "Segmentation scores measure agreement with automatically generated, source-derived, or supplied unverified annotations; they are not independently medically verified accuracy.",
   "normal_false_positive_evaluation": "Not measured on the 25-per-class abnormal-only internal holdout."
 }

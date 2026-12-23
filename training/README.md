@@ -43,3 +43,19 @@ python -m training.train_specialist --class-name Cyst --data outputs/reproductio
 Use the same two commands with `Tumor` or `Stone` to prepare and train those specialists. Training runs are long on CPU. Cyst uses COCO-pretrained YOLO11s-seg. Tumor uses U-Net++ with an ImageNet ResNet34 encoder. Stone uses the project ResNet18 U-Net with an ImageNet encoder. Binary specialists use 512-pixel inputs, AdamW, and equal BCE-with-logits and soft-Dice loss; Cyst uses 640-pixel YOLO training. The scripts save histories and select checkpoints using validation only.
 
 The specialist labels are automatic/source-derived and unverified, except where source provenance says otherwise. Augmentation increases views per source image; it does not create new independently annotated patients or images.
+
+### Refreshed Cyst LabelMe run
+
+The latest Cyst checkpoint was retrained with the supplied versioned LabelMe JSONs. Raster masks, YOLO labels, overlays and a provenance manifest were created with:
+
+```powershell
+python -m training.prepare_cyst_labelme_bundle --data-root D:\data\my_project_data --split-csv D:\data\my_project_data\model_splits_250_25_25.csv --annotation-dir D:\data\my_project_data\annotations\Cyst --out D:\data\my_project_data\bundles\cyst_labelme_refresh_v3
+```
+
+The source split is still 250/25/25. Empty JSONs are included as negatives only when the review CSV explicitly says `cysts_marked=0`. This leaves 240 training examples (192 polygon positives, 48 explicit negatives), 24 validation examples (22 polygon positives, two explicit negatives) and 25 internal holdout images. Ten train and one validation unreviewed empty JSONs are excluded. The training-only Colab package omitted the internal holdout. To reproduce a run locally with the same recipe, point `train_specialist.py` at the refreshed bundle; use a new output folder:
+
+```powershell
+python -m training.train_specialist --class-name Cyst --data D:\data\my_project_data\bundles\cyst_labelme_refresh_v3 --out outputs/reproduction/cyst-labelme-v3 --device cpu --epochs 100 --batch 8 --imgsz 640 --seed 260214
+```
+
+The recorded T4 run completed 33 epochs. Its deployment checkpoint and comparison evidence are recorded in `model/model_manifest.json` and `docs/CYST_LABELME_REFRESH_V3.md`. Metrics measure agreement with supplied, unverified polygons, not independent medical accuracy.

@@ -126,9 +126,9 @@ def render(ctx: Context) -> None:
                 "Class": label,
                 "Architecture": item["architecture"],
                 "Initialization": item["init"],
-                "Train sources": 250,
-                "Online train views/epoch": 1000,
-                "Validation n": 25,
+                "Train sources": item.get("training", {}).get("effective_train_images", 250),
+                "Online train views/epoch": item.get("training", {}).get("online_views_per_epoch", 1000),
+                "Validation n": val.get("n", item.get("validation_cohort", 25)),
                 "Validation Dice": val.get("dice", val.get("val_dice")),
                 "Validation IoU": val.get("iou", val.get("val_iou")),
                 "Validation precision": val.get("precision", val.get("val_precision")),
@@ -144,8 +144,35 @@ def render(ctx: Context) -> None:
             for field in ("Validation Dice", "Validation IoU", "Validation precision", "Validation sensitivity",
                           "Holdout Dice", "Holdout IoU", "Holdout precision", "Holdout sensitivity")
         })
-        st.caption("Each internal holdout has 25 abnormal images and was sampled by duplicate group from the prior frozen training split. It is not the original frozen test partition. Normal false positives were not measured on these abnormal-only holdouts.")
-        st.caption("The classifier’s accuracy and F1 above are from its existing frozen test evaluation. Specialist Dice/IoU values are from the new group-disjoint training-derived validation and internal holdout cohorts; do not compare them as a single shared test set.")
+        st.caption("Internal holdouts are group-sampled from the prior frozen training split and are not the original frozen test partition. The refreshed Cyst cohort uses 24 validation images after excluding one unreviewed empty annotation; its internal holdout has 25 images. Normal false positives were not measured on these abnormal-only holdouts.")
+        st.caption("The classifier’s accuracy and F1 above are from its existing frozen test evaluation. Specialist Dice/IoU values measure agreement with the listed automatic or supplied source annotations, not independent medical verification.")
+        cyst_comparison = specialists.get("cyst", {}).get("comparison_v5")
+        if cyst_comparison:
+            st.subheader("Cyst refresh · paired checkpoint comparison")
+            st.caption("Both checkpoints used the same refreshed LabelMe references and fixed decoder settings. These supplied polygons have not been independently medically verified.")
+            comparison_rows = []
+            for cohort_name, key in (("Validation", "validation"), ("Internal holdout", "internal_holdout")):
+                block = cyst_comparison[key]
+                for checkpoint_name, scores in (("Previous checkpoint", block["baseline"]),
+                                                ("Refreshed checkpoint", block["candidate"])):
+                    comparison_rows.append({
+                        "Cohort": cohort_name,
+                        "Checkpoint": checkpoint_name,
+                        "Images": scores["n_images"],
+                        "Dice": scores["dice"],
+                        "IoU": scores["iou"],
+                        "Precision": scores["precision"],
+                        "Sensitivity": scores["sensitivity"],
+                        "False-positive pixels": scores["total_false_positive_pixels"],
+                    })
+            st.dataframe(comparison_rows, hide_index=True, width="stretch", column_config={
+                key: st.column_config.NumberColumn(format="%.3f")
+                for key in ("Dice", "IoU", "Precision", "Sensitivity")
+            })
+            ci = cyst_comparison["validation_group_bootstrap"]
+            st.caption(f"Validation paired group-bootstrap Dice difference: {ci['mean_dice_delta_candidate_minus_baseline']:.3f} "
+                       f"(95% interval {ci['group_bootstrap_95pct_low']:.3f} to {ci['group_bootstrap_95pct_high']:.3f}; "
+                       f"{ci['groups']} groups, {ci['resamples']:,} resamples). The holdout was reported after selection and was not tuned.")
 
     with st.expander("Inference routing and model settings"):
         st.dataframe([{"Predicted class": label,
