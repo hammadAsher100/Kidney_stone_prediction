@@ -24,8 +24,16 @@ def render(ctx: Context) -> None:
                                  y=list(metrics["per_class"]), orientation="h"))
         chart.update_layout(title="Per-class F1", xaxis_range=[0, 1], height=300)
         st.plotly_chart(chart, width="stretch")
-        st.subheader("Classification evaluation matrix")
-        st.caption("Rows are the true dataset labels; columns are the model predictions.")
+        split_counts = json.loads((ctx.workspace / "app/assets/runtime/dataset_summary.json").read_text(encoding="utf8"))
+        st.subheader("Classifier data split counts")
+        st.caption("Unique source images assigned to each split. These are separate from the confusion-matrix counts below.")
+        st.dataframe([{"Class": row["Class"], "Training images": row["Train"],
+                       "Validation images": row["Val"], "Test images": row["Test"]}
+                      for row in split_counts], hide_index=True, width="stretch")
+        st.caption(f"Training split total: {sum(row['Train'] for row in split_counts):,} unique images. "
+                   f"The frozen test matrix below covers {metrics['n_images']:,} test images.")
+        st.subheader("Classification evaluation matrix · frozen test set")
+        st.caption("Rows are the true test labels; columns are the model predictions.")
         class_names = list(metrics["per_class"])
         counts = metrics["confusion_matrix_rows_true_columns_pred"]
         matrix_view = st.radio("Matrix values", ("Image counts", "Row-normalized (%)"),
