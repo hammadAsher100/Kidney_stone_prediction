@@ -5,7 +5,7 @@ annotation:
   train_on_unreviewed_masks: true
 segmentation:
   checkpoint: null
-  checkpoint_sha256: bc8270ba7eda3e21198186d756526e8d720793e610332ef347e5251b1b9e30c4
+  checkpoint_sha256: 5078b0d7a6bfff72bed641f5aa13d3df06a89e7dd8c3d61e23d1cf597778625d
   deployment: null
   deployment_sha256: null
   name: Class-routed specialist segmentation

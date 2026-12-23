@@ -42,7 +42,7 @@ The production classifier from `main` is retained unchanged. It routes Cyst to C
 
 | Class | Validation Dice | Internal holdout Dice |
 |---|---:|---:|
-| Cyst | 0.51317 | 0.54126 |
+| Cyst | 0.51317 | 0.54130 |
 | Tumor | 0.73365 | 0.89283 |
 | Stone | 0.77555 | 0.66904 |
 

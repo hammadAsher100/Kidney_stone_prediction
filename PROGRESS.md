@@ -43,7 +43,7 @@ This entry supersedes earlier statements above that E0 and the YOLO+crop Stone r
 
 | Specialist | Architecture / initialization | Validation Dice, IoU, precision, sensitivity | Internal holdout Dice, IoU, precision, sensitivity |
 |---|---|---|---|
-| Cyst | COCO YOLO11s-seg | 0.51317, 0.42117, 0.49894, 0.64277 | 0.54126, 0.44278, 0.48740, 0.67371 |
+| Cyst | COCO YOLO11s-seg | 0.51317, 0.42117, 0.49894, 0.64277 | 0.54130, 0.44286, 0.48748, 0.67371 |
 | Tumor | U-Net++ with ImageNet ResNet34 | 0.73365, 0.63968, 0.70295, 0.83929 | 0.89283, 0.85898, 0.90021, 0.90860 |
 | Stone | Project ResNet18 U-Net with ImageNet encoder | 0.77555, 0.67315, 0.76755, 0.82373 | 0.66904, 0.55937, 0.75638, 0.69185 |
 

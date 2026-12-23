@@ -38,10 +38,10 @@
     "validation_cohort": 25,
     "internal_holdout": {
       "n": 25,
-      "dice": 0.54125618,
-      "iou": 0.44278421,
-      "precision": 0.48739703,
-      "sensitivity": 0.67371109
+      "dice": 0.5413048250880594,
+      "iou": 0.44285536334834147,
+      "precision": 0.4874768668158255,
+      "sensitivity": 0.6737110929631547
     },
     "original_frozen_test_used": false,
     "deployment_checkpoint": "model/cyst_model.pt",
