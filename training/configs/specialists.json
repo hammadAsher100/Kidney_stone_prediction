@@ -1,0 +1,54 @@
+{
+  "cohort": {
+    "unique_train_images_per_abnormal_class": 250,
+    "validation_images_per_abnormal_class": 25,
+    "internal_holdout_images_per_abnormal_class": 25,
+    "online_augmented_views_per_training_class_per_epoch": 1000,
+    "seed": 260214,
+    "holdout_source_split": "prior frozen train"
+  },
+  "cyst": {
+    "architecture": "YOLO11s-seg",
+    "initialization": "COCO yolo11s-seg.pt",
+    "imgsz": 640,
+    "epochs_configured": 100,
+    "batch": 8,
+    "optimizer": "AdamW",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "patience": 20,
+    "device_for_recorded_run": "T4 CUDA"
+  },
+  "tumor": {
+    "architecture": "U-Net++ with ResNet34 encoder",
+    "initialization": "ImageNet ResNet34 encoder",
+    "size": 512,
+    "epochs_configured": 40,
+    "epochs_completed": 26,
+    "best_epoch": 18,
+    "batch": 8,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "loss": "0.5 BCE-with-logits + 0.5 soft Dice",
+    "patience": 8,
+    "threshold": 0.5,
+    "device_for_recorded_run": "T4 CUDA"
+  },
+  "stone": {
+    "architecture": "Project ResNet18 U-Net",
+    "initialization": "ImageNet ResNet18 encoder",
+    "size": 512,
+    "epochs_configured": 40,
+    "epochs_completed": 23,
+    "best_epoch": 15,
+    "batch": 8,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0002,
+    "weight_decay": 0.0001,
+    "loss": "0.5 BCE-with-logits + 0.5 soft Dice",
+    "patience": 8,
+    "threshold": 0.5,
+    "device_for_recorded_run": "T4 CUDA"
+  }
+}

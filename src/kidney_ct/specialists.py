@@ -11,7 +11,7 @@ from PIL import Image
 import torch
 from torch import nn
 import torch.nn.functional as F
-from torchvision.models import resnet18
+from torchvision.models import ResNet18_Weights, resnet18
 
 
 @dataclass
@@ -29,9 +29,9 @@ class SpecialistRouter:
 class ProjectResNet18UNet(nn.Module):
     """Project Stone decoder used to produce `stone_model.pt`."""
 
-    def __init__(self) -> None:
+    def __init__(self, pretrained: bool = False) -> None:
         super().__init__()
-        self.encoder = resnet18(weights=None)
+        self.encoder = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained else None)
         self.encoder.fc = nn.Identity()
         widths = [64, 64, 128, 256, 512]
 

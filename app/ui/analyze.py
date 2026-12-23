@@ -69,7 +69,7 @@ def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Ima
     classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["manifest_sha256"], ctx)
     gate = _gate(ctx)
     reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
-    result = predict(image, classifier, segmenter)
+    result = predict(image, classifier, segmenter, tier2_caution=reading.tier is UploadTier.WARN)
     return image, result, classifier.name, segmenter.name if segmenter else None, reading
 
 
@@ -91,6 +91,9 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
     report = {"prediction": result.category, "softmax": result.scores,
               "image_size": image.size,
               "localization_available": result.mask is not None and not result.empty_mask,
+              "mask_kind": ("exploratory_classifier_activation" if result.exploratory_candidate else
+                            ("specialist_segmentation" if result.mask is not None else "none")),
+              "tier2_fallback_used": result.exploratory_candidate,
               "classifier": classifier_name, "segmenter": segmenter_name,
               "disclosure": "Research output. Model scores are uncalibrated. Regions are unverified."}
     st.download_button("Download analysis JSON", json.dumps(report, indent=2),
@@ -111,11 +114,11 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
         return
 
     has_region = result.mask is not None and not result.empty_mask
-    status = "model mask" if has_region else "no region localized"
+    status = "exploratory candidate" if result.exploratory_candidate else ("model mask" if has_region else "no region localized")
     stats([
         ("target", "Predicted class", result.category, "Classifier output"),
         ("activity", "Model score (softmax)", f"{score:.1%}", "Score for predicted class"),
-        ("scan-search", "Localization", "Model mask" if has_region else "No region localized",
+        ("scan-search", "Localization", "Exploratory candidate" if result.exploratory_candidate else ("Model mask" if has_region else "No region localized"),
          "Segmentation output"),
         ("clock", "Inference time", f"{result.elapsed_seconds:.2f} s", "Model processing"),
     ])
@@ -142,7 +145,9 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
             x0, x1 = max(0,center_x-half_width), min(image.width,center_x+half_width+1)
             y0, y1 = max(0,center_y-half_height), min(image.height,center_y+half_height+1)
             zoom = display_highlighted.crop((x0,y0,x1,y1))
-        images.extend([("Generated mask", display_colored), ("Highlighted image", display_highlighted)])
+        mask_title = "Exploratory candidate mask" if result.exploratory_candidate else "Generated mask"
+        overlay_title = "Highlighted image · exploratory" if result.exploratory_candidate else "Highlighted image"
+        images.extend([(mask_title, display_colored), (overlay_title, display_highlighted)])
         if zoom is not None: images.append(("Lesion region · display zoom",zoom))
     else:
         images.extend([("Generated mask", None), ("Highlighted image", None)])
@@ -155,6 +160,8 @@ def show_result(ctx: Context, image: Image.Image, result: Prediction,
                 st.image(rendered, width="stretch")
     if enlarged_for_display:
         st.caption("Small regions are enlarged for visibility in this view. Downloaded masks retain their original pixels.")
+    if result.exploratory_candidate:
+        st.warning("Tier 2 caution fallback: this region comes from classifier activation because the segmentation model returned an empty mask. It is an exploratory candidate, not a lesion boundary.")
 
     with st.container(border=True, key="card_scores"):
         st.subheader("Class scores")

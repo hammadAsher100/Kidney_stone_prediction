@@ -1,0 +1,19 @@
+{
+  "architecture": "ResNet18",
+  "initialization": "ImageNet1K_V1",
+  "input_size": 192,
+  "resize_size": 224,
+  "normalization": "ImageNet mean/std",
+  "training_augmentation": ["random crop", "horizontal flip", "rotation +/- 7 degrees"],
+  "loss": "cross entropy",
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "scheduler": "CosineAnnealingLR",
+  "epochs": 3,
+  "batch_size": 32,
+  "balanced_draws_per_class_per_epoch": 3000,
+  "seed": 42,
+  "checkpoint_selection": "validation macro F1",
+  "device_for_recorded_run": "CPU"
+}

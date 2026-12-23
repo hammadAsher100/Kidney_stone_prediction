@@ -6,13 +6,12 @@
 .local_archive/
 .env
 .env.*
+!.env.example
 .streamlit/secrets.toml
 *.pem
 *.key
 project_data/
 outputs/
-my_project_data/**
-!my_project_data/README.md
 Dataset/
 dataset/
 notebooks/

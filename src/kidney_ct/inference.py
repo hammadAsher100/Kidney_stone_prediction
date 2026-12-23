@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageOps
 import torch
 from torch import nn
+import torch.nn.functional as F
 from torchvision.models import resnet18
 
 from .config import CLASSES
@@ -93,6 +94,7 @@ class Prediction:
     mask_area: float | None = None
     region: str | None = None
     dominant_class: str | None = None
+    exploratory_candidate: bool = False
 
     @property
     def empty_mask(self) -> bool:
@@ -136,8 +138,60 @@ def predict_mask(image: Image.Image, segmenter, *, category: str) -> Image.Image
     return specialist_mask(ImageOps.exif_transpose(image), segmenter, category)
 
 
+def classifier_activation_candidate(image: Image.Image, classifier: Classifier,
+                                    category: str) -> Image.Image | None:
+    """Create a clearly exploratory class-activation candidate for Tier 2 only.
+
+    This is not a replacement lesion segmentation. It exposes the classifier's
+    strongest spatial evidence when the class specialist returns an empty mask.
+    """
+    if category not in MASK_CLASSES.values():
+        return None
+    width, height = image.size
+    activations: list[torch.Tensor] = []
+    model = classifier.model
+    handle = model.layer4.register_forward_hook(lambda _module, _inputs, output: activations.append(output))
+    try:
+        with torch.inference_mode(False), torch.enable_grad():
+            model.zero_grad(set_to_none=True)
+            inputs = app_tensor(image, classifier.preprocessing).unsqueeze(0).requires_grad_(True)
+            logits = model(inputs)
+            if not activations or logits.shape != (1, len(CLASSES)):
+                return None
+            feature = activations[-1]
+            feature_gradient, input_gradient = torch.autograd.grad(
+                logits[0, CLASSES.index(category)], (feature, inputs),
+                retain_graph=False, create_graph=False,
+            )
+            weights = feature_gradient.mean(dim=(2, 3), keepdim=True)
+            raw_cam = (weights * feature).sum(dim=1, keepdim=True)
+            cam = torch.relu(raw_cam)
+            # Some classes have no positive Grad-CAM contributions even when
+            # confidently predicted. Preserve spatial evidence from absolute
+            # class contribution, then from class-logit input gradients.
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                cam = raw_cam.abs()
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                cam = input_gradient.abs().mean(dim=1, keepdim=True)
+            cam = F.interpolate(cam, size=(height, width), mode="bilinear", align_corners=False)[0, 0]
+            if not torch.isfinite(cam).all() or float(cam.detach().max().item()) <= 1e-8:
+                return None
+            flat = cam.flatten()
+            count = max(1, round(flat.numel() * 0.05))
+            cutoff = torch.topk(flat, count, sorted=False).values.min()
+            candidate = (cam >= cutoff).cpu().numpy()
+    finally:
+        handle.remove()
+        model.zero_grad(set_to_none=True)
+
+    labels = np.zeros((height, width), dtype=np.uint8)
+    labels[candidate] = next(class_id for class_id, name in MASK_CLASSES.items() if name == category)
+    return Image.fromarray(labels, mode="L") if candidate.any() else None
+
+
 @torch.inference_mode()
-def predict(image: Image.Image, classifier: Classifier, segmenter) -> Prediction:
+def predict(image: Image.Image, classifier: Classifier, segmenter, *,
+            tier2_caution: bool = False) -> Prediction:
     """Classify one slice and route abnormal predictions to the matching specialist."""
     started = perf_counter()
     image = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
@@ -147,6 +201,12 @@ def predict(image: Image.Image, classifier: Classifier, segmenter) -> Prediction
     scores = dict(zip(CLASSES, logits.softmax(dim=1)[0].cpu().tolist()))
     category = max(scores, key=scores.__getitem__)
     mask = None if category == "Normal" else predict_mask(image, segmenter, category=category)
+    exploratory = False
+    if tier2_caution and mask is not None and not np.asarray(mask).any():
+        candidate = classifier_activation_candidate(image, classifier, category)
+        if candidate is not None and np.asarray(candidate).any():
+            mask = candidate
+            exploratory = True
     area = region = dominant = None
     if mask is not None:
         pixels = np.asarray(mask)
@@ -159,7 +219,7 @@ def predict(image: Image.Image, classifier: Classifier, segmenter) -> Prediction
             region = f"{vertical} {horizontal} of the image"
     elapsed = perf_counter() - started
     LOG.info("Inference class=%s elapsed_seconds=%.3f", category, elapsed)
-    return Prediction(category, scores, elapsed, mask, area, region, dominant)
+    return Prediction(category, scores, elapsed, mask, area, region, dominant, exploratory)
 
 
 def mask_views(image: Image.Image, mask: Image.Image, colors: dict, opacity: float = 0.38) -> tuple[Image.Image, Image.Image]:
