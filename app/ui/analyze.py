@@ -25,7 +25,7 @@ LOG = logging.getLogger(__name__)
 
 
 @st.cache_resource(show_spinner=False)
-def models(classifier_sha: str, segmenter_sha: str | None, ctx: Context):
+def models(classifier_sha: str, specialist_manifest_sha: str, ctx: Context):
     """Keep one verified model instance for each pair of checkpoint digests."""
     torch.set_num_threads(ctx.settings["torch_threads"])
     return (load_classifier(ctx.workspace, ctx.settings),
@@ -34,8 +34,9 @@ def models(classifier_sha: str, segmenter_sha: str | None, ctx: Context):
 
 @st.cache_resource(show_spinner=False)
 def input_validator(classifier_sha: str, bank_sha: str, ctx: Context):
-    bank = ctx.workspace / ctx.settings["input_validation"]["bank"]
-    if bank.is_file():
+    bank_name = ctx.settings["input_validation"].get("bank")
+    bank = ctx.workspace / bank_name if bank_name else None
+    if bank is not None and bank.is_file():
         return load_input_validator(ctx.workspace, ctx.settings)
     url = os.environ.get("INPUT_VALIDATION_BANK_URL")
     if not url:
@@ -58,13 +59,14 @@ def input_validator(classifier_sha: str, bank_sha: str, ctx: Context):
 
 
 def _gate(ctx: Context) -> InputValidator | None:
-    return input_validator(ctx.settings["checkpoint_sha256"], ctx.settings["input_validation"]["bank_sha256"], ctx)
+    return input_validator(ctx.settings["checkpoint_sha256"],
+                           ctx.settings["input_validation"].get("bank_sha256") or "appearance-only", ctx)
 
 
 def infer_upload(ctx: Context, filename: str, content: bytes) -> tuple[Image.Image, Prediction, str, str | None, GateReading]:
     """Use the same upload validation for both uploaded and local sample bytes."""
     image = decode_upload(filename, content, UploadLimits(**ctx.settings["upload"]))
-    classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["checkpoint_sha256"], ctx)
+    classifier, segmenter = models(ctx.settings["checkpoint_sha256"], ctx.segmentation["manifest_sha256"], ctx)
     gate = _gate(ctx)
     reading = validate_input(image, classifier, gate) if gate else validate_appearance(image, ctx.settings["input_validation"])
     result = predict(image, classifier, segmenter)
@@ -208,7 +210,7 @@ def handle_input(ctx: Context, filename: str, content: bytes) -> None:
     """Report typed input failures through the same path as the upload widget."""
     gate_config = ctx.settings["input_validation"]
     identity = ("decoded-mask-v3", filename, sha256(content).hexdigest(), ctx.settings["checkpoint_sha256"],
-                ctx.segmentation["checkpoint_sha256"], ctx.segmentation.get("deployment_sha256"),
+                ctx.segmentation["manifest_sha256"],
                 gate_config["bank_sha256"], gate_config.get("calibrated_hard_distance_threshold"),
                 gate_config.get("minimum_dark_border_fraction"), ctx.settings.get("localization_policy"))
     try:

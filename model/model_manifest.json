@@ -1,5 +1,5 @@
 {
-  "source": "app/assets/runtime/classifier/best_checkpoint.pt",
+  "source": "model/classifier_model.pt (unchanged production checkpoint; duplicate runtime copy removed)",
   "sha256": "389622b02e93c4d2d359b207b3f915d8d367425714745b611040e3d8f5bf618f",
   "copied_without_retraining": true,
   "classifier_checkpoint": "model/classifier_model.pt",

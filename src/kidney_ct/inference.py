@@ -1,14 +1,11 @@
-"""Validate CT uploads and run checkpoint inference without writing image files."""
+"""Validate CT uploads and run the active classifier-to-specialist pipeline."""
 
 from dataclasses import dataclass
 from enum import Enum
 from io import BytesIO
-import json
 import logging
-import math
 from pathlib import Path
 from time import perf_counter
-from typing import Callable
 
 import numpy as np
 from PIL import Image, ImageOps
@@ -16,11 +13,9 @@ import torch
 from torch import nn
 from torchvision.models import resnet18
 
-from .networks import SmallCNN
 from .config import CLASSES
 from .files import digest
-from .preprocessing import Letterbox, app_tensor, convert_image_mode, evaluation_transform, load_app_checkpoint
-from .segmentation_artifacts import refuse_partial
+from .preprocessing import app_tensor, convert_image_mode, load_app_checkpoint
 
 LOG = logging.getLogger(__name__)
 MASK_CLASSES = {1: "Cyst", 2: "Tumor", 3: "Stone"}
@@ -53,7 +48,7 @@ class UploadLimits:
 
 
 def decode_upload(filename: str, content: bytes, limits: UploadLimits) -> Image.Image:
-    """Verify the encoded format before decoding an orientation-corrected RGB frame."""
+    """Verify an encoded single-frame CT image and return orientation-corrected RGB pixels."""
     if Path(filename).suffix.lower().lstrip(".") not in UPLOAD_EXTENSIONS:
         raise UploadError(UploadProblem.WRONG_TYPE)
     if not content:
@@ -90,15 +85,6 @@ class Classifier:
 
 
 @dataclass(frozen=True)
-class Segmenter:
-    model: Callable[[torch.Tensor], torch.Tensor]
-    preprocessing: dict
-    name: str
-    offsets: tuple[float, float, float, float] = (0., 0., 0., 0.)
-    class_conditioned: bool = False
-
-
-@dataclass(frozen=True)
 class Prediction:
     category: str
     scores: dict[str, float]
@@ -107,7 +93,6 @@ class Prediction:
     mask_area: float | None = None
     region: str | None = None
     dominant_class: str | None = None
-    approximate: bool = False
 
     @property
     def empty_mask(self) -> bool:
@@ -119,144 +104,50 @@ class Prediction:
 
 
 def load_classifier(workspace: Path, settings: dict) -> Classifier:
-    """Allow only known architectures and check the configured transform against the weights."""
+    """Verify the active classifier hash and restore its recorded preprocessing."""
     payload = load_app_checkpoint(workspace, settings)
     preprocessing = payload["preprocessing"]
     if preprocessing != settings["preprocessing"] or payload["classes"] != list(CLASSES):
         raise ValueError("Classifier preprocessing or class order differs from the app contract.")
-    architecture = payload["architecture"]
-    if architecture == "resnet18":
-        model = resnet18(weights=None)
-        model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
-    elif architecture == "small_cnn":
-        model = SmallCNN(len(CLASSES))
-    else:
+    if payload.get("architecture") != "resnet18":
         raise ValueError("Unsupported classifier architecture.")
-    model.load_state_dict(payload["state_dict"])
-    return Classifier(model.eval(), preprocessing, architecture)
+    model = resnet18(weights=None)
+    model.fc = nn.Linear(model.fc.in_features, len(CLASSES))
+    model.load_state_dict(payload["state_dict"], strict=True)
+    return Classifier(model.eval(), preprocessing, payload["architecture"])
 
 
-def load_segmenter(workspace: Path, settings: dict, *, classifier_sha256: str | None = None) -> Segmenter | None:
-    """Check the configured artifact hash and restore its saved preprocessing."""
-    if settings.get("specialists"):
-        from .specialists import load_specialists
-        return load_specialists(workspace, settings["specialists"])
-    if not settings["checkpoint"]:
-        return None
-    path = workspace / settings["checkpoint"]
-    refuse_partial(path)
-    if digest(path) != settings["checkpoint_sha256"]:
-        raise ValueError("Segmentation checkpoint SHA-256 mismatch.")
-    segmenter = load_unet(path)
-    if not settings.get("deployment"):
-        return segmenter
-    deployment = workspace / settings["deployment"]
-    if digest(deployment) != settings.get("deployment_sha256"):
-        raise ValueError("Segmentation deployment SHA-256 mismatch.")
-    parameters = read_segmentation_deployment(deployment, settings["checkpoint_sha256"], classifier_sha256)
-    return Segmenter(segmenter.model, segmenter.preprocessing, segmenter.name,
-                     tuple(parameters["offsets"]), parameters["class_conditioned"])
+def load_segmenter(workspace: Path, settings: dict, *, classifier_sha256: str | None = None):
+    """Load the active class specialists after checking each checkpoint digest."""
+    del classifier_sha256  # Specialist checkpoint hashes are independently verified below.
+    from .specialists import load_specialists
+
+    if not settings.get("specialists"):
+        raise ValueError("The app requires a configured Cyst, Tumor and Stone specialist set.")
+    return load_specialists(workspace, settings["specialists"])
 
 
-def read_segmentation_deployment(path: Path, checkpoint_sha256: str, classifier_sha256: str | None = None) -> dict:
-    """Accept post-processing only from the frozen validation selection record."""
-    data = json.loads(path.read_text(encoding="utf-8"))
-    offsets = data.get("offsets", [])
-    if (data.get("selection_split") != "val" or data.get("calibration_split") != "val"
-            or data.get("checkpoint_sha256") != checkpoint_sha256
-            or (classifier_sha256 is not None and data.get("classifier_sha256") != classifier_sha256)
-            or type(data.get("class_conditioned")) is not bool or not isinstance(offsets, list) or len(offsets) != 4
-            or any(type(value) not in (int, float) or not math.isfinite(value) for value in offsets)):
-        raise ValueError("Segmentation deployment must bind a validation decision to the exact models.")
-    return data
-
-
-def load_unet(path: Path, *, synthetic: bool = False) -> Segmenter:
-    from .networks import UNet
-
-    refuse_partial(path)
-    payload = torch.load(path, map_location="cpu", weights_only=True)
-    refuse_partial(path, payload)
-    params = payload["preprocessing"]
-    if (payload["architecture"] != "unet" or payload["classes"] != list(CLASSES)
-            or payload["synthetic"] is not synthetic
-            or params["spatial_transform"] != "letterbox" or params["channels"] != 1):
-        raise ValueError("Segmentation checkpoint does not match this inference pipeline.")
-    model = UNet(payload["base_channels"], payload["encoder"])
-    model.load_state_dict(payload["state_dict"])
-    return Segmenter(model.eval(), params, "U-Net")
-
-
-def segmenter_tensor(image: Image.Image, params: dict) -> torch.Tensor:
-    """Share the grayscale preprocessing used by the segmentation dataset."""
-    return evaluation_transform(params)(image)
-
-
-@torch.inference_mode()
-def mask_logits(image: Image.Image, segmenter: Segmenter) -> torch.Tensor:
-    """Compute one four-channel letterbox prediction for all decoding modes."""
-    image = ImageOps.exif_transpose(image)
-    params = segmenter.preprocessing
-    logits = segmenter.model(segmenter_tensor(image, params).unsqueeze(0))
-    side = params["image_size"]
-    if logits.shape != (1, 4, side, side) or not torch.isfinite(logits).all():
-        raise ValueError("Segmenter returned invalid mask dimensions or scores.")
-    return logits[0]
-
-
-def decode_logits(logits: torch.Tensor, offsets: tuple[float, float, float, float],
-                  condition: int | None = None) -> torch.Tensor:
-    """Compare the chosen lesion class with background; preserve background on ties."""
-    if condition is None:
-        return (logits + logits.new_tensor(offsets)[:, None, None]).argmax(0)
-    if condition not in (0, 1, 2, 3):
-        raise ValueError("Unknown condition label.")
-    if condition == 0:
-        return torch.zeros_like(logits[0], dtype=torch.long)
-    return ((logits[condition] + offsets[condition]) > (logits[0] + offsets[0])).long() * condition
-
-
-@torch.inference_mode()
-def predict_mask(image: Image.Image, segmenter: Segmenter, *, category: str | None = None) -> Image.Image:
-    """Predict class IDs and restore them to the original pixel grid."""
+def predict_mask(image: Image.Image, segmenter, *, category: str) -> Image.Image:
+    """Run the specialist for the classifier-selected category."""
     from .specialists import SpecialistRouter, specialist_mask
-    if isinstance(segmenter, SpecialistRouter):
-        if category is None:
-            raise ValueError("Class-routed specialists require a classifier prediction.")
-        return specialist_mask(image, segmenter, category)
-    from .preprocessing import restore_mask
 
-    image = ImageOps.exif_transpose(image)
-    params = segmenter.preprocessing
-    box = Letterbox(params["image_size"], params["padding_value"])
-    if segmenter.class_conditioned and category is None:
-        raise ValueError("Class-conditioned segmentation requires a classifier prediction.")
-    condition = CLASSES.index(category) if segmenter.class_conditioned else None
-    return restore_mask(decode_logits(mask_logits(image, segmenter), segmenter.offsets, condition), box, image.size)
+    if not isinstance(segmenter, SpecialistRouter):
+        raise ValueError("The configured segmentation pipeline is not a specialist router.")
+    return specialist_mask(ImageOps.exif_transpose(image), segmenter, category)
 
 
 @torch.inference_mode()
-def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | None = None, *,
-            stone_segmenter=None,
-            localize: Callable[[Image.Image, Segmenter, str], tuple[Image.Image | None, bool]] | None = None) -> Prediction:
-    """Run the segmenter only for abnormal predictions and invert its mask geometry."""
+def predict(image: Image.Image, classifier: Classifier, segmenter) -> Prediction:
+    """Classify one slice and route abnormal predictions to the matching specialist."""
     started = perf_counter()
     image = convert_image_mode(ImageOps.exif_transpose(image), "RGB")
     logits = classifier.model(app_tensor(image, classifier.preprocessing).unsqueeze(0))
-    if logits.shape != (1, 4) or not torch.isfinite(logits).all():
+    if logits.shape != (1, len(CLASSES)) or not torch.isfinite(logits).all():
         raise ValueError("Classifier returned invalid scores.")
     scores = dict(zip(CLASSES, logits.softmax(dim=1)[0].cpu().tolist()))
     category = max(scores, key=scores.__getitem__)
-    mask = area = region = dominant = None
-    approximate = False
-    if category != "Normal" and segmenter is not None:
-        if localize is None:
-            mask = predict_mask(image, segmenter, category=category)
-        else:
-            mask, approximate = localize(image, segmenter, category)
-    elif category == "Stone" and stone_segmenter is not None:
-        # Retain the earlier optional Stone interface for existing callers/tests.
-        mask = stone_segmenter.predict(image)
+    mask = None if category == "Normal" else predict_mask(image, segmenter, category=category)
+    area = region = dominant = None
     if mask is not None:
         pixels = np.asarray(mask)
         ys, xs = np.nonzero(pixels)
@@ -268,11 +159,11 @@ def predict(image: Image.Image, classifier: Classifier, segmenter: Segmenter | N
             region = f"{vertical} {horizontal} of the image"
     elapsed = perf_counter() - started
     LOG.info("Inference class=%s elapsed_seconds=%.3f", category, elapsed)
-    return Prediction(category, scores, elapsed, mask, area, region, dominant, approximate)
+    return Prediction(category, scores, elapsed, mask, area, region, dominant)
 
 
 def mask_views(image: Image.Image, mask: Image.Image, colors: dict, opacity: float = 0.38) -> tuple[Image.Image, Image.Image]:
-    """Color each pixel by its mask ID and trace the inner edge of each region."""
+    """Render an indexed mask and its color overlay without modifying mask pixels."""
     if not 0 <= opacity <= 1:
         raise ValueError("Overlay opacity must be between 0 and 1.")
     labels = np.asarray(mask)

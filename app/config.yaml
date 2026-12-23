@@ -1,13 +1,7 @@
 paths:
   workspace: ..
-  project_data: project_data
-annotation:
-  train_on_unreviewed_masks: true
 segmentation:
-  checkpoint: null
-  checkpoint_sha256: 5078b0d7a6bfff72bed641f5aa13d3df06a89e7dd8c3d61e23d1cf597778625d
-  deployment: null
-  deployment_sha256: null
+  manifest_sha256: da8d7f633519c1009b1d036ed34939134e01ae7c7002dd205dff0df2e3500a69
   name: Class-routed specialist segmentation
   specialists:
     cyst:
@@ -37,8 +31,8 @@ app:
   torch_threads: 4
   low_score_threshold: 0.7
   input_validation:
-    bank: outputs/input_validation/train_embeddings.npz
-    bank_sha256: 30eb2354f0cc98482fd0f61057f2257dc448ea158725593619f09d976b62a183
+    bank: null
+    bank_sha256: null
     neighbors: 5
     train_color_quantile: 0.999
     color_threshold: 0.00392156862745098

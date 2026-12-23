@@ -107,11 +107,11 @@ app/
   config.yaml                  Checkpoint paths, hashes, and inference thresholds
   requirements.txt             Streamlit Cloud dependencies
   ui/                          Analyze, Performance, Dataset and Method pages
-  assets/runtime/              Existing classifier evaluation record and app data
+  assets/runtime/              Classifier metrics and dataset summary used by pages
 model/
   classifier_model.pt          Existing classifier checkpoint
   cyst_model.pt                Cyst YOLO11s-seg checkpoint
-  tumor_model_deploy_fp16.pt   Deployed U-Net++ checkpoint
+  tumor_model.pt               Deployed FP16 U-Net++ checkpoint
   stone_model.pt               Stone ResNet18 U-Net checkpoint
   model_manifest.json          Architectures, hashes, cohort and metric provenance
 src/kidney_ct/

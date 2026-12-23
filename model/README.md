@@ -1,10 +1,10 @@
 # Active model checkpoints
 
-The Streamlit app keeps the existing classifier and routes abnormal predictions to a class-specific segmentation model. `app/config.yaml` is the runtime source of checkpoint paths, SHA-256 values and thresholds. `model_manifest.json` records architectures, training cohort and measured results.
+These are the four checkpoints loaded by the Streamlit application. Their paths, hashes and inference settings are checked against `app/config.yaml` and `model_manifest.json`.
 
-- `classifier_model.pt` is a byte-for-byte copy of the existing ResNet18 classifier.
-- `cyst_model.pt` is the trained COCO-initialized YOLO11s-seg specialist.
-- `tumor_model_deploy_fp16.pt` is the deployment copy of the trained ResNet34 U-Net++ model. `tumor_model.pt` retains the full-precision training checkpoint locally.
-- `stone_model.pt` is the trained ImageNet-initialized project ResNet18 U-Net specialist.
+- `classifier_model.pt`: existing ResNet18 four-class classifier, retained unchanged.
+- `cyst_model.pt`: COCO-initialized YOLO11s-seg Cyst specialist.
+- `tumor_model.pt`: deployed FP16 U-Net++ specialist with an ImageNet-pretrained ResNet34 encoder.
+- `stone_model.pt`: project ResNet18 U-Net Stone specialist with an ImageNet-pretrained encoder.
 
-All specialist segmentation metrics are agreement with existing automatic or source-derived masks, not independent medical verification. The internal holdout was sampled from the prior training partition, has 25 abnormal images per class, and has no Normal negatives. It is not the original frozen test set.
+Segmentation scores measure agreement with existing automatic or source-derived masks. They are not independent medical verification. The 25-image-per-class internal holdout was sampled from the prior training partition and is not the original frozen test set.
